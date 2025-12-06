@@ -8,45 +8,36 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+class _SplashScreenState extends State<SplashScreen> {
+  double _opacity = 1.0;
 
   @override
   void initState() {
     super.initState();
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    );
-
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn),
-    );
-
-    // شروع انیمیشن پس از 2 ثانیه
-    Future.delayed(const Duration(milliseconds: 2000), () {
+    // شروع انیمیشن fade out پس از 2 ثانیه
+    Future.delayed(const Duration(milliseconds: 7000), () {
       if (mounted) {
-        _controller.forward().then((_) {
-          Navigator.pushReplacementNamed(context, '/home');
+        setState(() {
+          _opacity = 0.0;
+        });
+
+        // پس از اتمام انیمیشن، به صفحه Home بروید
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            Navigator.pushReplacementNamed(context, '/home');
+          }
         });
       }
     });
   }
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ScaleTransition(
-        scale: _scaleAnimation,
+      body: AnimatedOpacity(
+        opacity: _opacity,
+        duration: const Duration(milliseconds: 500),
         child: Stack(
           children: [
             // Background SVG
@@ -89,7 +80,7 @@ class _SplashScreenState extends State<SplashScreen>
                   Text(
                     'Make language learning feel like a game!',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       color: Colors.white,
                       height: 1.4,
