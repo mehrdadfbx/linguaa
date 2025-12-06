@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lingua/Screens/home_screen.dart';
+import 'package:lingua/Screens/SplashScreen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
       title: 'Language Learning App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.blue),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
