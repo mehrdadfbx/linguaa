@@ -11,8 +11,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _fade;
-  late Animation<double> _scale;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
@@ -20,17 +19,21 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 1000),
     );
 
-    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn),
+    );
 
-    _scale = Tween<double>(
-      begin: 0.85,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-
-    _controller.forward();
+    // شروع انیمیشن پس از 2 ثانیه
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (mounted) {
+        _controller.forward().then((_) {
+          Navigator.pushReplacementNamed(context, '/home');
+        });
+      }
+    });
   }
 
   @override
@@ -42,68 +45,61 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          /// ✅ بک‌گراند SVG
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/SplashPage.png',
-              fit: BoxFit.cover,
+      body: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Stack(
+          children: [
+            // Background SVG
+            Positioned.fill(
+              child: SvgPicture.asset(
+                'assets/SVG/SplashPage.svg',
+                fit: BoxFit.fill,
+              ),
             ),
-          ),
 
-          /// ✅ محتوای وسط دقیقاً طبق فیگما
-          Positioned(
-            top: 346,
-            left: 0,
-            right: 0,
-            child: FadeTransition(
-              opacity: _fade,
-              child: ScaleTransition(
-                scale: _scale,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    /// ✅ کاراکتر SVG با سایز دقیق 122x122
-                    SizedBox(
-                      width: 122,
-                      height: 122,
-                      child: SvgPicture.asset(
-                        'assets/svg/Group.svg',
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    /// ✅ عنوان Linguua با فونت Nunito
-                    const Text(
-                      'Linguua',
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize: 42,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    /// ✅ اسلوگان
-                    const Text(
-                      'Make language learning feel like a game!',
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize: 14,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
+            // Central Pattern SVG
+            Positioned.fill(
+              child: Center(
+                child: SvgPicture.asset(
+                  'assets/SVG/Group.svg',
+                  width: 122,
+                  height: 122,
                 ),
               ),
             ),
-          ),
-        ],
+
+            // Text Content
+            Positioned.fill(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 250),
+                  // Logo with Nunito Black
+                  Text(
+                    'Lingua',
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w900,
+                      fontSize: 56,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  // Tagline
+                  Text(
+                    'Make language learning feel like a game!',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.white,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

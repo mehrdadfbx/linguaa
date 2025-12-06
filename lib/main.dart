@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lingua/Screens/SplashScreen.dart';
+import 'Screens/SplashScreen.dart';
+import 'Screens/home_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,10 +12,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Language Learning App',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: const SplashScreen(),
+      title: 'Lingua',
+      theme: ThemeData(
+        fontFamily: 'Nunito', // فونت پیش‌فرض
+      ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/home': (context) => const HomeScreen(), // صفحه Home خود را اضافه کنید
+      },
     );
   }
 }
