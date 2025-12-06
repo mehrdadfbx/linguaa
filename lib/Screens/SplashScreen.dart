@@ -45,50 +45,45 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          /// ✅ بک‌گراند SVG
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/SplashPage.png',
-              fit: BoxFit.cover,
+      body: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Stack(
+          children: [
+            // Background SVG
+            Positioned.fill(
+              child: SvgPicture.asset(
+                'assets/SVG/SplashPage.svg',
+                fit: BoxFit.fill,
+              ),
             ),
-          ),
 
-          /// ✅ محتوای وسط دقیقاً طبق فیگما
-          Positioned(
-            top: 346,
-            left: 0,
-            right: 0,
-            child: FadeTransition(
-              opacity: _fade,
-              child: ScaleTransition(
-                scale: _scale,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    /// ✅ کاراکتر SVG با سایز دقیق 122x122
-                    SizedBox(
-                      width: 122,
-                      height: 122,
-                      child: SvgPicture.asset(
-                        'assets/svg/Group.svg',
-                        fit: BoxFit.contain,
-                      ),
+            // Central Pattern SVG
+            Positioned.fill(
+              child: Center(
+                child: SvgPicture.asset(
+                  'assets/SVG/Group.svg',
+                  width: 122,
+                  height: 122,
+                ),
+              ),
+            ),
+
+            // Text Content
+            Positioned.fill(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 250),
+                  // Logo with Nunito Black
+                  Text(
+                    'Lingua',
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w900,
+                      fontSize: 56,
+                      color: Colors.white,
                     ),
-
-                    const SizedBox(height: 16),
-
-                    /// ✅ عنوان Linguua با فونت Nunito
-                    const Text(
-                      'Linguua',
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize: 42,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                  ),
 
                   // Tagline
                   Text(
