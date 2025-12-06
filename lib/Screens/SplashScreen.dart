@@ -69,7 +69,7 @@ class _SplashScreenState extends State<SplashScreen>
                       width: 122,
                       height: 122,
                       child: SvgPicture.asset(
-                        'assets/svg/Group.svg',
+                        'assets/svg/Study.svg',
                         fit: BoxFit.contain,
                       ),
                     ),
