@@ -57,7 +57,7 @@ class LoginScreen extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     Text(
-                      'Make language learning\nfeel like a game!',
+                      'Make language learningfeel like a\n game!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
