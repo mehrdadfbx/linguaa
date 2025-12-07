@@ -124,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // index 4 مربوط به پارک است
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const ParkScreen()),
+            MaterialPageRoute(builder: (context) => const LoginScreen()),
           );
         }
       },
