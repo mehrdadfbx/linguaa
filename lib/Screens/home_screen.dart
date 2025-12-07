@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lingua/Screens/login_screen.dart';
 
 // --- COLOR CONSTANTS ---
 const Color kPrimaryGreen = Color(0xFF38B284);
@@ -27,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const Center(child: Text("قورباغه")),
     const Center(child: Text("آموزش")),
     const Center(child: Text("مسیر")),
-    const Center(child: Text("ربات")),
+    const LoginScreen(),
   ];
 
   void _onItemTapped(int index) {
