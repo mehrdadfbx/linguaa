@@ -99,34 +99,56 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+
+      // دکمه شناور وسط
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          setState(() {
+            currentIndex = 2;
+          });
+        },
+        backgroundColor: Colors.orange,
+        foregroundColor: Colors.white,
+        elevation: 5,
+        shape: CircleBorder(),
+        child: Icon(Icons.home_filled, size: 30),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
 
-  // متد برای ساخت آیتم‌های نویگیشن بار
-  Widget _buildNav(String svgAssetName, int index) {
-    bool isActive = index == _selectedIndex;
+  // ویجت برای آیتم‌های ناوبری
+  // ویجت برای آیتم‌های ناوبری
+  Widget _buildNavItem(int index, IconData icon, String label) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          currentIndex = index;
+        });
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          icon: SvgPicture.asset(
-            'assets/SVG/$svgAssetName.svg',
-            width: 28,
-            height: 28,
-            color: isActive
-                ? const Color.fromARGB(255, 0, 0, 0)
-                : Colors.grey[400],
+        // اگر روی پارک کلیک شد، به صفحه پارک برو
+        if (index == 4) {
+          // index 4 مربوط به پارک است
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ParkScreen()),
+          );
+        }
+      },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            color: currentIndex == index ? Colors.orange : Colors.grey[400],
+            size: 24,
           ),
-          onPressed: () => _onItemTapped(index),
-        ),
-        if (isActive)
-          Container(
-            width: 15,
-            height: 5,
-            decoration: BoxDecoration(
-              color: Colors.orange,
-              borderRadius: BorderRadius.circular(10),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: currentIndex == index ? Colors.orange : Colors.grey[400],
             ),
           ),
       ],
