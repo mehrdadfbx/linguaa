@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
       initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),
-        '/home': (context) => const HomeScreen(), // صفحه Home خود را اضافه کنید
+        '/home': (context) => const HomeScreen(),
       },
     );
   }
