@@ -5,77 +5,110 @@ class SmoothDeepNotch extends NotchedShape {
   final double radius;
 
   const SmoothDeepNotch({this.radius = 30});
+  // این را جایگزین getOuterPath فعلی در کلاس SmoothDeepNotch کنید:
 
   @override
   Path getOuterPath(Rect host, Rect? guest) {
-    // اگر دکمه‌ای نبود، یک مستطیل گرد ساده بکش
+    final radius = this.radius; // 30.0
+
     if (guest == null) {
       return Path()
         ..addRRect(RRect.fromRectAndRadius(host, Radius.circular(radius)));
     }
 
-    // تغییر مهم ۱: محاسبه مرکز دقیق بر اساس خود نویگیشن بار (نه دکمه شناور)
-    // این کار باعث می‌شود ناچ دقیقاً در وسط کادر سفید قرار گیرد
     final double notchCenterX = host.width / 2.0;
+    const double notchDepth = 40;
+    const double notchWidth = 70;
 
-    // تنظیمات ابعاد ناچ
-    const double notchDepth = 40; // عمق ناچ
-    const double notchWidth = 70; // عرض دهانه ناچ از مرکز به هر طرف
-
-    // نقاط شروع و پایان منحنی روی خط بالایی
-    final double xStart = notchCenterX - notchWidth;
-    final double xEnd = notchCenterX + notchWidth;
-
+    final double xStart = notchCenterX - (notchWidth / 2); // تقسیم notchWidth
+    final double xEnd = notchCenterX + (notchWidth / 2); // تقسیم notchWidth
     final double yTop = host.top;
     final double yBottom = host.top + notchDepth;
 
-    // رسم مسیر
     final Path path = Path()
-      ..moveTo(host.left, yTop)
-      ..lineTo(xStart, yTop)
-      // منحنی سمت چپ (از بالا به پایین)
-      ..cubicTo(
-        xStart + 30,
-        yTop, // نقطه کنترل اول
-        notchCenterX - 30,
-        yBottom, // نقطه کنترل دوم
-        notchCenterX,
-        yBottom, // نقطه مقصد (دقیقاً زیر FAB)
+      // شروع از بالا-چپ و گرد کردن گوشه بالا-چپ
+      ..moveTo(host.left + radius, yTop)
+      ..arcToPoint(
+        Offset(host.left, yTop + radius),
+        radius: Radius.circular(radius),
+        clockwise: true,
       )
-      // منحنی سمت راست (از پایین به بالا)
+      ..lineTo(host.left, host.bottom - radius)
+      ..arcToPoint(
+        Offset(host.left + radius, host.bottom),
+        radius: Radius.circular(radius),
+        clockwise: true,
+      )
+      // ادامه به پایین-راست و گرد کردن گوشه پایین-راست
+      ..lineTo(host.right - radius, host.bottom)
+      ..arcToPoint(
+        Offset(host.right, host.bottom - radius),
+        radius: Radius.circular(radius),
+        clockwise: true,
+      )
+      // ادامه به بالا-راست و گرد کردن گوشه بالا-راست
+      ..lineTo(host.right, yTop + radius)
+      ..arcToPoint(
+        Offset(host.right - radius, yTop),
+        radius: Radius.circular(radius),
+        clockwise: true,
+      )
+      // ادامه تا شروع فرورفتگی
+      ..lineTo(xEnd, yTop)
       ..cubicTo(
         notchCenterX + 30,
-        yBottom, // نقطه کنترل اول
-        xEnd - 30,
-        yTop, // نقطه کنترل دوم
-        xEnd,
-        yTop, // نقطه مقصد
+        yBottom,
+        notchCenterX - 30,
+        yBottom,
+        notchCenterX,
+        yBottom,
       )
-      ..lineTo(host.right, yTop)
-      ..lineTo(host.right, host.bottom)
-      ..lineTo(host.left, host.bottom)
+      // ادامه از فرورفتگی
+      ..cubicTo(notchCenterX - 30, yBottom, xStart + 30, yTop, xStart, yTop)
+      ..lineTo(host.left + radius, yTop)
       ..close();
 
     return path;
   }
 }
 
-class CustomNavBarScreen extends StatefulWidget {
-  const CustomNavBarScreen({super.key});
+class CustomNavBar extends StatefulWidget {
+  final Widget homePage;
+  final Widget frogPage;
+  final Widget learnPage;
+  final Widget routePage;
+  final Widget profilePage;
+  final int initialIndex;
+
+  const CustomNavBar({
+    super.key,
+    required this.homePage,
+    required this.frogPage,
+    required this.learnPage,
+    required this.routePage,
+    required this.profilePage,
+    this.initialIndex = 0,
+  });
 
   @override
-  State<CustomNavBarScreen> createState() => _CustomNavBarScreenState();
+  State<CustomNavBar> createState() => _CustomNavBarState();
 }
 
-class _CustomNavBarScreenState extends State<CustomNavBarScreen> {
-  int _selectedIndex = 0;
+class _CustomNavBarState extends State<CustomNavBar> {
+  late int _selectedIndex;
 
-  final List<Widget> _pages = [
-    const Center(child: Text("خانه")),
-    const Center(child: Text("قورباغه")),
-    const Center(child: Text("آموزش")),
-    const Center(child: Text("مسیر")),
-    const Center(child: Text("ربات")),
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+  }
+
+  List<Widget> get _pages => [
+    widget.homePage,
+    widget.frogPage,
+    widget.learnPage,
+    widget.routePage,
+    widget.profilePage,
   ];
 
   void _onItemTapped(int index) {
@@ -96,13 +129,13 @@ class _CustomNavBarScreenState extends State<CustomNavBarScreen> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.orange.withOpacity(0.2), // رنگ سایه نارنجی
-              blurRadius: 2, // میزان محو شدن
-              spreadRadius: 2, // میزان گسترش سایه
-              offset: const Offset(0, 4), // جابجایی سایه (پایین)
+              color: Colors.orange.withOpacity(0.2),
+              blurRadius: 2,
+              spreadRadius: 2,
+              offset: const Offset(0, 4),
             ),
             BoxShadow(
-              color: Colors.orange.withOpacity(0.2), // سایه نرم‌تر
+              color: Colors.orange.withOpacity(0.2),
               blurRadius: 20,
               spreadRadius: 5,
               offset: const Offset(0, 8),
@@ -111,8 +144,7 @@ class _CustomNavBarScreenState extends State<CustomNavBarScreen> {
         ),
         child: FloatingActionButton(
           backgroundColor: Colors.orange,
-          elevation:
-              0, // ا elevation اصلی را صفر می‌کنیم چون خودمان سایه می‌دهیم
+          elevation: 0,
           shape: const CircleBorder(),
           onPressed: _onFabPressed,
           child: const Icon(Icons.home_outlined, size: 30, color: Colors.white),
@@ -121,6 +153,8 @@ class _CustomNavBarScreenState extends State<CustomNavBarScreen> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
       bottomNavigationBar: Container(
+        height: 80,
+
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: PhysicalModel(
           color: Colors.transparent,
@@ -128,12 +162,10 @@ class _CustomNavBarScreenState extends State<CustomNavBarScreen> {
           clipBehavior: Clip.antiAlias,
           child: BottomAppBar(
             color: Colors.white,
-            notchMargin: 12, // کاهش margin برای تطبیق بهتر
+            notchMargin: 12,
             shape: const SmoothDeepNotch(),
             child: SizedBox(
-              height: 70,
-              child: // در متد buildNav ها تغییری لازم نیست، اما Row را اینگونه چک کنید:
-              Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(child: _buildNav('brand-github-copilot', 1)),
