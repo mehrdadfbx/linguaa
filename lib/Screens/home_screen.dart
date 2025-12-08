@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/Screens/letsgoScreen.dart';
+import 'package:lingua/Widget/customnavbarscreen.dart';
 // فرض بر وجود این فایل است
 
 // --- COLOR CONSTANTS ---
@@ -168,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.only(bottom: 1), // padding پایین
               child: SvgPicture.asset(
                 'assets/SVG/$svgAssetName.svg',
-                width: 24, // کمی کوچکتر
+                width: 24,
                 height: 24,
                 color: isActive
                     ? const Color.fromARGB(255, 0, 0, 0)
@@ -194,63 +195,78 @@ class _HomeContent extends StatelessWidget {
   const _HomeContent();
 
   // Helper method for the custom AppBar
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      // رنگ AppBar با پس‌زمینه یکسان
-      backgroundColor: kOffWhiteBackground,
-      elevation: 0,
-      toolbarHeight: 40,
-      automaticallyImplyLeading: false,
-      title: Row(
-        children: [
-          // Left Icon/Logo
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: kLightGreen,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: SvgPicture.asset(
-              'assets/SVG/Profile.svg',
-              width: 30,
-              height: 30,
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Greeting Text
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Good morning.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: kLightText,
-                  fontWeight: FontWeight.w400,
-                ),
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return PreferredSize(
+      preferredSize: Size.fromHeight(
+        MediaQuery.of(context).size.height * 0.1,
+      ), // 10% ارتفاع صفحه
+      child: AppBar(
+        backgroundColor: kOffWhiteBackground,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        title: Row(
+          children: [
+            // Left Icon/Logo
+            Container(
+              padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.02),
+              decoration: BoxDecoration(
+                color: kLightGreen,
+                borderRadius: BorderRadius.circular(10),
               ),
-              Text(
-                'Hey sobhan !',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: kDarkText,
-                ),
+              child: SvgPicture.asset(
+                'assets/SVG/Profile.svg',
+                width: MediaQuery.of(context).size.width * 0.07,
+                height: MediaQuery.of(context).size.width * 0.07,
               ),
-            ],
+            ),
+            SizedBox(width: MediaQuery.of(context).size.width * 0.03),
+            // Greeting Text
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Good morning.',
+                  style: TextStyle(
+                    fontSize: MediaQuery.of(context).size.width * 0.035,
+                    color: kLightText,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                Text(
+                  'Hey sobhan !',
+                  style: TextStyle(
+                    fontSize: MediaQuery.of(context).size.width * 0.045,
+                    fontWeight: FontWeight.bold,
+                    color: kDarkText,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          // Notification Bell
+          Padding(
+            padding: EdgeInsets.only(
+              right: MediaQuery.of(context).size.width * 0.04,
+            ),
+            child: Icon(
+              Icons.notifications_none,
+              color: kDarkText,
+              size: MediaQuery.of(context).size.width * 0.065,
+            ),
           ),
         ],
-      ),
-      actions: const [
-        // Notification Bell
-        Padding(
-          padding: EdgeInsets.only(right: 16),
-          child: Icon(Icons.notifications_none, color: kDarkText, size: 28),
+        leading: Padding(
+          padding: EdgeInsets.only(
+            left: MediaQuery.of(context).size.width * 0.04,
+          ),
+          child: Icon(
+            Icons.menu,
+            color: kDarkText,
+            size: MediaQuery.of(context).size.width * 0.065,
+          ),
         ),
-      ],
-      leading: const Padding(
-        padding: EdgeInsets.only(left: 16.0),
-        child: Icon(Icons.menu, color: kDarkText, size: 28),
       ),
     );
   }
@@ -261,7 +277,7 @@ class _HomeContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         // AppBar
-        _buildAppBar(),
+        _buildAppBar(context),
 
         // محتوای صفحه - بدون اسکرول
         Expanded(
@@ -305,7 +321,7 @@ class _HomeContent extends StatelessWidget {
               // 3. Focus/Banner Ad (Wdz)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.0),
-                child: _FocusBanner(),
+                child: FocusBanner(),
               ),
               const SizedBox(height: 0),
 
@@ -575,14 +591,76 @@ String getPersianMonthName(int month) {
 class _CoursesGrid extends StatelessWidget {
   const _CoursesGrid();
 
-  Widget _buildCourseIcon(String label, String svgAssetName) {
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = constraints.maxWidth;
+        final screenHeight = MediaQuery.of(context).size.height;
+        final iconWidth = screenWidth * 0.17;
+        final spacing = screenWidth * 0.001;
+
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+          child: Container(
+            padding: EdgeInsets.all(screenWidth * 0.025),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildCourseIcon(
+                    'General',
+                    'general',
+                    iconWidth,
+                    screenHeight,
+                  ),
+                  SizedBox(width: spacing),
+                  _buildCourseIcon('Travel', 'Travel', iconWidth, screenHeight),
+                  SizedBox(width: spacing),
+                  _buildCourseIcon('Business', 'Job', iconWidth, screenHeight),
+                  SizedBox(width: spacing),
+                  _buildCourseIcon('IELTS', 'Brain', iconWidth, screenHeight),
+                  SizedBox(width: spacing),
+                  _buildCourseIcon(
+                    'TOFEL',
+                    'Headphone',
+                    iconWidth,
+                    screenHeight,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCourseIcon(
+    String label,
+    String svgAssetName,
+    double containerWidth,
+    double screenHeight,
+  ) {
     return SizedBox(
-      width: 70, // تعیین عرض ثابت برای هر آیکون
+      width: containerWidth,
       child: Column(
         children: [
           Container(
-            width: 55,
-            height: 60,
+            width: containerWidth * 0.8, // 85% از عرض کانتینر
+            height: screenHeight * 0.075,
             decoration: BoxDecoration(
               color: kCourseIconBackground,
               borderRadius: BorderRadius.circular(15),
@@ -593,11 +671,14 @@ class _CoursesGrid extends StatelessWidget {
               children: [
                 // ایکون SVG
                 Padding(
-                  padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
+                  padding: EdgeInsets.only(
+                    top: screenHeight * 0.01,
+                    bottom: screenHeight * 0.005,
+                  ),
                   child: SvgPicture.asset(
                     'assets/SVG/$svgAssetName.svg',
-                    width: 35,
-                    height: 35,
+                    width: containerWidth * 0.45,
+                    height: containerWidth * 0.45,
                   ),
                 ),
 
@@ -607,8 +688,8 @@ class _CoursesGrid extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 7,
+                    style: TextStyle(
+                      fontSize: containerWidth * 0.15, // 15% از عرض کانتینر
                       color: kDarkText,
                       fontWeight: FontWeight.w500,
                     ),
@@ -623,103 +704,60 @@ class _CoursesGrid extends StatelessWidget {
       ),
     );
   }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _buildCourseIcon('General', 'general'),
-              const SizedBox(width: 1),
-              _buildCourseIcon('Travel', 'Travel'),
-              const SizedBox(width: 1),
-              _buildCourseIcon('Business', 'Job'),
-              const SizedBox(width: 1),
-              _buildCourseIcon('IELTS', 'Brain'),
-              const SizedBox(width: 1),
-              _buildCourseIcon('TOFEL', 'Headphone'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // 3. Focus/Banner Ad (Wdz) Widget
-class _FocusBanner extends StatelessWidget {
-  const _FocusBanner();
+class FocusBanner extends StatelessWidget {
+  const FocusBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // محاسبه ارتفاع بر اساس عرض و نسبت تصویر
-          final double height =
-              constraints.maxWidth * (170 / 400); // فرض: نسبت 400x180
+    final Size screenSize = MediaQuery.of(context).size;
 
-          return SizedBox(
-            width: constraints.maxWidth,
-            height: height,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: SvgPicture.asset(
-                    'assets/SVG/Section.svg',
-                    fit: BoxFit.cover,
-                    placeholderBuilder: (context) =>
-                        Container(color: kPrimaryGreen),
-                  ),
-                ),
+    final double desiredHeight = screenSize.height * 0.17;
 
-                const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'Wdz',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      Text(
-                        '3 days of focus',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    return SizedBox(
+      width: double.infinity,
+      height: desiredHeight,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: SvgPicture.asset(
+              'assets/SVG/Section.svg',
+              fit: BoxFit.cover,
+              placeholderBuilder: (context) => Container(color: kPrimaryGreen),
             ),
-          );
-        },
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 25.0),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Wdz',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  Text(
+                    '3 days of focus',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -731,8 +769,12 @@ class _MainCourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenWidth < 380;
+
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(screenWidth * 0.02), // 3% از عرض صفحه
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(25),
@@ -749,9 +791,9 @@ class _MainCourseCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // عکس SVG در سمت چپ - کل ارتفاع
+            // عکس SVG در سمت چپ
             Container(
-              width: 100,
+              width: screenWidth * 0.22, // 22% عرض صفحه
               decoration: BoxDecoration(
                 color: kSecondaryBlue,
                 borderRadius: BorderRadius.circular(20),
@@ -767,31 +809,37 @@ class _MainCourseCard extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: 20),
-
+            SizedBox(width: screenWidth * 0.04), // 4% فاصله
             // محتوای سمت راست
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // ردیف اول: متن و تاریخ
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // متن A1-C1
-                      const Text(
+                      Text(
                         'A1-C1',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: isSmallScreen
+                              ? screenWidth *
+                                    0.055 // 5.5% برای صفحه کوچک
+                              : screenWidth * 0.06, // 6% برای صفحه بزرگ
                           fontWeight: FontWeight.bold,
                           color: kDarkText,
                         ),
                       ),
 
                       // تاریخ
-                      const Text(
+                      Text(
                         '19/46 lessons',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: isSmallScreen
+                              ? screenWidth *
+                                    0.035 // 3.5% برای صفحه کوچک
+                              : screenWidth * 0.04, // 4% برای صفحه بزرگ
                           color: kLightText,
                           fontWeight: FontWeight.w500,
                         ),
@@ -799,16 +847,19 @@ class _MainCourseCard extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: 1),
-
-                  // فقط عکس PNG به عنوان دکمه کامل
+                  SizedBox(height: screenHeight * 0.01), // 1% ارتفاع
+                  // دکمه در پایین
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         GestureDetector(
+                          onTap: () {
+                            print('Start Course tapped');
+                          },
                           child: Container(
                             width: double.infinity,
+                            height: screenHeight * 0.055, // 5.5% ارتفاع
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
@@ -821,11 +872,12 @@ class _MainCourseCard extends StatelessWidget {
                               ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(30),
-                              child: Image.asset(
-                                'assets/SVG/Button1.png',
+                              borderRadius: BorderRadius.circular(20),
+                              child: SvgPicture.asset(
+                                'assets/SVG/Button1.svg',
                                 fit: BoxFit.cover,
-                                height: 48, // ارتفاع عکس
+                                width: double.infinity,
+                                height: screenHeight * 0.055,
                               ),
                             ),
                           ),
@@ -849,8 +901,12 @@ class _DailyMagazineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenWidth < 380;
+
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: EdgeInsets.all(screenWidth * 0.02), // 4% از عرض صفحه
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(25),
@@ -865,102 +921,89 @@ class _DailyMagazineCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // عنوان
                 Text(
                   'International Tea Day',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: isSmallScreen
+                        ? screenWidth *
+                              0.045 // 4.5% برای صفحه کوچک
+                        : screenWidth * 0.045, // 5% برای صفحه بزرگتر
                     fontWeight: FontWeight.bold,
                     color: kDarkText,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 5),
+
+                SizedBox(height: screenHeight * 0.005), // 0.5% ارتفاع
+                // توضیحات
                 Text(
                   'International Tea Day is an opportunity to celebrate Read more ...',
-                  style: TextStyle(fontSize: 13, color: kLightText),
+                  style: TextStyle(
+                    fontSize: isSmallScreen
+                        ? screenWidth *
+                              0.035 // 3.5% برای صفحه کوچک
+                        : screenWidth * 0.038, // 3.8% برای صفحه بزرگتر
+                    color: kLightText,
+                    height: 1.4,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 15),
+
+          SizedBox(width: screenWidth * 0.04), // 4% فاصله
+          // آیکون SVG
           Container(
-            width: 60,
-            height: 60,
+            width: screenWidth * 0.16, // 16% عرض صفحه
+            height: screenWidth * 0.16, // مربع
             decoration: BoxDecoration(
               color: kBackgroundGray,
               borderRadius: BorderRadius.circular(15),
             ),
-            child: const Icon(
-              Icons.local_cafe_outlined,
-              color: kIconGold,
-              size: 30,
+            child: Center(
+              child: SvgPicture.asset(
+                'assets/SVG/461.svg',
+                width: screenWidth * 0.08, // 8% عرض صفحه
+                height: screenWidth * 0.08,
+                placeholderBuilder: (context) => Container(
+                  width: screenWidth * 0.08,
+                  height: screenWidth * 0.08,
+                  decoration: BoxDecoration(
+                    color: kIconGold.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.local_cafe_outlined,
+                    color: kIconGold,
+                  ),
+                ),
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: screenWidth * 0.08,
+                    height: screenWidth * 0.08,
+                    decoration: BoxDecoration(
+                      color: kIconGold.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.local_cafe_outlined,
+                      color: kIconGold,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],
       ),
     );
-  }
-}
-
-// کلاس SmoothDeepNotch - برای برش سفارشی BottomAppBar
-class SmoothDeepNotch extends NotchedShape {
-  final double radius;
-
-  const SmoothDeepNotch({this.radius = 30});
-
-  @override
-  Path getOuterPath(Rect host, Rect? guest) {
-    if (guest == null) {
-      return Path()
-        ..addRRect(RRect.fromRectAndRadius(host, Radius.circular(radius)));
-    }
-
-    // مقادیر ثابت برای ابعاد برش (Notch)
-    final double notchCenterX = host.width / 2.0;
-    const double notchDepth = 40;
-    const double notchWidth = 70;
-
-    final double xStart = notchCenterX - notchWidth;
-    final double xEnd = notchCenterX + notchWidth;
-
-    final double yTop = host.top;
-    final double yBottom = host.top + notchDepth;
-
-    final Path path = Path()
-      ..moveTo(host.left, yTop)
-      ..lineTo(xStart, yTop)
-      // منحنی اول (Cubic Bezier Curve)
-      ..cubicTo(
-        xStart + 30,
-        yTop,
-        notchCenterX - 30,
-        yBottom,
-        notchCenterX,
-        yBottom,
-      )
-      // منحنی دوم
-      ..cubicTo(notchCenterX + 30, yBottom, xEnd - 30, yTop, xEnd, yTop)
-      ..lineTo(host.right, yTop)
-      ..lineTo(host.right, host.bottom)
-      // اعمال Radius در گوشه‌های پایین
-      ..arcToPoint(
-        Offset(host.right - radius, host.bottom),
-        radius: Radius.circular(radius),
-      )
-      ..lineTo(host.left + radius, host.bottom)
-      ..arcToPoint(
-        Offset(host.left, host.bottom - radius),
-        radius: Radius.circular(radius),
-        clockwise: false,
-      )
-      ..lineTo(host.left, yTop)
-      ..close();
-
-    return path;
   }
 }
