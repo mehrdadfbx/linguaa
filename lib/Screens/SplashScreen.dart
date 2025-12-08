@@ -19,6 +19,9 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _scaleText;
   late Animation<Offset> _slideText;
 
+  late Animation<Offset> _slideLeftCloud; // NEW
+  late Animation<Offset> _slideRightCloud; // NEW
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +67,23 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         );
 
+    /// -------- New Cloud Animations ----------
+    _slideLeftCloud =
+        Tween<Offset>(begin: const Offset(-0.5, 0), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+          ),
+        );
+
+    _slideRightCloud =
+        Tween<Offset>(begin: const Offset(0.5, 0), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+          ),
+        );
+
     Future.delayed(const Duration(milliseconds: 7000), () {
       if (!mounted) return;
       setState(() => _pageOpacity = 0.0);
@@ -71,12 +91,6 @@ class _SplashScreenState extends State<SplashScreen>
         if (mounted) Navigator.pushReplacementNamed(context, '/home');
       });
     });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
@@ -90,6 +104,33 @@ class _SplashScreenState extends State<SplashScreen>
           children: [
             SvgPicture.asset('assets/SVG/SplashPage.svg', fit: BoxFit.fill),
 
+            /// --- ابر چپ ---
+            Positioned(
+              left: 0,
+              bottom: 0,
+              child: SlideTransition(
+                position: _slideLeftCloud,
+                child: SvgPicture.asset(
+                  'assets/SVG/leftclouds.svg',
+                  width: 230,
+                ),
+              ),
+            ),
+
+            /// --- ابر راست ---
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: SlideTransition(
+                position: _slideRightCloud,
+                child: SvgPicture.asset(
+                  'assets/SVG/rightclouds.svg',
+                  width: 230,
+                ),
+              ),
+            ),
+
+            /// لوگو
             Center(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -108,6 +149,7 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
 
+            /// متن‌ها
             Align(
               alignment: Alignment.center,
               child: Padding(
@@ -150,7 +192,7 @@ class _SplashScreenState extends State<SplashScreen>
                     FadeTransition(
                       opacity: CurvedAnimation(
                         parent: _controller,
-                        curve: const Interval(0.7, 1.0, curve: Curves.easeOut),
+                        curve: Interval(0.7, 1.0, curve: Curves.easeOut),
                       ),
                       child: const Text(
                         'Make language learning feel like a game!',
