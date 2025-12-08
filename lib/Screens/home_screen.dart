@@ -48,8 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    bool showBottomBar =
-        _selectedIndex != 4; // اگر WelcomeScreen در ایندکس 4 است
+    bool showBottomBar = _selectedIndex != 4;
 
     return Scaffold(
       extendBody: true,
@@ -87,7 +86,41 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             )
-          : null,
+          : Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.orange.withOpacity(0.2),
+                    blurRadius: 2,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.orange.withOpacity(0.2),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: FloatingActionButton(
+                backgroundColor: Colors.orange,
+                elevation: 0,
+                shape: const CircleBorder(),
+                onPressed: _onFabPressed,
+                child: const Icon(
+                  Icons.home_outlined,
+                  size: 30,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+
+      floatingActionButtonLocation: showBottomBar
+          ? FloatingActionButtonLocation
+                .centerDocked // وقتی نویگیشن بار هست
+          : FloatingActionButtonLocation.centerFloat, // وقتی نویگیشن بار نیست
 
       bottomNavigationBar: showBottomBar
           ? Container(
