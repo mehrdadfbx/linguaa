@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/Screens/letsgoScreen.dart';
-import 'package:lingua/Screens/login_screen.dart'; // فرض بر وجود این فایل است
+// فرض بر وجود این فایل است
 
 // --- COLOR CONSTANTS ---
 const Color kPrimaryGreen = Color(0xFF38B284);
@@ -48,68 +48,76 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool showBottomBar =
+        _selectedIndex != 4; // اگر WelcomeScreen در ایندکس 4 است
+
     return Scaffold(
       extendBody: true,
-      backgroundColor: Color(0xFFF3F6F4),
+      backgroundColor: const Color(0xFFF3F6F4),
       body: _pages[_selectedIndex],
 
-      // استفاده از FloatingActionButton مرکزی
-      floatingActionButton: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.orange.withOpacity(0.2),
-              blurRadius: 2,
-              spreadRadius: 2,
-              offset: const Offset(0, 4),
-            ),
-            BoxShadow(
-              color: Colors.orange.withOpacity(0.2),
-              blurRadius: 20,
-              spreadRadius: 5,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: FloatingActionButton(
-          backgroundColor: Colors.orange,
-          elevation: 0,
-          shape: const CircleBorder(),
-          onPressed: _onFabPressed,
-          child: const Icon(Icons.home_outlined, size: 30, color: Colors.white),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-
-      // استفاده از نویگیشن بار سفارشی
-      bottomNavigationBar: Container(
-        height: 80,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: PhysicalModel(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(30),
-          clipBehavior: Clip.antiAlias,
-          child: BottomAppBar(
-            color: Colors.white,
-            notchMargin: 12,
-            shape: const SmoothDeepNotch(),
-            child: SizedBox(
-              height: 80, // ارتفاع داخلی
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly, // فاصله برابر
-                children: [
-                  _buildNav('brand-github-copilot', 1),
-                  _buildNav('school', 2),
-                  const SizedBox(width: 60), // فضای FAB
-                  _buildNav('directions', 3),
-                  _buildNav('Profile1', 4),
+      floatingActionButton: showBottomBar
+          ? Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.orange.withOpacity(0.2),
+                    blurRadius: 2,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.orange.withOpacity(0.2),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                    offset: const Offset(0, 8),
+                  ),
                 ],
               ),
-            ),
-          ),
-        ),
-      ),
+              child: FloatingActionButton(
+                backgroundColor: Colors.orange,
+                elevation: 0,
+                shape: const CircleBorder(),
+                onPressed: _onFabPressed,
+                child: const Icon(
+                  Icons.home_outlined,
+                  size: 30,
+                  color: Colors.white,
+                ),
+              ),
+            )
+          : null,
+
+      bottomNavigationBar: showBottomBar
+          ? Container(
+              height: 80,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: PhysicalModel(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(30),
+                clipBehavior: Clip.antiAlias,
+                child: BottomAppBar(
+                  color: Colors.white,
+                  notchMargin: 12,
+                  shape: const SmoothDeepNotch(),
+                  child: SizedBox(
+                    height: 80,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildNav('brand-github-copilot', 1),
+                        _buildNav('school', 2),
+                        const SizedBox(width: 60),
+                        _buildNav('directions', 3),
+                        _buildNav('Profile1', 4),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -158,8 +166,8 @@ class _HomeContent extends StatelessWidget {
       // رنگ AppBar با پس‌زمینه یکسان
       backgroundColor: kOffWhiteBackground,
       elevation: 0,
-      toolbarHeight: 90,
-      automaticallyImplyLeading: false, // منوی سمت چپ توسط leading کنترل می‌شود
+      toolbarHeight: 40,
+      automaticallyImplyLeading: false,
       title: Row(
         children: [
           // Left Icon/Logo
@@ -170,10 +178,9 @@ class _HomeContent extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: SvgPicture.asset(
-              'assets/SVG/Profile.svg', // آدرس فایل SVG
-              width: 30, // سایز دلخواه
+              'assets/SVG/Profile.svg',
+              width: 30,
               height: 30,
-              // تنظیم رنگ برای آیکون
             ),
           ),
           const SizedBox(width: 12),
@@ -217,107 +224,97 @@ class _HomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // از ListView استفاده می‌کنیم تا به طور طبیعی اسکرول شود و بهینه‌تر از SingleChildScrollView+Column است
-    return NestedScrollView(
-      headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-        return <Widget>[
-          SliverAppBar(
-            title: _buildAppBar(),
-            backgroundColor: kOffWhiteBackground,
-            automaticallyImplyLeading: false,
-            pinned: true,
-            floating: true,
-            // ارتفاع AppBar را کنترل می‌کند
-            toolbarHeight: 65,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        // AppBar
+        _buildAppBar(),
+
+        // محتوای صفحه - بدون اسکرول
+        Expanded(
+          child: ListView(
+            physics:
+                const NeverScrollableScrollPhysics(), // غیرفعال کردن اسکرول
+            children: [
+              // 1. Daily Streak/Calendar Row
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: _DailyStreakRow(),
+              ),
+              const SizedBox(height: 8),
+
+              // 2. Courses Section Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      'assets/SVG/books.svg',
+                      width: 24,
+                      height: 24,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Courses',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: kDarkText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const _CoursesGrid(),
+              const SizedBox(height: 12),
+
+              // 3. Focus/Banner Ad (Wdz)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: _FocusBanner(),
+              ),
+              const SizedBox(height: 0),
+
+              // 4. Main Course Card (A1-C1)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: _MainCourseCard(),
+              ),
+              const SizedBox(height: 8),
+
+              // 5. Daily Magazine Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      'assets/SVG/tags.svg',
+                      width: 24,
+                      height: 24,
+                      color: kDarkText,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Daily Magazine',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: kDarkText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: _DailyMagazineCard(),
+              ),
+            ],
           ),
-        ];
-      },
-      body: SingleChildScrollView(
-        // پدینگ بالا توسط AppBar پوشش داده می‌شود
-        padding: const EdgeInsets.only(bottom: 100),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // 1. Daily Streak/Calendar Row
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: _DailyStreakRow(),
-            ),
-            const SizedBox(height: 8),
-
-            // 2. Courses Section Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/SVG/books.svg',
-                    width: 24,
-                    height: 24,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Courses',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: kDarkText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            const _CoursesGrid(),
-            const SizedBox(height: 12),
-
-            // 3. Focus/Banner Ad (Wdz)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: _FocusBanner(),
-            ),
-            const SizedBox(height: 0),
-
-            // 4. Main Course Card (A1-C1)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: _MainCourseCard(),
-            ),
-            const SizedBox(height: 8),
-
-            // 5. Daily Magazine Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/SVG/tags.svg', // مسیر آیکون شما
-                    width: 24,
-                    height: 24,
-                    color: kDarkText,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Daily Magazine',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: kDarkText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: _DailyMagazineCard(),
-            ),
-            // فضای خالی پایین برای دیده شدن کامل محتوا بالاتر از BottomAppBar
-            const SizedBox(height: 8),
-          ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -777,9 +774,6 @@ class _MainCourseCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         GestureDetector(
-                          onTap: () {
-                            print('Start Course tapped');
-                          },
                           child: Container(
                             width: double.infinity,
                             decoration: BoxDecoration(
