@@ -8,49 +8,98 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  double _opacity = 1.0;
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  double _pageOpacity = 1.0;
+  late AnimationController _controller;
+
+  late Animation<double> _scaleGroup;
+  late Animation<double> _rotateGroup;
+  late Animation<double> _fadeText;
+  late Animation<double> _scaleText;
+  late Animation<Offset> _slideText;
 
   @override
   void initState() {
     super.initState();
 
-    // شروع انیمیشن fade out پس از 2 ثانیه
-    Future.delayed(const Duration(milliseconds: 7000), () {
-      if (mounted) {
-        setState(() {
-          _opacity = 0.0;
-        });
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 5000),
+      vsync: this,
+    )..forward();
 
-        // پس از اتمام انیمیشن، به صفحه Home بروید
-        Future.delayed(const Duration(milliseconds: 500), () {
-          if (mounted) {
-            Navigator.pushReplacementNamed(context, '/home');
-          }
-        });
-      }
+    _scaleGroup = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.8, curve: Curves.elasticOut),
+      ),
+    );
+
+    _rotateGroup = Tween<double>(begin: 0.0, end: 2 * 3.14159).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.7, curve: Curves.easeOutBack),
+      ),
+    );
+
+    _fadeText = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.5, 0.85, curve: Curves.easeOut),
+      ),
+    );
+
+    _scaleText = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.5, 0.9, curve: Curves.elasticOut),
+      ),
+    );
+
+    _slideText = Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.5, 0.9, curve: Curves.easeOutCubic),
+          ),
+        );
+
+    Future.delayed(const Duration(milliseconds: 7000), () {
+      if (!mounted) return;
+      setState(() => _pageOpacity = 0.0);
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted) Navigator.pushReplacementNamed(context, '/home');
+      });
     });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: AnimatedOpacity(
-        opacity: _opacity,
-        duration: const Duration(milliseconds: 500),
+        opacity: _pageOpacity,
+        duration: const Duration(milliseconds: 600),
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            // Background SVG
-            Positioned.fill(
-              child: SvgPicture.asset(
-                'assets/SVG/SplashPage.svg',
-                fit: BoxFit.fill,
-              ),
-            ),
+            SvgPicture.asset('assets/SVG/SplashPage.svg', fit: BoxFit.fill),
 
-            // Central Pattern SVG
-            Positioned.fill(
-              child: Center(
+            Center(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) => Transform.scale(
+                  scale: _scaleGroup.value,
+                  child: Transform.rotate(
+                    angle: _rotateGroup.value,
+                    child: child,
+                  ),
+                ),
                 child: SvgPicture.asset(
                   'assets/SVG/Group.svg',
                   width: 122,
@@ -59,34 +108,62 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
 
-            // Text Content
-            Positioned.fill(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 250),
-                  // Logo with Nunito Black
-                  Text(
-                    'Lingua',
-                    style: TextStyle(
-                      fontFamily: 'Nunito',
-                      fontWeight: FontWeight.w900,
-                      fontSize: 56,
-                      color: Colors.white,
+            Align(
+              alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 180),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Transform.translate(
+                        offset: Offset(0, _slideText.value.dy * 70),
+                        child: Opacity(
+                          opacity: _fadeText.value,
+                          child: Transform.scale(
+                            scale: _scaleText.value,
+                            child: child,
+                          ),
+                        ),
+                      ),
+                      child: const Text(
+                        'Lingua',
+                        style: TextStyle(
+                          fontFamily: 'Nunito',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 56,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(
+                              offset: Offset(0, 3),
+                              blurRadius: 10,
+                              color: Colors.black38,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
 
-                  // Tagline
-                  Text(
-                    'Make language learning feel like a game!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white,
-                      height: 1.4,
+                    const SizedBox(height: 28),
+
+                    FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: _controller,
+                        curve: const Interval(0.7, 1.0, curve: Curves.easeOut),
+                      ),
+                      child: const Text(
+                        'Make language learning feel like a game!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.white,
+                          height: 1.5,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
