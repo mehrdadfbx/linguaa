@@ -87,71 +87,46 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             )
-          : Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.orange.withOpacity(0.2),
-                    blurRadius: 2,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: Colors.orange.withOpacity(0.2),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: FloatingActionButton(
-                backgroundColor: Colors.orange,
-                elevation: 0,
-                shape: const CircleBorder(),
-                onPressed: _onFabPressed,
-                child: const Icon(
-                  Icons.home_outlined,
-                  size: 30,
-                  color: Colors.white,
-                ),
-              ),
-            ),
+          : null,
 
       floatingActionButtonLocation: showBottomBar
           ? FloatingActionButtonLocation
                 .centerDocked // وقتی نویگیشن بار هست
-          : FloatingActionButtonLocation.centerFloat, // وقتی نویگیشن بار نیست
-
-      bottomNavigationBar: showBottomBar
-          ? Container(
-              height: 80,
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: PhysicalModel(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(30),
-                clipBehavior: Clip.antiAlias,
-                child: BottomAppBar(
-                  color: Colors.white,
-                  notchMargin: 12,
-                  shape: const SmoothDeepNotch(),
-                  child: SizedBox(
-                    height: 80,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildNav('brand-github-copilot', 1),
-                        _buildNav('school', 2),
-                        const SizedBox(width: 60),
-                        _buildNav('directions', 3),
-                        _buildNav('Profile1', 4),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            )
           : null,
+
+      bottomNavigationBar: showBottomBar ? _buildBottomNavBar() : null,
+    );
+  }
+
+  Widget _buildBottomNavBar() {
+    return Container(
+      height: 80,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: BottomAppBar(
+          color: Colors.white,
+          elevation: 10,
+          shadowColor: Colors.black.withOpacity(0.1),
+          surfaceTintColor: Colors.transparent,
+          height: 80,
+          notchMargin: 12,
+          shape: const CircularNotchedRectangle(),
+          child: SizedBox(
+            height: 80,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNav('brand-github-copilot', 1),
+                _buildNav('school', 2),
+                const SizedBox(width: 60), // فضای خالی برای FAB
+                _buildNav('directions', 3),
+                _buildNav('Profile1', 4),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -161,29 +136,29 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       onTap: () => _onItemTapped(index),
       child: SizedBox(
-        height: 70, // ارتفاع ثابت
+        width: 50,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 1), // padding پایین
-              child: SvgPicture.asset(
-                'assets/SVG/$svgAssetName.svg',
-                width: 24,
-                height: 24,
-                color: isActive
-                    ? const Color.fromARGB(255, 0, 0, 0)
-                    : Colors.grey[400],
+            SvgPicture.asset(
+              'assets/SVG/$svgAssetName.svg',
+              width: 24,
+              height: 24,
+              colorFilter: ColorFilter.mode(
+                isActive ? Colors.black : Colors.grey[400]!,
+                BlendMode.srcIn,
               ),
             ),
-            Container(
-              width: isActive ? 15 : 0,
-              height: isActive ? 5 : 0,
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(10),
+            const SizedBox(height: 4),
+            if (isActive)
+              Container(
+                width: 15,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.orange,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -371,8 +346,61 @@ class _HomeContent extends StatelessWidget {
 // 1. Daily Streak/Calendar Row Widget
 class _DailyStreakRow extends StatelessWidget {
   const _DailyStreakRow();
+  String _getPersianMonthName(int month) {
+    const persianMonths = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return persianMonths[month - 1];
+  }
 
-  Widget _buildDayItem(String day, bool isChecked, bool isToday, String badge) {
+  // اضافه کردن پارامتر جدید برای وضعیت جایزه
+  Widget _buildDayItem(
+    String day,
+    bool isChecked,
+    bool isToday,
+    String badge,
+    bool isRewardClaimed, // وضعیت دریافت جایزه
+    bool isRewardDay, // آیا این روز روز دریافت جایزه است؟
+  ) {
+    // تعیین رنگ‌ها بر اساس منطق جدید
+    Color backgroundColor;
+    Border? border;
+
+    if (isRewardClaimed) {
+      // جایزه دریافت شده - نارنجی کم رنگ
+      backgroundColor = kAccentYellow.withOpacity(0.1);
+      border = null;
+    } else if (isToday && isRewardDay) {
+      // امروز و روز دریافت جایزه - سفید با بوردر نارنجی
+      backgroundColor = Colors.white;
+      border = Border.all(color: kAccentYellow, width: 1.5);
+    } else if (isRewardDay) {
+      // روزهای دیگر برای دریافت جایزه - سفید با بوردر توسی
+      backgroundColor = Colors.white;
+      border = Border.all(color: Colors.grey[400]!, width: 1);
+    } else {
+      // سایر روزها - فقط پس‌زمینه سفید
+      backgroundColor = Colors.white;
+      border = null;
+    }
+
+    // اگر امروز باشد اما روز دریافت جایزه نباشد، همان حالت قبلی
+    if (isToday && !isRewardDay) {
+      backgroundColor = kAccentYellow.withOpacity(0.3);
+      border = Border.all(color: kAccentYellow, width: 1.5);
+    }
+
     return Container(
       width: 50, // تعیین عرض ثابت
       margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -382,11 +410,9 @@ class _DailyStreakRow extends StatelessWidget {
             width: 50,
             height: 60,
             decoration: BoxDecoration(
-              color: isToday ? kAccentYellow.withOpacity(0.3) : Colors.white,
+              color: backgroundColor,
               borderRadius: BorderRadius.circular(12),
-              border: isToday
-                  ? Border.all(color: kAccentYellow, width: 1.5)
-                  : null,
+              border: border,
               boxShadow: [
                 BoxShadow(
                   color: Colors.grey.withOpacity(0.1),
@@ -407,8 +433,6 @@ class _DailyStreakRow extends StatelessWidget {
                           : 'assets/SVG/Cap.svg',
                       width: 30,
                       height: 30,
-
-                      // فیلتر رنگ برای آیکون‌ها
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -455,11 +479,10 @@ class _DailyStreakRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
-    final persianMonth = getPersianMonthName(today.month);
+    final persianMonth = _getPersianMonthName(today.month);
     final persianDay = today.day.toString();
 
     return Container(
-      // margin را حذف کرده و فقط از padding استفاده می‌کنیم
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -514,7 +537,6 @@ class _DailyStreakRow extends StatelessWidget {
                       'assets/SVG/Streak.svg',
                       width: 18,
                       height: 18,
-                      // فیلتر رنگ برای آیکون استریک
                     ),
                     const SizedBox(width: 6),
                     const Text(
@@ -536,7 +558,6 @@ class _DailyStreakRow extends StatelessWidget {
                         'assets/SVG/plus.svg',
                         width: 18,
                         height: 18,
-                        // فیلتر رنگ برای آیکون پلاس
                       ),
                     ),
                   ],
@@ -548,17 +569,67 @@ class _DailyStreakRow extends StatelessWidget {
           const SizedBox(height: 14),
 
           // روزهای هفته در ردیف پایین
+          // توجه: مقادیر isRewardClaimed و isRewardDay باید بر اساس منطق برنامه تنظیم شوند
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildDayItem('Mon', true, false, ''),
-                _buildDayItem('Tue', true, false, ''),
-                _buildDayItem('Wed', true, false, ''),
-                _buildDayItem('Thu', false, true, '+2'),
-                _buildDayItem('Fri', false, false, ''),
-                _buildDayItem('Sat', false, false, ''),
-                _buildDayItem('Sun', false, false, ''),
+                _buildDayItem(
+                  'Mon',
+                  true,
+                  false,
+                  '',
+                  true,
+                  true,
+                ), // جایزه دریافت شده
+                _buildDayItem(
+                  'Tue',
+                  true,
+                  false,
+                  '',
+                  true,
+                  true,
+                ), // جایزه دریافت شده
+                _buildDayItem(
+                  'Wed',
+                  true,
+                  false,
+                  '',
+                  true,
+                  true,
+                ), // جایزه دریافت شده
+                _buildDayItem(
+                  'Thu',
+                  false,
+                  true,
+                  '+2',
+                  false,
+                  true,
+                ), // امروز - روز دریافت جایزه
+                _buildDayItem(
+                  'Fri',
+                  false,
+                  false,
+                  '',
+                  false,
+                  true,
+                ), // روز دریافت جایزه (توسی)
+                _buildDayItem(
+                  'Sat',
+                  false,
+                  false,
+                  '',
+                  false,
+                  false,
+                ), // روز عادی
+                _buildDayItem(
+                  'Sun',
+                  false,
+                  false,
+                  '',
+                  false,
+                  false,
+                ), // روز عادی
               ],
             ),
           ),
@@ -566,25 +637,6 @@ class _DailyStreakRow extends StatelessWidget {
       ),
     );
   }
-}
-
-// تابع کمکی برای نام ماه
-String getPersianMonthName(int month) {
-  const persianMonths = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  return persianMonths[month - 1];
 }
 
 // 2. Courses Grid Widget
