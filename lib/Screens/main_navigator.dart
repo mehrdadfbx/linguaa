@@ -3,7 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:lingua/Screens/education_screen.dart';
 import 'package:lingua/Screens/frog_screen.dart';
 import 'package:lingua/Screens/home_screen.dart';
-import 'package:lingua/Screens/login_screen.dart';
+import 'package:lingua/Screens/letsgoScreen.dart';
 import 'package:lingua/Widget/custom_nav_bar.dart';
 
 class MainNavigator extends StatefulWidget {
@@ -22,7 +22,7 @@ class _MainNavigatorState extends State<MainNavigator> {
     const FrogScreen(),
     const EducationScreen(),
     const EducationScreen(),
-    const LoginScreen(),
+    const WelcomeScreen(),
   ];
 
   void _onItemTapped(int index) {

@@ -688,6 +688,7 @@ class _CoursesGrid extends StatelessWidget {
 }
 
 // 3. Focus/Banner Ad (Wdz) Widget
+// 3. Focus/Banner Ad (Wdz) Widget
 class CombinedFocusCard extends StatelessWidget {
   const CombinedFocusCard({super.key});
 
@@ -695,9 +696,11 @@ class CombinedFocusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final Size screenSize = MediaQuery.of(context).size;
 
-    final double bannerHeight = screenSize.height * 0.15;
-    final double cardHeight = 0.0; // ارتفاع کارت
-    final double overlapAmount = cardHeight / 2; // نصف کارت بیرون می‌زند
+    final double bannerHeight =
+        screenSize.height * 0.12; // ارتفاع بنر کمی کوتاه‌تر
+    final double cardHeight = 100.0; // ارتفاع کارت را مشخص کنید
+    final double overlapAmount =
+        cardHeight * 0.5; // نصف کارت بیرون می‌زند (50%)
     final double cardTopOffset = bannerHeight - overlapAmount;
 
     return SizedBox(
@@ -710,16 +713,27 @@ class CombinedFocusCard extends StatelessWidget {
           // 1. Focus Banner (پس زمینه + متن)
           // ===============================
           Positioned.fill(
-            child: SvgPicture.asset(
-              'assets/SVG/Section.svg',
-              fit: BoxFit.cover,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.blue, // برای تست، اگر SVG مشکل دارد
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(20),
+                ),
+              ),
+              child: SvgPicture.asset(
+                'assets/SVG/Section.svg',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+              ),
             ),
           ),
 
           // متن داخل بنر
           Positioned(
             left: 25,
-            top: bannerHeight * 0.25,
+            top: bannerHeight * 0.3, // موقعیت متن را تنظیم کنید
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
@@ -773,9 +787,7 @@ class _MainCourseCardContent extends StatelessWidget {
     final isSmallScreen = screenWidth < 380;
 
     return Container(
-      constraints: BoxConstraints(
-        minHeight: 90, // حداقل ارتفاع کارت
-      ),
+      height: 110, // ارتفاع کارت را ثابت کنید
       padding: EdgeInsets.all(screenWidth * 0.02),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -816,6 +828,7 @@ class _MainCourseCardContent extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // ردیف اول: متن و تاریخ
                   Row(
@@ -846,40 +859,32 @@ class _MainCourseCardContent extends StatelessWidget {
                     ],
                   ),
 
-                  SizedBox(height: screenHeight * 0.01),
                   // دکمه در پایین
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            width: double.infinity,
-                            height: screenHeight * 0.055,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.15),
-                                  spreadRadius: 1,
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(20),
-                              child: SvgPicture.asset(
-                                'assets/SVG/Button1.svg',
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: screenHeight * 0.055,
-                              ),
-                            ),
+                  GestureDetector(
+                    onTap: () {},
+                    child: Container(
+                      width: double.infinity,
+                      height: screenHeight * 0.055,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.15),
+                            spreadRadius: 1,
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
                           ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: SvgPicture.asset(
+                          'assets/SVG/Button1.svg',
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: screenHeight * 0.055,
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
