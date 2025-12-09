@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Screens/main_navigator.dart';
 import 'Screens/SplashScreen.dart';
-import 'Screens/home_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
       initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),
-        '/home': (context) => const HomeScreen(),
+        '/home': (context) => const MainNavigator(),
       },
     );
   }
