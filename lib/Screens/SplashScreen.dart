@@ -19,8 +19,8 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _scaleText;
   late Animation<Offset> _slideText;
 
-  late Animation<Offset> _slideLeftCloud; // NEW
-  late Animation<Offset> _slideRightCloud; // NEW
+  late Animation<Offset> _slideLeftCloud;
+  late Animation<Offset> _slideRightCloud;
 
   @override
   void initState() {
@@ -67,7 +67,6 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         );
 
-    /// -------- New Cloud Animations ----------
     _slideLeftCloud =
         Tween<Offset>(begin: const Offset(-0.5, 0), end: Offset.zero).animate(
           CurvedAnimation(
@@ -84,10 +83,11 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         );
 
+    /// ------------------ ناوبری بدون صفحه سفید -------------------
     Future.delayed(const Duration(milliseconds: 7000), () {
       if (!mounted) return;
       setState(() => _pageOpacity = 0.0);
-      Future.delayed(const Duration(milliseconds: 600), () {
+      Future.delayed(const Duration(milliseconds: 6), () {
         if (mounted) Navigator.pushReplacementNamed(context, '/home');
       });
     });
@@ -96,13 +96,14 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent, // جلوگیری از صفحه سفید
       body: AnimatedOpacity(
         opacity: _pageOpacity,
         duration: const Duration(milliseconds: 600),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SvgPicture.asset('assets/SVG/SplashPage.svg', fit: BoxFit.fill),
+            Image.asset('assets/images/SplashPage.png', fit: BoxFit.fill),
 
             /// --- ابر چپ ---
             Positioned(
@@ -125,7 +126,7 @@ class _SplashScreenState extends State<SplashScreen>
                 position: _slideRightCloud,
                 child: SvgPicture.asset(
                   'assets/SVG/rightclouds.svg',
-                  width: 230,
+                  width: 270,
                 ),
               ),
             ),

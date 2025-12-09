@@ -82,8 +82,8 @@ class _LoginScreenState extends State<LoginScreen>
               children: [
                 SvgPicture.asset(
                   'assets/SVG/loginHeader.svg',
-                  width: size.width,
-                  height: headerHeight,
+                  width: size.width * 1.1,
+                  height: headerHeight * 1.1,
                   fit: BoxFit.cover,
                 ),
 

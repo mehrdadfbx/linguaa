@@ -14,14 +14,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Lingua',
-      theme: ThemeData(
-        fontFamily: 'Nunito', // فونت پیش‌فرض
-      ),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SplashScreen(),
-        '/home': (context) => const HomeScreen(),
-      },
+      theme: ThemeData(fontFamily: 'Nunito'),
+      home: const SplashScreen(), // بهترین حالت
+      routes: {'/home': (context) => const HomeScreen()},
     );
   }
 }
