@@ -52,7 +52,12 @@ class _MainNavigatorState extends State<MainNavigator> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.orange.withOpacity(0.2),
+                    color: const Color.fromARGB(
+                      255,
+                      248,
+                      187,
+                      96,
+                    ).withOpacity(0.2),
                     blurRadius: 2,
                     spreadRadius: 2,
                     offset: const Offset(0, 4),
