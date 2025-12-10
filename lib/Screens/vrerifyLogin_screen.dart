@@ -162,8 +162,8 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                SvgPicture.asset(
-                  'assets/SVG/loginHeader.svg',
+                Image.asset(
+                  'assets/images/LoginHeader.png',
                   width: size.width * 1.1,
                   height: headerHeight * 1.1,
                   fit: BoxFit.cover,
