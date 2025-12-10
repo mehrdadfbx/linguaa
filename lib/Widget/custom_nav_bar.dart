@@ -16,30 +16,62 @@ class CustomNavBar extends StatelessWidget {
 
     return GestureDetector(
       onTap: () => onTap(index),
+      behavior: HitTestBehavior.opaque, // برای عملکرد بهتر کلیک
       child: SizedBox(
         width: 50,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              'assets/SVG/$svgAssetName.svg',
-              width: 32,
-              height: 32,
-              colorFilter: ColorFilter.mode(
-                isActive ? Colors.black : Colors.grey[400]!,
-                BlendMode.srcIn,
-              ),
+            // بخش آیکون با انیمیشن رنگ و حرکت جزئی
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: isActive ? 1.0 : 0.0),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.fastOutSlowIn,
+              builder: (context, value, child) {
+                return Transform.translate(
+                  // آیکون وقتی فعال است کمی به بالا می‌رود
+                  offset: Offset(0, -2 * value),
+                  child: SvgPicture.asset(
+                    'assets/SVG/$svgAssetName.svg',
+                    width: 32,
+                    height: 32,
+                    colorFilter: ColorFilter.mode(
+                      // انیمیشن تغییر رنگ
+                      Color.lerp(Colors.grey[400], Colors.black, value)!,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                );
+              },
             ),
-            const SizedBox(height: 1),
-            if (isActive)
-              Container(
-                width: 15,
+
+            const SizedBox(height: 4),
+
+            // انیمیشن پیشرفته نشانگر نارنجی
+            AnimatedScale(
+              scale: isActive ? 1.0 : 0.0, // تغییر مقیاس از 0 به 1
+              duration: const Duration(
+                milliseconds: 400,
+              ), // زمان کمی بیشتر برای حس نرمی
+              curve: Curves.elasticOut, // منحنی فنری برای پرش جذاب
+              child: Container(
+                width: 16, // عرض ثابت (بهینه برای پرفورمنس)
                 height: 4,
                 decoration: BoxDecoration(
                   color: Colors.orange,
                   borderRadius: BorderRadius.circular(2),
+                  // اضافه کردن سایه برای افکت نئونی/درخشان
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.orange.withOpacity(0.5),
+                      blurRadius: 6,
+                      spreadRadius: 1,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -87,13 +119,12 @@ class _SmoothNotchShape extends NotchedShape {
   Path getOuterPath(Rect host, Rect? guest) {
     final Path path = Path();
 
-    const double notchRadius = 42; // افزایش شعاع برای گردی بیشتر
+    const double notchRadius = 42;
     final double notchCenterX = host.center.dx;
     final double notchTop = host.top;
 
     path.moveTo(host.left, host.top);
 
-    // شروع قوس نرم‌تر قبل از ناچ
     path.quadraticBezierTo(
       host.left + 20,
       notchTop,
@@ -101,7 +132,6 @@ class _SmoothNotchShape extends NotchedShape {
       notchTop,
     );
 
-    // قوس ورودی ناچ (گردتر)
     path.quadraticBezierTo(
       notchCenterX - notchRadius,
       notchTop + 4,
@@ -109,14 +139,12 @@ class _SmoothNotchShape extends NotchedShape {
       notchTop + 22,
     );
 
-    // قوس دایره‌ای وسط ناچ
     path.arcToPoint(
       Offset(notchCenterX + notchRadius - 10, notchTop + 22),
       radius: const Radius.circular(50),
       clockwise: false,
     );
 
-    // قوس خروجی ناچ (گردتر)
     path.quadraticBezierTo(
       notchCenterX + notchRadius,
       notchTop + 4,
@@ -124,7 +152,6 @@ class _SmoothNotchShape extends NotchedShape {
       notchTop,
     );
 
-    // قوس نرم بعد از ناچ
     path.quadraticBezierTo(host.right - 20, notchTop, host.right, notchTop);
 
     path.lineTo(host.right, host.bottom);
@@ -134,3 +161,14 @@ class _SmoothNotchShape extends NotchedShape {
     return path;
   }
 }
+
+const Color kPrimaryGreen = Color(0xFF38B284);
+const Color kAccentYellow = Color(0xFFFDCB61);
+const Color kBackgroundGray = Color(0xFFF4F5F9);
+const Color kLightGreen = Color(0xFFE5F5EF);
+const Color kDarkText = Color(0xFF333333);
+const Color kLightText = Color(0xFF999999);
+const Color kOffWhiteBackground = Color(0xFFF3F6F4);
+const Color kSecondaryBlue = Color(0xFF5A94FF);
+const Color kCourseIconBackground = Color(0xFFDFFBEC);
+const Color kIconGold = Color(0xFFB39F80);
