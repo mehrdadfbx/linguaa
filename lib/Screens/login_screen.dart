@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lingua/Screens/vrerifyLogin_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -34,7 +35,7 @@ class _LoginScreenState extends State<LoginScreen>
 
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1900), // ✅ یک ثانیه بیشتر
+      duration: const Duration(milliseconds: 3000), // ✅ یک ثانیه بیشتر
     )..forward();
 
     _fade = Tween<double>(
@@ -183,7 +184,17 @@ class _LoginScreenState extends State<LoginScreen>
 
                           // ✅ Get Code Button with Animation
                           GestureDetector(
-                            onTap: _hasInput ? () {} : null,
+                            onTap: _hasInput
+                                ? () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const VerifyLoginScreen(),
+                                      ),
+                                    );
+                                  }
+                                : null,
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 550),
                               switchInCurve: Curves.elasticOut,

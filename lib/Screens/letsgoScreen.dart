@@ -95,7 +95,23 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     fit: BoxFit.fitWidth,
                   ),
                 ),
-
+                // Smile Group with Animation
+                Positioned(
+                  top: constraints.maxHeight * (isSmallScreen ? 0.22 : 0.25),
+                  left: constraints.maxWidth * 0.23,
+                  child: AnimatedBuilder(
+                    animation: _shakeAnimation,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(_shakeAnimation.value, 0),
+                        child: SvgPicture.asset(
+                          "assets/SVG/SmileGroup.svg",
+                          width: constraints.maxWidth * 0.55,
+                        ),
+                      );
+                    },
+                  ),
+                ),
                 // Right Grass
                 Positioned(
                   top: constraints.maxHeight * (isSmallScreen ? 0.25 : 0.28),
@@ -116,34 +132,17 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   ),
                 ),
 
-                // Smile Group with Animation
-                Positioned(
-                  top: constraints.maxHeight * (isSmallScreen ? 0.22 : 0.25),
-                  left: constraints.maxWidth * 0.05,
-                  child: AnimatedBuilder(
-                    animation: _shakeAnimation,
-                    builder: (context, child) {
-                      return Transform.translate(
-                        offset: Offset(_shakeAnimation.value, 0),
-                        child: SvgPicture.asset(
-                          "assets/SVG/SmileGroup.svg",
-                          width: constraints.maxWidth * 0.55,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
                 // Curved Shape Overlay
                 Positioned(
-                  top: isSmallScreen ? 30 : 45,
+                  top: isSmallScreen ? 0 : 35,
                   bottom: 0,
                   left: 0,
                   right: 0,
                   child: SvgPicture.asset(
                     "assets/SVG/WelcomeEli.svg",
                     width: constraints.maxWidth,
-                    fit: BoxFit.fitWidth,
+                    height: 30,
+                    fit: BoxFit.contain,
                   ),
                 ),
 
