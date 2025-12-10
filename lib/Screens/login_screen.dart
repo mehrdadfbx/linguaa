@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/Screens/vrerifyLogin_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:lingua/services/api_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,6 +15,8 @@ class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   final TextEditingController _phoneController = TextEditingController();
   bool _hasInput = false;
+
+  final ApiService _apiService = ApiService();
 
   late AnimationController _animController;
   Animation<double> _headerFade = AlwaysStoppedAnimation(1.0);
@@ -35,16 +38,13 @@ class _LoginScreenState extends State<LoginScreen>
       }
     });
 
-    // ابتدا کنترلر را مقداردهی کن
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
 
-    // سپس انیمیشن‌ها را مقداردهی کن
     _initializeAnimations();
 
-    // شروع انیمیشن بلافاصله
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _animController.forward();
@@ -98,6 +98,39 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
+  // ------------------------- API CALL ----------------------------
+  Future<void> _handleSendOTP() async {
+    final phone = _phoneController.text.trim();
+
+    if (phone.isEmpty) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final result = await _apiService.sendOTP(phone);
+
+    Navigator.pop(context);
+
+    if (result['success'] == true) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              VerifyLoginScreen(phone: phone, otpData: result['data']),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message']), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+  // -----------------------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -110,7 +143,6 @@ class _LoginScreenState extends State<LoginScreen>
       backgroundColor: AppColors.bg,
       body: Stack(
         children: [
-          // هدر با انیمیشن‌های نرم
           Positioned(
             top: 0,
             left: 0,
@@ -172,7 +204,6 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
 
-          // محتوای فرم با انیمیشن‌های نرم
           Positioned.fill(
             child: FadeTransition(
               opacity: _contentFade,
@@ -190,7 +221,6 @@ class _LoginScreenState extends State<LoginScreen>
                           physics: const NeverScrollableScrollPhysics(),
                           child: Column(
                             children: [
-                              // فیلد تلفن
                               Container(
                                 height: fieldHeight,
                                 decoration: BoxDecoration(
@@ -218,19 +248,8 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                               SizedBox(height: size.height * 0.028 * s),
 
-                              // دکمه دریافت کد با انیمیشن ساده
                               GestureDetector(
-                                onTap: _hasInput
-                                    ? () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                const VerifyLoginScreen(),
-                                          ),
-                                        );
-                                      }
-                                    : null,
+                                onTap: _hasInput ? _handleSendOTP : null,
                                 child: AnimatedSwitcher(
                                   duration: const Duration(milliseconds: 400),
                                   switchInCurve: Curves.easeOut,
@@ -250,9 +269,9 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                 ),
                               ),
+
                               SizedBox(height: size.height * 0.028 * s),
 
-                              // OR
                               Row(
                                 children: const [
                                   Expanded(
@@ -281,9 +300,9 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                 ],
                               ),
+
                               SizedBox(height: size.height * 0.028 * s),
 
-                              // دکمه گوگل
                               SizedBox(
                                 width: double.infinity,
                                 child: OutlinedButton(
@@ -323,9 +342,9 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                 ),
                               ),
+
                               SizedBox(height: size.height * 0.05 * s),
 
-                              // متن پایین
                               const Text(
                                 "By entering, you accept Lingua's terms.",
                                 textAlign: TextAlign.center,
@@ -335,6 +354,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
+
                               SizedBox(height: size.height * 0.08 * s),
                             ],
                           ),
