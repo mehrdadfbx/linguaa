@@ -1,22 +1,33 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:lingua/services/api_service.dart';
 
 class VerifyLoginScreen extends StatefulWidget {
-  const VerifyLoginScreen({super.key});
+  final String phone;
+  final Map<String, dynamic> otpData;
+
+  const VerifyLoginScreen({
+    super.key,
+    required this.phone,
+    required this.otpData,
+  });
 
   @override
   State<VerifyLoginScreen> createState() => _VerifyLoginScreenState();
 }
 
 class _VerifyLoginScreenState extends State<VerifyLoginScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final List<TextEditingController> _digitControllers = List.generate(
     4,
     (_) => TextEditingController(),
   );
+
   final List<FocusNode> _digitFocusNodes = List.generate(4, (_) => FocusNode());
+
   bool _hasInput = false;
 
   late AnimationController _animController;
@@ -24,9 +35,14 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
   late Animation<double> _scale;
   late Animation<Offset> _slide;
 
-  // Timer variables
+  // timer for resend (countdown shown as mm:ss)
   late Timer _timer;
-  int _secondsRemaining = 120; // 2 minutes = 120 seconds
+  int _secondsRemaining = 120;
+
+  // error state & shake animation
+  bool _hasError = false;
+  late AnimationController _errorController;
+  late Animation<double> _shakeAnimation;
 
   final double s = 0.90;
 
@@ -34,7 +50,7 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
   void initState() {
     super.initState();
 
-    // Initialize digit controllers listeners
+    // digit listeners and focus advance
     for (int i = 0; i < 4; i++) {
       _digitControllers[i].addListener(() {
         _updateInputStatus();
@@ -44,7 +60,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
       });
     }
 
-    // Start countdown timer
     _startTimer();
 
     _animController = AnimationController(
@@ -65,14 +80,24 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
         .animate(
           CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
         );
+
+    // shake controller
+    _errorController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+
+    // custom shake curve using sin for smooth oscillation
+    _shakeAnimation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _errorController, curve: Curves.linear));
   }
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsRemaining > 0) {
-        setState(() {
-          _secondsRemaining--;
-        });
+        setState(() => _secondsRemaining--);
       } else {
         timer.cancel();
       }
@@ -81,44 +106,135 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
 
   void _updateInputStatus() {
     bool allFilled = true;
-    for (var controller in _digitControllers) {
-      if (controller.text.isEmpty) {
+    for (var c in _digitControllers) {
+      if (c.text.isEmpty) {
         allFilled = false;
         break;
       }
     }
-
-    if (allFilled != _hasInput) {
+    if (_hasInput != allFilled) {
       setState(() => _hasInput = allFilled);
     }
   }
 
-  void _verifyCode() {
-    String code = '';
-    for (var controller in _digitControllers) {
-      code += controller.text;
-    }
-    print('Verification code: $code');
-    // TODO: Add your verification logic here
+  // trigger visual error: red border + shake
+  void _triggerErrorAnimation() {
+    if (!mounted) return;
+    setState(() => _hasError = true);
+
+    _errorController.forward(from: 0);
+
+    Future.delayed(const Duration(milliseconds: 800), () {
+      if (!mounted) return;
+      setState(() => _hasError = false);
+    });
   }
 
-  void _resendCode() {
-    // Reset timer
-    setState(() {
-      _secondsRemaining = 120;
-    });
+  Future<void> _verifyCode() async {
+    String code = _digitControllers.map((c) => c.text).join('');
+    if (code.length != 4) {
+      _triggerErrorAnimation();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter the 4-digit code')));
+      return;
+    }
+
+    // show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final api = ApiService();
+    final response = await api.verifyOTP(widget.phone, code);
+
+    if (!mounted) {
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pop(context); // close loading
+
+    if (response['success']) {
+      final token = response['token'];
+      final user = response['user'];
+
+      // HANDLE SUCCESS: ذخیره توکن یا رفتن به صفحه اصلی
+      // برای نمونه فقط چاپ می‌کنیم
+      print('LOGIN SUCCESS');
+      print('TOKEN: $token');
+      print('USER: $user');
+
+      // example: Navigator.pushReplacementNamed(context, '/home');
+    } else {
+      // show error animation + snackbar
+      _triggerErrorAnimation();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response['message'] ?? 'Verification failed')),
+      );
+    }
+  }
+
+  Future<void> _resendCode() async {
+    if (_secondsRemaining > 0) return; // prevent spam
+
+    final api = ApiService();
+
+    // reset UI
     _timer.cancel();
+    setState(() => _secondsRemaining = 120);
     _startTimer();
 
-    // Clear all inputs
-    for (var controller in _digitControllers) {
-      controller.clear();
+    for (var c in _digitControllers) {
+      c.clear();
     }
     setState(() => _hasInput = false);
     FocusScope.of(context).requestFocus(_digitFocusNodes[0]);
 
-    // TODO: Add resend code logic here
-    print('Resending verification code...');
+    // optional: show a small loading indicator for resend
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final result = await api.sendOTP(widget.phone);
+
+    if (!mounted) {
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pop(context); // close loading
+
+    if (result['success'] == true) {
+      // update otpData if server returned new data
+      if (result.containsKey('data')) {
+        // mutate the Map reference if needed
+        // widget.otpData is final reference — but Map is mutable,
+        // however since it's final we can replace entries if required.
+        // Here we simply ignore immutability concerns and attempt to update if Map.
+        try {
+          if (widget.otpData is Map) {
+            widget.otpData.clear();
+            widget.otpData.addAll(Map<String, dynamic>.from(result['data']));
+          }
+        } catch (_) {
+          // ignore if not mutable
+        }
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('New code sent successfully')),
+      );
+    } else {
+      // if sending failed, stop timer so user can try again sooner OR show message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Failed to send code')),
+      );
+    }
   }
 
   String _formatTime() {
@@ -129,21 +245,87 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
 
   @override
   void dispose() {
-    for (var controller in _digitControllers) {
-      controller.dispose();
+    for (var c in _digitControllers) {
+      c.dispose();
     }
-    for (var focusNode in _digitFocusNodes) {
-      focusNode.dispose();
+    for (var f in _digitFocusNodes) {
+      f.dispose();
     }
     _animController.dispose();
     _timer.cancel();
+    _errorController.dispose();
     super.dispose();
+  }
+
+  Widget _buildDigitField(int index, double width, double height) {
+    final borderColor = _hasError ? Colors.red : AppColors.neutral200;
+    return AnimatedBuilder(
+      animation: _errorController,
+      builder: (context, child) {
+        // compute shake offset: sin curve over the controller value
+        final progress = _shakeAnimation.value;
+        final double shakeAmplitude = _hasError ? 8.0 : 0.0;
+        final double offsetX =
+            (math.sin(progress * math.pi * 6) * shakeAmplitude) *
+            (progress); // multiply by progress to taper
+        return Transform.translate(offset: Offset(offsetX, 0), child: child);
+      },
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.neutral0,
+            borderRadius: BorderRadius.circular(16 * s),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 25 * s,
+                offset: const Offset(0, 12),
+              ),
+            ],
+            border: Border.all(color: borderColor, width: 2),
+          ),
+          child: Center(
+            child: TextField(
+              controller: _digitControllers[index],
+              focusNode: _digitFocusNodes[index],
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 1,
+              style: TextStyle(fontSize: 24 * s, fontWeight: FontWeight.bold),
+              decoration: InputDecoration(
+                counterText: '',
+                border: InputBorder.none,
+                hintText: '0',
+                hintStyle: TextStyle(
+                  fontSize: 24 * s,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.neutral300,
+                ),
+              ),
+              onChanged: (value) {
+                if (value.isNotEmpty && index < 3) {
+                  FocusScope.of(
+                    context,
+                  ).requestFocus(_digitFocusNodes[index + 1]);
+                }
+                if (value.isEmpty && index > 0) {
+                  FocusScope.of(
+                    context,
+                  ).requestFocus(_digitFocusNodes[index - 1]);
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     final double horizontalPadding = size.width * 0.08 * s;
     final double fieldHeight = 68.0 * s;
     final double headerHeight = size.height * 0.6 * s;
@@ -153,7 +335,7 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
       backgroundColor: AppColors.bg,
       body: Stack(
         children: [
-          // ✅ HEADER
+          // header
           Positioned(
             top: 0,
             left: 0,
@@ -215,7 +397,7 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
             ),
           ),
 
-          // ✅ FORM CONTENT
+          // content
           Positioned.fill(
             child: Column(
               children: [
@@ -229,68 +411,19 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
                       physics: const NeverScrollableScrollPhysics(),
                       child: Column(
                         children: [
-                          // ✅ 4-Digit Input Fields
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: List.generate(4, (index) {
-                              return SizedBox(
-                                width: digitWidth,
-                                height: fieldHeight,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.neutral0,
-                                    borderRadius: BorderRadius.circular(16 * s),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.15),
-                                        blurRadius: 25 * s,
-                                        offset: const Offset(0, 12),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: TextField(
-                                      controller: _digitControllers[index],
-                                      focusNode: _digitFocusNodes[index],
-                                      keyboardType: TextInputType.number,
-                                      textAlign: TextAlign.center,
-                                      maxLength: 1,
-                                      style: TextStyle(
-                                        fontSize: 24 * s,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                      decoration: InputDecoration(
-                                        counterText: '',
-                                        border: InputBorder.none,
-                                        hintText: '0',
-                                        hintStyle: TextStyle(
-                                          fontSize: 24 * s,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.neutral300,
-                                        ),
-                                      ),
-                                      onChanged: (value) {
-                                        if (value.isNotEmpty && index < 3) {
-                                          FocusScope.of(context).requestFocus(
-                                            _digitFocusNodes[index + 1],
-                                          );
-                                        }
-                                        if (value.isEmpty && index > 0) {
-                                          FocusScope.of(context).requestFocus(
-                                            _digitFocusNodes[index - 1],
-                                          );
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                ),
+                              return _buildDigitField(
+                                index,
+                                digitWidth,
+                                fieldHeight,
                               );
                             }),
                           ),
 
                           SizedBox(height: size.height * 0.04 * s),
 
-                          // ✅ Verify Button with Animation
                           GestureDetector(
                             onTap: _hasInput ? _verifyCode : null,
                             child: AnimatedSwitcher(
@@ -321,8 +454,7 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
 
                           SizedBox(height: size.height * 0.03 * s),
 
-                          // ✅ Countdown Timer
-                          Container(
+                          SizedBox(
                             height: 40,
                             child: Center(
                               child: _secondsRemaining > 0
@@ -363,7 +495,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
 
                           SizedBox(height: size.height * 0.08 * s),
 
-                          // ✅ FOOTER TEXT
                           const Text(
                             "By entering, you accept Lingua's terms.",
                             textAlign: TextAlign.center,
