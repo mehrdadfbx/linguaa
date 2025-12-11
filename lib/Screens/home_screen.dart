@@ -15,7 +15,7 @@ class _HomeScreenState extends State<HomeScreen>
   late AnimationController _animationController;
   final List<Animation<double>> _itemAnimations = [];
   final int _totalItems = 5; // تعداد آیتم‌های اصلی
-
+  bool _isAnimationCompleted = false;
   @override
   void initState() {
     super.initState();

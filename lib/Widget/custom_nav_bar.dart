@@ -161,14 +161,3 @@ class _SmoothNotchShape extends NotchedShape {
     return path;
   }
 }
-
-const Color kPrimaryGreen = Color(0xFF38B284);
-const Color kAccentYellow = Color(0xFFFDCB61);
-const Color kBackgroundGray = Color(0xFFF4F5F9);
-const Color kLightGreen = Color(0xFFE5F5EF);
-const Color kDarkText = Color(0xFF333333);
-const Color kLightText = Color(0xFF999999);
-const Color kOffWhiteBackground = Color(0xFFF3F6F4);
-const Color kSecondaryBlue = Color(0xFF5A94FF);
-const Color kCourseIconBackground = Color(0xFFDFFBEC);
-const Color kIconGold = Color(0xFFB39F80);
