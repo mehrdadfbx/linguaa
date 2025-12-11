@@ -16,35 +16,48 @@ class _HomeScreenState extends State<HomeScreen>
   final List<Animation<double>> _itemAnimations = [];
   final int _totalItems = 5; // تعداد آیتم‌های اصلی
   bool _isAnimationCompleted = false;
+
   @override
   void initState() {
     super.initState();
 
-    // کنترلر انیمیشن
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
 
-    // ایجاد انیمیشن‌های جداگانه برای هر آیتم
+    // ⭐️⭐️ کد کامل ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
     for (int i = 0; i < _totalItems; i++) {
-      final delay = i * 100; // تأخیر 100ms بین هر آیتم
-      final animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(
-          parent: _animationController,
-          curve: Interval(
-            delay / (_animationController.duration!.inMilliseconds + 500),
-            1.0,
-            curve: Curves.easeOutCubic,
+      final startTime = 50 * i; // شروع انیمیشن با تأخیر
+      final endTime =
+          50 * i + 350; // پایان انیمیشن (450 میلی‌ثانیه مدت انیمیشن)
+
+      // اطمینان از اینکه endTime از 800 (مدت کنترلر) بیشتر نشود
+      final endMillisecond = endTime.clamp(0, 800);
+
+      _itemAnimations.add(
+        Tween<double>(begin: 0.0, end: 1.0).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Interval(
+              startTime / 800, // Normalized start time (0.0 to 1.0)
+              endMillisecond / 800, // Normalized end time
+              curve: Curves.easeOutCubic,
+            ),
           ),
         ),
       );
-      _itemAnimations.add(animation);
     }
+    // ⭐️⭐️ پایان کد ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
 
-    // شروع انیمیشن‌ها با تأخیر کوتاه
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _animationController.forward();
+      _animationController.forward().then((value) {
+        if (mounted) {
+          setState(() {
+            _isAnimationCompleted = true;
+          });
+        }
+      });
     });
   }
 
@@ -56,11 +69,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    const double desiredAppBarHeight = 60.0;
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
         child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(),
           slivers: [
             // Sliver AppBar
             SliverAppBar(
@@ -70,15 +85,19 @@ class _HomeScreenState extends State<HomeScreen>
               floating: false,
               pinned: false,
               snap: false,
-              expandedHeight: MediaQuery.of(context).size.height * 0.085,
-              collapsedHeight: MediaQuery.of(context).size.height * 0.085,
-              flexibleSpace: _buildAnimatedFlexibleAppBar(),
+              toolbarHeight: desiredAppBarHeight,
+              expandedHeight: screenWidth * 0.12 > desiredAppBarHeight
+                  ? screenWidth * 0.12
+                  : desiredAppBarHeight + 4.0,
+              collapsedHeight: desiredAppBarHeight,
+              flexibleSpace: _buildAnimatedFlexibleAppBar(screenWidth),
             ),
 
             // محتوای اصلی با انیمیشن
             SliverList(
               delegate: SliverChildBuilderDelegate((context, index) {
-                return _buildAnimatedItem(index);
+                // ⭐️ ارسال screenWidth به متد آیتم
+                return _buildAnimatedItem(index, screenWidth);
               }, childCount: _totalItems),
             ),
           ],
@@ -87,46 +106,51 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  // ساخت آیتم‌های انیمیشن‌دار
-  Widget _buildAnimatedItem(int index) {
-    // اگر انیمیشن هنوز آماده نیست، کانتینر خالی برگردان
+  // اصلاح متد ساخت آیتم‌های انیمیشن‌دار
+  // ⭐️ اضافه شدن پارامتر
+  Widget _buildAnimatedItem(int index, double screenWidth) {
     if (_itemAnimations.isEmpty || index >= _itemAnimations.length) {
       return const SizedBox();
     }
 
+    // ⭐️ شرط اصلی: اگر انیمیشن تمام شده، ویجت ثابت را برگردان
+    if (_isAnimationCompleted) {
+      return _getItemContent(index, screenWidth); // ⭐️ ارسال پارامتر
+    }
+
+    // اگر هنوز در حال انیمیشن است، از AnimatedBuilder استفاده کن
     return AnimatedBuilder(
       animation: _itemAnimations[index],
       builder: (context, child) {
         return Opacity(
           opacity: _itemAnimations[index].value,
           child: Transform.translate(
-            offset: Offset(
-              50 * (1 - _itemAnimations[index].value), // حرکت از راست به چپ
-              0,
-            ),
+            offset: Offset(50 * (1 - _itemAnimations[index].value), 0),
             child: child,
           ),
         );
       },
-      child: _getItemContent(index),
+      child: _getItemContent(index, screenWidth), // ⭐️ ارسال پارامتر
     );
   }
 
   // محتوای هر آیتم
-  Widget _getItemContent(int index) {
+  // ⭐️ اضافه شدن پارامتر
+  Widget _getItemContent(int index, double screenWidth) {
     switch (index) {
       case 0:
         return const Padding(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: _DailyStreakRow(),
+          child: _DailyStreakRow(), // فرض می‌شود _DailyStreakRow بهینه است
         );
       case 1:
         return Column(
+          // ⭐️ استفاده از const برای Column
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
                 children: [
                   SvgPicture.asset(
@@ -134,11 +158,11 @@ class _HomeScreenState extends State<HomeScreen>
                     width: 24,
                     height: 24,
                   ),
-                  const SizedBox(width: 8),
-                  const Text(
+                  SizedBox(width: 8),
+                  Text(
                     'Courses',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppColors.neutral500,
                     ),
@@ -146,13 +170,16 @@ class _HomeScreenState extends State<HomeScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            const _CoursesGrid(),
+            SizedBox(height: 8),
+            _CoursesGrid(), // فرض می‌شود _CoursesGrid بهینه است
           ],
         );
       case 2:
         return const Column(
-          children: [SizedBox(height: 16), OverlapBannerCard()],
+          children: [
+            SizedBox(height: 16),
+            OverlapBannerCard(),
+          ], // فرض می‌شود OverlapBannerCard بهینه است
         );
       case 3:
         return const SizedBox(height: 60);
@@ -161,20 +188,21 @@ class _HomeScreenState extends State<HomeScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              // ⭐️ اضافه شدن const
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
                 children: [
                   SvgPicture.asset(
                     'assets/SVG/tags.svg',
-                    width: 24,
+                    width: 24, // ابعاد ثابت هستند، پس نیاز به screenWidth نیست
                     height: 24,
                     color: AppColors.overlay,
                   ),
-                  SizedBox(width: 8),
-                  Text(
+                  const SizedBox(width: 8),
+                  const Text(
                     'Daily Magazine',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppColors.overlay,
                     ),
@@ -182,12 +210,14 @@ class _HomeScreenState extends State<HomeScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 8), // ⭐️ اضافه شدن const
             const Padding(
+              // ⭐️ اضافه شدن const
               padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: _DailyMagazineCard(),
+              child:
+                  _DailyMagazineCard(), // فرض می‌شود _DailyMagazineCard بهینه است
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 40), // ⭐️ اضافه شدن const
           ],
         );
       default:
@@ -195,118 +225,260 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  // ساخت AppBar انعطاف‌پذیر با انیمیشن
-  Widget _buildAnimatedFlexibleAppBar() {
+  Widget _buildFlexibleAppBarContent(double screenWidth) {
+    // ⭐️ اضافه شدن پارامتر
+    // ⭐️ محتوای ثابت و غیرمتحرک AppBar (Child ویجت AnimatedBuilder)
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final top = constraints.biggest.height;
+        // Note: بهتر است از یک ثابت (const) به جای محاسبه در هر فریم استفاده شود
+        // ⭐️ استفاده از screenWidth به جای فراخوانی MediaQuery
+        final isExpanded = top > 70.0;
+        return Container(
+          color: AppColors.bg,
+          child: Stack(
+            children: [
+              Positioned.fill(child: Container(color: AppColors.bg)),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.04, // ⭐️ استفاده از screenWidth
+                    vertical: isExpanded ? 16 : 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.menu,
+                        color: AppColors.overlay,
+                        size: screenWidth * 0.065, // ⭐️ استفاده از screenWidth
+                      ),
+                      const SizedBox(width: 15), // ⭐️ استفاده از const
+                      Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(
+                              screenWidth * 0.0001, // ⭐️ استفاده از screenWidth
+                            ),
+
+                            child: Image.asset(
+                              'assets/SVG/AvaUser.png',
+                              width: 60,
+                              height: 60,
+                            ),
+                          ),
+                          SizedBox(
+                            width:
+                                screenWidth * 0.01, // ⭐️ استفاده از screenWidth
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Good morning.',
+                                style: TextStyle(
+                                  fontSize:
+                                      screenWidth *
+                                      0.035, // ⭐️ استفاده از screenWidth
+                                  color: AppColors.neutral300,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Text(
+                                'Hey sobhan !',
+                                style: TextStyle(
+                                  fontSize:
+                                      screenWidth *
+                                      0.045, // ⭐️ استفاده از screenWidth
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.overlay,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const Spacer(), // ⭐️ استفاده از const
+                      Icon(
+                        Icons.notifications_none,
+                        color: AppColors.overlay,
+                        size: screenWidth * 0.065, // ⭐️ استفاده از screenWidth
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAnimatedFlexibleAppBar(double screenWidth) {
+    // ⭐️ اضافه شدن پارامتر
+    // ⭐️ مرحله ۱: اگر انیمیشن کامل شده است، محتوای ثابت را برگردان
+    if (_isAnimationCompleted) {
+      return _buildFlexibleAppBarContent(screenWidth);
+    }
+
+    // ⭐️ مرحله ۲: اگر انیمیشن کامل نشده است، از AnimatedBuilder استفاده کن
+    final animation = _itemAnimations.isNotEmpty
+        ? _itemAnimations[0]
+        : _animationController;
+
     return AnimatedBuilder(
-      animation: _itemAnimations.isNotEmpty
-          ? _itemAnimations[0]
-          : _animationController,
+      animation: animation,
       builder: (context, child) {
+        final value = animation.value;
+
         return Opacity(
-          opacity: _itemAnimations.isNotEmpty ? _itemAnimations[0].value : 1.0,
+          opacity: value,
           child: Transform.translate(
-            offset: Offset(
-              50 *
-                  (1 -
-                      (_itemAnimations.isNotEmpty
-                          ? _itemAnimations[0].value
-                          : 1.0)),
-              0,
-            ),
+            offset: Offset(50 * (1 - value), 0),
             child: child,
           ),
         );
       },
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final top = constraints.biggest.height;
-          final isExpanded = top == MediaQuery.of(context).size.height * 0.12;
+      child: _buildFlexibleAppBarContent(screenWidth), // ⭐️ ارسال پارامتر
+    );
+  }
+}
 
-          return Container(
-            color: AppColors.bg,
+// این کلاس را برای کش کردن هر روز ایجاد کنید
+class _DayItem extends StatelessWidget {
+  final String day;
+  final bool isChecked;
+  final bool isToday;
+  final String badge;
+  final bool isRewardClaimed;
+  final bool isRewardDay;
+  final int dayIndex;
+
+  const _DayItem({
+    required this.day,
+    required this.isChecked,
+    required this.isToday,
+    required this.badge,
+    required this.isRewardClaimed,
+    required this.isRewardDay,
+    required this.dayIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    bool isFutureDay = dayIndex > 0;
+
+    // منطق رنگ و border
+    Color backgroundColor;
+    Border? border;
+
+    if (isRewardClaimed) {
+      backgroundColor = AppColors.warning500.withOpacity(0.1);
+      border = null;
+    } else if (isToday && isRewardDay) {
+      backgroundColor = Colors.white;
+      border = Border.all(color: AppColors.warning500, width: 1.5);
+    } else if (isToday && !isRewardDay) {
+      backgroundColor = AppColors.warning500.withOpacity(0.3);
+      border = Border.all(color: AppColors.warning500, width: 1.5);
+    } else if (isFutureDay && !isChecked) {
+      backgroundColor = Colors.white;
+      border = Border.all(
+        color: const Color.fromARGB(255, 234, 234, 234),
+        width: 1,
+      );
+    } else if (isRewardDay && !isChecked) {
+      backgroundColor = Colors.white;
+      border = Border.all(
+        color: const Color.fromARGB(255, 216, 216, 216),
+        width: 1,
+      );
+    } else {
+      backgroundColor = Colors.white;
+      border = null;
+    }
+
+    return Container(
+      width: 50,
+      margin: const EdgeInsets.symmetric(horizontal: 3),
+      child: Column(
+        children: [
+          Container(
+            width: 40,
+            height: 60,
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(12),
+              border: border,
+            ),
             child: Stack(
+              alignment: Alignment.center,
               children: [
-                Positioned.fill(child: Container(color: AppColors.bg)),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: MediaQuery.of(context).size.width * 0.04,
-                      vertical: isExpanded ? 16 : 8,
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildDayIcon(),
+                    const SizedBox(height: 10),
+                    Text(
+                      day,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isToday
+                            ? AppColors.secondary500
+                            : AppColors.overlay,
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.menu,
-                          color: AppColors.overlay,
-                          size: MediaQuery.of(context).size.width * 0.065,
-                        ),
-                        SizedBox(width: 15),
-                        Row(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(
-                                MediaQuery.of(context).size.width * 0.02,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary100,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: SvgPicture.asset(
-                                'assets/SVG/Profile.svg',
-                                width: MediaQuery.of(context).size.width * 0.07,
-                                height:
-                                    MediaQuery.of(context).size.width * 0.07,
-                              ),
-                            ),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.03,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Good morning.',
-                                  style: TextStyle(
-                                    fontSize:
-                                        MediaQuery.of(context).size.width *
-                                        0.035,
-                                    color: AppColors.neutral300,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                Text(
-                                  'Hey sobhan !',
-                                  style: TextStyle(
-                                    fontSize:
-                                        MediaQuery.of(context).size.width *
-                                        0.045,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.overlay,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        Icon(
-                          Icons.notifications_none,
-                          color: AppColors.overlay,
-                          size: MediaQuery.of(context).size.width * 0.065,
-                        ),
-                      ],
-                    ),
-                  ),
+                  ],
                 ),
+                if (badge.isNotEmpty) _buildBadge(),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // کش کردن آیکون‌ها
+  Widget _buildDayIcon() {
+    return isChecked
+        ? SvgPicture.asset(
+            'assets/SVG/Checked.svg',
+            width: 25,
+            height: 25,
+            cacheColorFilter: true,
+          )
+        : SvgPicture.asset(
+            'assets/SVG/Cap.svg',
+            width: 25,
+            height: 25,
+            cacheColorFilter: true,
           );
-        },
+  }
+
+  Widget _buildBadge() {
+    return Positioned(
+      top: 4,
+      right: 4,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(
+          color: AppColors.warning500,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          badge,
+          style: const TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+            color: AppColors.overlay,
+          ),
+        ),
       ),
     );
   }
@@ -339,14 +511,18 @@ class _DailyStreakRow extends StatelessWidget {
   // کش کردن ویجت‌های روز
   Widget _buildDayItem(
     String day,
-    bool isChecked,
-    bool isToday,
+    bool isChecked, // آیا امروز/روزهای گذشته چک شده؟
+    bool isToday, // آیا امروز است؟
     String badge,
-    bool isRewardClaimed,
-    bool isRewardDay,
+    bool isRewardClaimed, // آیا جایزه دریافت شده؟
+    bool isRewardDay, // آیا روز جایزه است؟
+    int dayIndex, // اضافه کردن index (0 برای امروز)
   ) {
     Color backgroundColor;
     Border? border;
+
+    // تعیین آیا این روز در آینده است؟
+    bool isFutureDay = dayIndex > 0; // اگر index مثبت باشد، روز آینده است
 
     if (isRewardClaimed) {
       backgroundColor = AppColors.warning500.withOpacity(0.1);
@@ -354,17 +530,26 @@ class _DailyStreakRow extends StatelessWidget {
     } else if (isToday && isRewardDay) {
       backgroundColor = Colors.white;
       border = Border.all(color: AppColors.warning500, width: 1.5);
-    } else if (isRewardDay) {
+    } else if (isToday && !isRewardDay) {
+      backgroundColor = AppColors.warning500.withOpacity(0.3);
+      border = Border.all(color: AppColors.warning500, width: 1.5);
+    } else if (isFutureDay && !isChecked) {
+      // تمام روزهای آینده که چک نشده‌اند
       backgroundColor = Colors.white;
-      border = Border.all(color: Colors.grey[400]!, width: 1);
+      border = Border.all(
+        color: const Color.fromARGB(255, 234, 234, 234),
+        width: 1,
+      );
+    } else if (isRewardDay && !isChecked) {
+      // روزهای جایزه که چک نشده‌اند (حتی اگر در آینده نباشند)
+      backgroundColor = Colors.white;
+      border = Border.all(
+        color: const Color.fromARGB(255, 216, 216, 216),
+        width: 1,
+      );
     } else {
       backgroundColor = Colors.white;
       border = null;
-    }
-
-    if (isToday && !isRewardDay) {
-      backgroundColor = AppColors.warning500.withOpacity(0.3);
-      border = Border.all(color: AppColors.warning500, width: 1.5);
     }
 
     return Container(
@@ -373,19 +558,12 @@ class _DailyStreakRow extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 50,
+            width: 40,
             height: 60,
             decoration: BoxDecoration(
               color: backgroundColor,
               borderRadius: BorderRadius.circular(12),
               border: border,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 5,
-                ),
-              ],
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -397,17 +575,16 @@ class _DailyStreakRow extends StatelessWidget {
                       isChecked
                           ? 'assets/SVG/Checked.svg'
                           : 'assets/SVG/Cap.svg',
-                      width: 30,
-                      height: 30,
+                      width: 25,
+                      height: 25,
                       // کش کردن تصاویر SVG
                       cacheColorFilter: true,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 10),
                     Text(
                       day,
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
                         color: isToday
                             ? AppColors.secondary500
                             : AppColors.overlay,
@@ -453,7 +630,7 @@ class _DailyStreakRow extends StatelessWidget {
     final persianDay = today.day.toString();
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -484,18 +661,14 @@ class _DailyStreakRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Today',
-                    style: TextStyle(fontSize: 12, color: AppColors.neutral300),
-                  ),
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.warning500.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: AppColors.warning500, width: 2),
+                  border: Border.all(color: AppColors.warning500, width: 1),
                 ),
                 child: Row(
                   children: [
@@ -521,11 +694,8 @@ class _DailyStreakRow extends StatelessWidget {
                         color: AppColors.warning500,
                         shape: BoxShape.circle,
                       ),
-                      child: SvgPicture.asset(
-                        'assets/SVG/plus.svg',
-                        width: 18,
-                        height: 18,
-                        cacheColorFilter: true,
+                      child: Image.asset(
+                        'assets/SVG/plus.png', // مسیر فایل PNG
                       ),
                     ),
                   ],
@@ -538,13 +708,53 @@ class _DailyStreakRow extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildDayItem('Mon', true, false, '', true, true),
-                _buildDayItem('Tue', true, false, '', true, true),
-                _buildDayItem('Wed', true, false, '', true, true),
-                _buildDayItem('Thu', false, true, '+2', false, true),
-                _buildDayItem('Fri', false, false, '', false, true),
-                _buildDayItem('Sat', false, false, '', false, false),
-                _buildDayItem('Sun', false, false, '', false, false),
+                _buildDayItem(
+                  'Mon',
+                  true,
+                  false,
+                  '',
+                  true,
+                  true,
+                  -3,
+                ), // 3 روز قبل
+                _buildDayItem(
+                  'Tue',
+                  true,
+                  false,
+                  '',
+                  true,
+                  true,
+                  -2,
+                ), // 2 روز قبل
+                _buildDayItem('Wed', true, false, '', true, true, -1), // دیروز
+                _buildDayItem(
+                  'Thu',
+                  false,
+                  true,
+                  '+2',
+                  false,
+                  true,
+                  0,
+                ), // امروز
+                _buildDayItem('Fri', false, false, '', false, true, 1), // فردا
+                _buildDayItem(
+                  'Sat',
+                  false,
+                  false,
+                  '',
+                  false,
+                  false,
+                  2,
+                ), // پس‌فردا
+                _buildDayItem(
+                  'Sun',
+                  false,
+                  false,
+                  '',
+                  false,
+                  false,
+                  3,
+                ), // 3 روز بعد
               ],
             ),
           ),
@@ -570,19 +780,19 @@ class _CoursesGrid extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: containerWidth * 0.8,
-            height: screenHeight * 0.075,
+            width: containerWidth * 0.80,
+            height: screenHeight * 0.070,
             decoration: BoxDecoration(
-              color: AppColors.primary200,
+              color: AppColors.primary100,
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: AppColors.primary700, width: 1.5),
+              border: Border.all(color: AppColors.primary200, width: 1.5),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Padding(
                   padding: EdgeInsets.only(
-                    top: screenHeight * 0.01,
+                    top: screenHeight * 0.001,
                     bottom: screenHeight * 0.005,
                   ),
                   child: SvgPicture.asset(
@@ -593,14 +803,13 @@ class _CoursesGrid extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 2.0),
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: containerWidth * 0.15,
+                      fontSize: containerWidth * 0.14,
                       color: AppColors.overlay,
-                      fontWeight: FontWeight.w500,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -724,7 +933,7 @@ class OverlapBannerCard extends StatelessWidget {
                   ),
                   const Positioned(
                     right: 30,
-                    top: 30,
+                    top: 10,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -733,8 +942,8 @@ class OverlapBannerCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Vazirmatn',
                             fontSize: 32,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            color: Color.fromARGB(255, 166, 89, 27),
                           ),
                         ),
                         Text(
@@ -743,7 +952,7 @@ class OverlapBannerCard extends StatelessWidget {
                             fontFamily: 'Vazirmatn',
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
-                            color: Colors.white,
+                            color: Color.fromARGB(255, 166, 89, 27),
                           ),
                         ),
                       ],
@@ -754,16 +963,16 @@ class OverlapBannerCard extends StatelessWidget {
             ),
             Positioned(
               bottom: -overlapAmount,
-              left: constraints.maxWidth * 0.06,
+              left: constraints.maxWidth * 0.09,
               right: constraints.maxWidth * 0.06,
               child: Card(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(35),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 margin: EdgeInsets.zero,
                 child: Container(
                   height: cardHeight,
-                  padding: const EdgeInsets.all(12.0),
+                  padding: const EdgeInsets.all(10.0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -771,22 +980,22 @@ class OverlapBannerCard extends StatelessWidget {
                         width: cardHeight * 0.8,
                         height: cardHeight * 0.8,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE3F2FD),
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Center(
-                          child: SvgPicture.asset(
-                            'assets/SVG/Rectangle.svg',
-                            width: cardHeight * 0.3,
-                            height: cardHeight * 0.3,
-                            cacheColorFilter: true,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/SVG/Rectangle.png',
+                            width: cardHeight * 0.7,
+                            height: cardHeight * 0.7,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 5),
                       Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
@@ -806,22 +1015,37 @@ class OverlapBannerCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 55),
                                 Text(
-                                  '19/46 lessons',
+                                  '19/46',
+                                  style: TextStyle(
+                                    fontFamily: 'Vazirmatn',
+                                    fontSize: cardHeight * 0.15,
+                                    color: const Color.fromARGB(
+                                      255,
+                                      63,
+                                      63,
+                                      63,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+
+                                Text(
+                                  'lessons',
                                   style: TextStyle(
                                     fontFamily: 'Vazirmatn',
                                     fontSize: cardHeight * 0.14,
                                     color: const Color(0xFF777777),
                                   ),
-                                  textDirection: TextDirection.rtl,
                                 ),
+                                const SizedBox(width: 10),
                               ],
                             ),
                             Align(
                               alignment: Alignment.centerRight,
                               child: SizedBox(
-                                height: cardHeight * 0.4,
+                                height: cardHeight * 0.45,
                                 child: GestureDetector(
                                   onTap: () {},
                                   child: SvgPicture.asset(
@@ -906,31 +1130,15 @@ class _DailyMagazineCard extends StatelessWidget {
             ),
           ),
           SizedBox(width: screenWidth * 0.04),
-          Container(
-            width: screenWidth * 0.16,
-            height: screenWidth * 0.16,
-            decoration: BoxDecoration(
-              color: AppColors.neutral0,
-              borderRadius: BorderRadius.circular(15),
-            ),
+          SizedBox(
+            width: screenWidth * 0.19,
+            height: screenWidth * 0.19,
+
             child: Center(
-              child: SvgPicture.asset(
-                'assets/SVG/46 1.svg',
-                width: screenWidth * 0.08,
-                height: screenWidth * 0.08,
-                cacheColorFilter: true,
-                placeholderBuilder: (context) => Container(
-                  width: screenWidth * 0.08,
-                  height: screenWidth * 0.08,
-                  decoration: BoxDecoration(
-                    color: AppColors.warning500.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.local_cafe_outlined,
-                    color: AppColors.warning500,
-                  ),
-                ),
+              child: Image.asset(
+                'assets/SVG/461.png', // مسیر فایل PNG
+                width: screenWidth * 0.18,
+                height: screenWidth * 0.18,
               ),
             ),
           ),
