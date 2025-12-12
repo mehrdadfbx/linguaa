@@ -6,21 +6,18 @@ class ApiService {
   static const String baseUrl = 'https://linguaaio.com/api';
 
   /// پاکسازی شماره و حذف خودکار صفر اول
-  String _normalizePhone(String phone) {
+  String normalizePhone(String phone) {
     phone = phone.trim();
-
-    // اگر با 0 شروع شد حذفش کن
     if (phone.startsWith('0')) {
       phone = phone.substring(1);
     }
-
     return phone;
   }
 
   Future<Map<String, dynamic>> sendOTP(String phoneNumber) async {
     try {
       // شماره‌ی نرمال‌شده بدون صفر اول
-      final normalizedPhone = _normalizePhone(phoneNumber);
+      final normalizedPhone = normalizePhone(phoneNumber);
 
       final response = await http.post(
         Uri.parse('$baseUrl/auth/otp/send'),
@@ -53,13 +50,16 @@ class ApiService {
 
   Future<Map<String, dynamic>> verifyOTP(String phone, String otp) async {
     try {
+      // شماره را اینجا هم نرمال می‌کنیم تا همیشه بدون صفر ارسال شود
+      final normalizedPhone = normalizePhone(phone);
+
       final response = await http.post(
-        Uri.parse('$baseUrl/auth/otp/verify'),
+        Uri.parse('$baseUrl/auth/otp/confirm'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: jsonEncode({'phone': phone, 'otp': otp}),
+        body: jsonEncode({'phone': normalizedPhone, 'otp': otp}),
       );
 
       final res = jsonDecode(response.body);
