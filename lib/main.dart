@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; // برای مدیریت وضعیت سیستم
+import 'package:lingua/Screens/login_screen.dart';
 import 'package:lingua/Screens/main_navigator.dart';
 import 'package:lingua/Screens/SplashScreen.dart';
 
@@ -64,6 +65,7 @@ class MyApp extends StatelessWidget {
       initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),
+        '/login': (context) => const LoginScreen(),
         '/home': (context) => const MainNavigator(),
       },
 
