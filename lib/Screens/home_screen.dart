@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:intl/intl.dart';
 
 // تغییر HomeScreen به StatefulWidget برای مدیریت انیمیشن
 class HomeScreen extends StatefulWidget {
@@ -170,14 +171,14 @@ class _HomeScreenState extends State<HomeScreen>
                 ],
               ),
             ),
-            SizedBox(height: 8),
+            SizedBox(height: 4),
             _CoursesGrid(), // فرض می‌شود _CoursesGrid بهینه است
           ],
         );
       case 2:
         return const Column(
           children: [
-            SizedBox(height: 16),
+            SizedBox(height: 6),
             OverlapBannerCard(),
           ], // فرض می‌شود OverlapBannerCard بهینه است
         );
@@ -210,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 8), // ⭐️ اضافه شدن const
+            const SizedBox(height: 5), // ⭐️ اضافه شدن const
             const Padding(
               // ⭐️ اضافه شدن const
               padding: EdgeInsets.symmetric(horizontal: 16.0),
@@ -256,7 +257,7 @@ class _HomeScreenState extends State<HomeScreen>
                         color: AppColors.overlay,
                         size: screenWidth * 0.065, // ⭐️ استفاده از screenWidth
                       ),
-                      const SizedBox(width: 15), // ⭐️ استفاده از const
+                      const SizedBox(width: 1), // ⭐️ استفاده از const
                       Row(
                         children: [
                           Container(
@@ -349,142 +350,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 }
 
-// این کلاس را برای کش کردن هر روز ایجاد کنید
-class _DayItem extends StatelessWidget {
-  final String day;
-  final bool isChecked;
-  final bool isToday;
-  final String badge;
-  final bool isRewardClaimed;
-  final bool isRewardDay;
-  final int dayIndex;
-
-  const _DayItem({
-    required this.day,
-    required this.isChecked,
-    required this.isToday,
-    required this.badge,
-    required this.isRewardClaimed,
-    required this.isRewardDay,
-    required this.dayIndex,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    bool isFutureDay = dayIndex > 0;
-
-    // منطق رنگ و border
-    Color backgroundColor;
-    Border? border;
-
-    if (isRewardClaimed) {
-      backgroundColor = AppColors.warning500.withOpacity(0.1);
-      border = null;
-    } else if (isToday && isRewardDay) {
-      backgroundColor = Colors.white;
-      border = Border.all(color: AppColors.warning500, width: 1.5);
-    } else if (isToday && !isRewardDay) {
-      backgroundColor = AppColors.warning500.withOpacity(0.3);
-      border = Border.all(color: AppColors.warning500, width: 1.5);
-    } else if (isFutureDay && !isChecked) {
-      backgroundColor = Colors.white;
-      border = Border.all(
-        color: const Color.fromARGB(255, 234, 234, 234),
-        width: 1,
-      );
-    } else if (isRewardDay && !isChecked) {
-      backgroundColor = Colors.white;
-      border = Border.all(
-        color: const Color.fromARGB(255, 216, 216, 216),
-        width: 1,
-      );
-    } else {
-      backgroundColor = Colors.white;
-      border = null;
-    }
-
-    return Container(
-      width: 50,
-      margin: const EdgeInsets.symmetric(horizontal: 3),
-      child: Column(
-        children: [
-          Container(
-            width: 40,
-            height: 60,
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(12),
-              border: border,
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildDayIcon(),
-                    const SizedBox(height: 10),
-                    Text(
-                      day,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isToday
-                            ? AppColors.secondary500
-                            : AppColors.overlay,
-                      ),
-                    ),
-                  ],
-                ),
-                if (badge.isNotEmpty) _buildBadge(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // کش کردن آیکون‌ها
-  Widget _buildDayIcon() {
-    return isChecked
-        ? SvgPicture.asset(
-            'assets/SVG/Checked.svg',
-            width: 25,
-            height: 25,
-            cacheColorFilter: true,
-          )
-        : SvgPicture.asset(
-            'assets/SVG/Cap.svg',
-            width: 25,
-            height: 25,
-            cacheColorFilter: true,
-          );
-  }
-
-  Widget _buildBadge() {
-    return Positioned(
-      top: 4,
-      right: 4,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        decoration: BoxDecoration(
-          color: AppColors.warning500,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text(
-          badge,
-          style: const TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.bold,
-            color: AppColors.overlay,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// بهینه‌سازی کلاس _DailyStreakRow با const constructor و cache کردن
 class _DailyStreakRow extends StatelessWidget {
   const _DailyStreakRow();
 
@@ -506,6 +371,12 @@ class _DailyStreakRow extends StatelessWidget {
 
   String _getPersianMonthName(int month) {
     return _persianMonths[month] ?? 'January';
+  }
+
+  // گرفتن نام روز هفته به انگلیسی
+  String _getEnglishWeekday(DateTime date) {
+    return DateFormat('E').format(date); // مثلا: Monday
+    // اگر می‌خواهید فرمت کوتاه‌تر: DateFormat('E').format(date) // مثلا: Mon
   }
 
   // کش کردن ویجت‌های روز
@@ -553,13 +424,13 @@ class _DailyStreakRow extends StatelessWidget {
     }
 
     return Container(
-      width: 50,
-      margin: const EdgeInsets.symmetric(horizontal: 3),
+      width: 43,
+      margin: const EdgeInsets.symmetric(horizontal: 1),
       child: Column(
         children: [
           Container(
-            width: 40,
-            height: 60,
+            width: 35,
+            height: 50,
             decoration: BoxDecoration(
               color: backgroundColor,
               borderRadius: BorderRadius.circular(12),
@@ -575,8 +446,8 @@ class _DailyStreakRow extends StatelessWidget {
                       isChecked
                           ? 'assets/SVG/Checked.svg'
                           : 'assets/SVG/Cap.svg',
-                      width: 25,
-                      height: 25,
+                      width: 20,
+                      height: 20,
                       // کش کردن تصاویر SVG
                       cacheColorFilter: true,
                     ),
@@ -584,7 +455,7 @@ class _DailyStreakRow extends StatelessWidget {
                     Text(
                       day,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 10,
                         color: isToday
                             ? AppColors.secondary500
                             : AppColors.overlay,
@@ -628,7 +499,7 @@ class _DailyStreakRow extends StatelessWidget {
     final today = DateTime.now();
     final persianMonth = _getPersianMonthName(today.month);
     final persianDay = today.day.toString();
-
+    final weekdayName = _getEnglishWeekday(today);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -653,7 +524,7 @@ class _DailyStreakRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$persianDay $persianMonth',
+                    '$weekdayName, $persianDay $persianMonth',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -664,7 +535,7 @@ class _DailyStreakRow extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
                   color: AppColors.warning500.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(28),
@@ -674,28 +545,30 @@ class _DailyStreakRow extends StatelessWidget {
                   children: [
                     SvgPicture.asset(
                       'assets/SVG/Streak.svg',
-                      width: 18,
-                      height: 18,
+                      width: 14,
+                      height: 14,
                       cacheColorFilter: true,
                     ),
                     const SizedBox(width: 6),
                     const Text(
                       '36',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: AppColors.overlay,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(1),
                       decoration: const BoxDecoration(
                         color: AppColors.warning500,
                         shape: BoxShape.circle,
                       ),
                       child: Image.asset(
-                        'assets/SVG/plus.png', // مسیر فایل PNG
+                        'assets/SVG/plus.png',
+                        width: 14,
+                        height: 14,
                       ),
                     ),
                   ],
@@ -704,58 +577,21 @@ class _DailyStreakRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildDayItem(
-                  'Mon',
-                  true,
-                  false,
-                  '',
-                  true,
-                  true,
-                  -3,
-                ), // 3 روز قبل
-                _buildDayItem(
-                  'Tue',
-                  true,
-                  false,
-                  '',
-                  true,
-                  true,
-                  -2,
-                ), // 2 روز قبل
-                _buildDayItem('Wed', true, false, '', true, true, -1), // دیروز
-                _buildDayItem(
-                  'Thu',
-                  false,
-                  true,
-                  '+2',
-                  false,
-                  true,
-                  0,
-                ), // امروز
-                _buildDayItem('Fri', false, false, '', false, true, 1), // فردا
-                _buildDayItem(
-                  'Sat',
-                  false,
-                  false,
-                  '',
-                  false,
-                  false,
-                  2,
-                ), // پس‌فردا
-                _buildDayItem(
-                  'Sun',
-                  false,
-                  false,
-                  '',
-                  false,
-                  false,
-                  3,
-                ), // 3 روز بعد
-              ],
+          Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildDayItem('Mon', true, false, '', true, true, -3),
+                  _buildDayItem('Tue', true, false, '', true, true, -2),
+                  _buildDayItem('Wed', true, false, '', true, true, -1),
+                  _buildDayItem('Thu', false, true, '+2', false, true, 0),
+                  _buildDayItem('Fri', false, false, '', false, true, 1),
+                  _buildDayItem('Sat', false, false, '', false, false, 2),
+                  _buildDayItem('Sun', false, false, '', false, false, 3),
+                ],
+              ),
             ),
           ),
         ],
@@ -797,13 +633,13 @@ class _CoursesGrid extends StatelessWidget {
                   ),
                   child: SvgPicture.asset(
                     'assets/SVG/$svgAssetName.svg',
-                    width: containerWidth * 0.45,
-                    height: containerWidth * 0.45,
+                    width: containerWidth * 0.43,
+                    height: containerWidth * 0.43,
                     cacheColorFilter: true,
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
@@ -904,14 +740,14 @@ class OverlapBannerCard extends StatelessWidget {
   Widget _buildBannerAndCard() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardHeight = constraints.maxWidth * 0.25;
+        final cardHeight = constraints.maxWidth * 0.27;
         final bannerHeight = constraints.maxWidth * 0.4;
         final overlapAmount = cardHeight * 0.5;
 
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
+            SizedBox(
               height: bannerHeight,
               width: double.infinity,
               child: Stack(
@@ -1001,16 +837,15 @@ class OverlapBannerCard extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'A1-C1',
                                     style: TextStyle(
                                       fontFamily: 'Vazirmatn',
-                                      fontSize: 22,
+                                      fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                       color: Color(0xFF333333),
                                     ),
-                                    textDirection: TextDirection.rtl,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -1082,7 +917,7 @@ class _DailyMagazineCard extends StatelessWidget {
     final isSmallScreen = screenWidth < 380;
 
     return Container(
-      padding: EdgeInsets.all(screenWidth * 0.02),
+      padding: EdgeInsets.all(screenWidth * 0.03),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(25),
@@ -1105,8 +940,8 @@ class _DailyMagazineCard extends StatelessWidget {
                   'International Tea Day',
                   style: TextStyle(
                     fontSize: isSmallScreen
-                        ? screenWidth * 0.045
-                        : screenWidth * 0.045,
+                        ? screenWidth * 0.04
+                        : screenWidth * 0.04,
                     fontWeight: FontWeight.bold,
                     color: AppColors.overlay,
                   ),
@@ -1118,8 +953,8 @@ class _DailyMagazineCard extends StatelessWidget {
                   'International Tea Day is an opportunity to celebrate Read more ...',
                   style: TextStyle(
                     fontSize: isSmallScreen
-                        ? screenWidth * 0.035
-                        : screenWidth * 0.038,
+                        ? screenWidth * 0.03
+                        : screenWidth * 0.03,
                     color: AppColors.overlay,
                     height: 1.4,
                   ),
