@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -9,18 +11,20 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  double _pageOpacity = 1.0;
+    with TickerProviderStateMixin {
   late AnimationController _controller;
 
   late Animation<double> _scaleGroup;
   late Animation<double> _rotateGroup;
+
   late Animation<double> _fadeText;
   late Animation<double> _scaleText;
   late Animation<Offset> _slideText;
 
   late Animation<Offset> _slideLeftCloud;
   late Animation<Offset> _slideRightCloud;
+
+  double _pageOpacity = 1.0;
 
   @override
   void initState() {
@@ -83,129 +87,109 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         );
 
-    /// ------------------ ناوبری بدون صفحه سفید -------------------
-    Future.delayed(const Duration(milliseconds: 7000), () {
+    // ---------------------- Login Check -------------------------
+    Future.delayed(const Duration(milliseconds: 7000), () async {
       if (!mounted) return;
+
       setState(() => _pageOpacity = 0.0);
-      Future.delayed(const Duration(milliseconds: 6), () {
-        if (mounted) Navigator.pushReplacementNamed(context, '/home');
-      });
+
+      await Future.delayed(const Duration(milliseconds: 6));
+
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      if (!mounted) return;
+
+      if (token != null && token.isNotEmpty) {
+        Navigator.pushReplacementNamed(context, '/home');
+      } else {
+        Navigator.pushReplacementNamed(context, '/login');
+      }
     });
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent, // جلوگیری از صفحه سفید
-      body: AnimatedOpacity(
-        opacity: _pageOpacity,
-        duration: const Duration(milliseconds: 600),
-        child: Stack(
-          fit: StackFit.expand,
+    return AnimatedOpacity(
+      opacity: _pageOpacity,
+      duration: const Duration(milliseconds: 400),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F7FB),
+        body: Stack(
           children: [
-            Image.asset('assets/images/SplashPage.png', fit: BoxFit.fill),
+            Positioned.fill(
+              child: SvgPicture.asset(
+                "assets/svg/main_bg.svg",
+                fit: BoxFit.cover,
+              ),
+            ),
 
-            /// --- ابر چپ ---
-            Positioned(
-              left: 0,
-              bottom: 0,
-              child: SlideTransition(
-                position: _slideLeftCloud,
+            /// Clouds
+            SlideTransition(
+              position: _slideLeftCloud,
+              child: Align(
+                alignment: Alignment.centerLeft,
                 child: SvgPicture.asset(
-                  'assets/SVG/leftclouds.svg',
-                  width: 230,
+                  "assets/svg/cloud_left.svg",
+                  width: 140,
+                ),
+              ),
+            ),
+            SlideTransition(
+              position: _slideRightCloud,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: SvgPicture.asset(
+                  "assets/svg/cloud_right.svg",
+                  width: 140,
                 ),
               ),
             ),
 
-            /// --- ابر راست ---
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: SlideTransition(
-                position: _slideRightCloud,
-                child: SvgPicture.asset(
-                  'assets/SVG/rightclouds.svg',
-                  width: 270,
-                ),
-              ),
-            ),
-
-            /// لوگو
+            /// Logo animated group
             Center(
               child: AnimatedBuilder(
                 animation: _controller,
-                builder: (context, child) => Transform.scale(
-                  scale: _scaleGroup.value,
-                  child: Transform.rotate(
-                    angle: _rotateGroup.value,
-                    child: child,
-                  ),
-                ),
-                child: SvgPicture.asset(
-                  'assets/SVG/Group.svg',
-                  width: 122,
-                  height: 122,
-                ),
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: _scaleGroup.value,
+                    child: Transform.rotate(
+                      angle: _rotateGroup.value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: SvgPicture.asset("assets/svg/logo.svg", width: 150),
               ),
             ),
 
-            /// متن‌ها
-            Align(
-              alignment: Alignment.center,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 180),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, child) => Transform.translate(
-                        offset: Offset(0, _slideText.value.dy * 70),
-                        child: Opacity(
-                          opacity: _fadeText.value,
-                          child: Transform.scale(
-                            scale: _scaleText.value,
-                            child: child,
-                          ),
-                        ),
-                      ),
-                      child: const Text(
-                        'Lingua',
-                        style: TextStyle(
-                          fontFamily: 'Nunito',
-                          fontWeight: FontWeight.w900,
-                          fontSize: 56,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              offset: Offset(0, 3),
-                              blurRadius: 10,
-                              color: Colors.black38,
-                            ),
-                          ],
-                        ),
+            /// Brand text
+            Positioned(
+              bottom: 120,
+              left: 0,
+              right: 0,
+              child: SlideTransition(
+                position: _slideText,
+                child: FadeTransition(
+                  opacity: _fadeText,
+                  child: ScaleTransition(
+                    scale: _scaleText,
+                    child: const Text(
+                      "Linguaa",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 38,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2A2D3E),
                       ),
                     ),
-
-                    const SizedBox(height: 28),
-
-                    FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: _controller,
-                        curve: Interval(0.7, 1.0, curve: Curves.easeOut),
-                      ),
-                      child: const Text(
-                        'Make language learning feel like a game!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
