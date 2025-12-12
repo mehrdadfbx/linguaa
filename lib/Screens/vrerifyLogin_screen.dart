@@ -35,14 +35,14 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
   late Animation<double> _scale;
   late Animation<Offset> _slide;
 
-  // timer for resend (countdown shown as mm:ss)
   late Timer _timer;
   int _secondsRemaining = 120;
 
-  // error state & shake animation
   bool _hasError = false;
   late AnimationController _errorController;
   late Animation<double> _shakeAnimation;
+
+  String _errorMessage = ''; // NEW
 
   final double s = 0.90;
 
@@ -50,7 +50,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
   void initState() {
     super.initState();
 
-    // digit listeners and focus advance
     for (int i = 0; i < 4; i++) {
       _digitControllers[i].addListener(() {
         _updateInputStatus();
@@ -81,13 +80,11 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
           CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
         );
 
-    // shake controller
     _errorController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
 
-    // custom shake curve using sin for smooth oscillation
     _shakeAnimation = Tween<double>(
       begin: 0,
       end: 1,
@@ -117,7 +114,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
     }
   }
 
-  // trigger visual error: red border + shake
   void _triggerErrorAnimation() {
     if (!mounted) return;
     setState(() => _hasError = true);
@@ -133,14 +129,13 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
   Future<void> _verifyCode() async {
     String code = _digitControllers.map((c) => c.text).join('');
     if (code.length != 4) {
+      setState(() {
+        _errorMessage = 'Please enter the 4-digit code';
+      });
       _triggerErrorAnimation();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter the 4-digit code')));
       return;
     }
 
-    // show loading
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -155,36 +150,35 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
       return;
     }
 
-    Navigator.pop(context); // close loading
+    Navigator.pop(context);
 
     if (response['success']) {
       final token = response['token'];
       final user = response['user'];
 
-      // HANDLE SUCCESS: ذخیره توکن یا رفتن به صفحه اصلی
-      // برای نمونه فقط چاپ می‌کنیم
       print('LOGIN SUCCESS');
       print('TOKEN: $token');
       print('USER: $user');
 
-      // example: Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, '/home');
     } else {
-      // show error animation + snackbar
+      setState(() {
+        _errorMessage = response['message'] ?? 'Verification failed';
+      });
       _triggerErrorAnimation();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response['message'] ?? 'Verification failed')),
-      );
     }
   }
 
   Future<void> _resendCode() async {
-    if (_secondsRemaining > 0) return; // prevent spam
+    if (_secondsRemaining > 0) return;
 
     final api = ApiService();
 
-    // reset UI
     _timer.cancel();
-    setState(() => _secondsRemaining = 120);
+    setState(() {
+      _secondsRemaining = 120;
+      _errorMessage = ''; // clear old error
+    });
     _startTimer();
 
     for (var c in _digitControllers) {
@@ -193,7 +187,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
     setState(() => _hasInput = false);
     FocusScope.of(context).requestFocus(_digitFocusNodes[0]);
 
-    // optional: show a small loading indicator for resend
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -207,33 +200,23 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
       return;
     }
 
-    Navigator.pop(context); // close loading
+    Navigator.pop(context);
 
     if (result['success'] == true) {
-      // update otpData if server returned new data
-      if (result.containsKey('data')) {
-        // mutate the Map reference if needed
-        // widget.otpData is final reference — but Map is mutable,
-        // however since it's final we can replace entries if required.
-        // Here we simply ignore immutability concerns and attempt to update if Map.
-        try {
-          if (widget.otpData is Map) {
-            widget.otpData.clear();
-            widget.otpData.addAll(Map<String, dynamic>.from(result['data']));
-          }
-        } catch (_) {
-          // ignore if not mutable
+      try {
+        if (widget.otpData is Map) {
+          widget.otpData.clear();
+          widget.otpData.addAll(Map<String, dynamic>.from(result['data']));
         }
-      }
+      } catch (_) {}
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('New code sent successfully')),
-      );
+      setState(() {
+        _errorMessage = 'A new code has been sent';
+      });
     } else {
-      // if sending failed, stop timer so user can try again sooner OR show message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result['message'] ?? 'Failed to send code')),
-      );
+      setState(() {
+        _errorMessage = result['message'] ?? 'Failed to send code';
+      });
     }
   }
 
@@ -262,12 +245,10 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
     return AnimatedBuilder(
       animation: _errorController,
       builder: (context, child) {
-        // compute shake offset: sin curve over the controller value
         final progress = _shakeAnimation.value;
         final double shakeAmplitude = _hasError ? 8.0 : 0.0;
         final double offsetX =
-            (math.sin(progress * math.pi * 6) * shakeAmplitude) *
-            (progress); // multiply by progress to taper
+            (math.sin(progress * math.pi * 6) * shakeAmplitude) * (progress);
         return Transform.translate(offset: Offset(offsetX, 0), child: child);
       },
       child: SizedBox(
@@ -335,7 +316,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
       backgroundColor: AppColors.bg,
       body: Stack(
         children: [
-          // header
           Positioned(
             top: 0,
             left: 0,
@@ -397,7 +377,6 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
             ),
           ),
 
-          // content
           Positioned.fill(
             child: Column(
               children: [
@@ -421,6 +400,19 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
                               );
                             }),
                           ),
+
+                          // ERROR TEXT UNDER BOXES
+                          if (_errorMessage.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              _errorMessage,
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontSize: 13 * s,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
 
                           SizedBox(height: size.height * 0.04 * s),
 
