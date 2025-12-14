@@ -488,7 +488,7 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
                           SizedBox(height: size.height * 0.08 * s),
 
                           const Text(
-                            "By entering, you accept Lingua's terms.",
+                            "By continuing, you agree to Lingua’s Terms of Service.",
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12.5,
