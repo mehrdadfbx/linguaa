@@ -166,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen>
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppColors.neutral500,
+                      fontFamily: 'Nunito',
                     ),
                   ),
                 ],
@@ -203,6 +204,8 @@ class _HomeScreenState extends State<HomeScreen>
                   const Text(
                     'Daily Magazine',
                     style: TextStyle(
+                      fontFamily: 'Nunito',
+
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppColors.overlay,
@@ -282,10 +285,12 @@ class _HomeScreenState extends State<HomeScreen>
                               Text(
                                 'Good morning.',
                                 style: TextStyle(
+                                  fontFamily: 'Nunito',
+
                                   fontSize:
                                       screenWidth *
-                                      0.035, // ⭐️ استفاده از screenWidth
-                                  color: AppColors.neutral300,
+                                      0.032, // ⭐️ استفاده از screenWidth
+                                  color: AppColors.neutral500,
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
@@ -294,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 style: TextStyle(
                                   fontSize:
                                       screenWidth *
-                                      0.045, // ⭐️ استفاده از screenWidth
+                                      0.042, // ⭐️ استفاده از screenWidth
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.overlay,
                                 ),
@@ -425,15 +430,15 @@ class _DailyStreakRow extends StatelessWidget {
 
     return Container(
       width: 43,
-      margin: const EdgeInsets.symmetric(horizontal: 1),
+      margin: const EdgeInsets.symmetric(horizontal: 2),
       child: Column(
         children: [
           Container(
-            width: 35,
-            height: 50,
+            width: 40,
+            height: 60,
             decoration: BoxDecoration(
               color: backgroundColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(7),
               border: border,
             ),
             child: Stack(
@@ -497,9 +502,9 @@ class _DailyStreakRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
-    final persianMonth = _getPersianMonthName(today.month);
-    final persianDay = today.day.toString();
-    final weekdayName = _getEnglishWeekday(today);
+    _getPersianMonthName(today.month);
+    today.day.toString();
+    _getEnglishWeekday(today);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -524,10 +529,12 @@ class _DailyStreakRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$weekdayName, $persianDay $persianMonth',
+                    '3 Days of Streak',
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Nunito',
+
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.overlay,
                     ),
                   ),
@@ -535,7 +542,7 @@ class _DailyStreakRow extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.warning500.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(28),
@@ -553,8 +560,10 @@ class _DailyStreakRow extends StatelessWidget {
                     const Text(
                       '36',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Nunito',
+
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.overlay,
                       ),
                     ),
@@ -616,11 +625,11 @@ class _CoursesGrid extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: containerWidth * 0.80,
+            width: containerWidth * 0.89,
             height: screenHeight * 0.070,
             decoration: BoxDecoration(
               color: AppColors.primary100,
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.primary200, width: 1.5),
             ),
             child: Column(
@@ -644,6 +653,9 @@ class _CoursesGrid extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w500,
+
                       fontSize: containerWidth * 0.14,
                       color: AppColors.overlay,
                     ),
@@ -768,26 +780,30 @@ class OverlapBannerCard extends StatelessWidget {
                     ),
                   ),
                   const Positioned(
-                    right: 30,
-                    top: 10,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    right: 80,
+                    top: 30,
+                    child: Wrap(
+                      direction: Axis.vertical,
+                      spacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.start,
                       children: [
                         Text(
                           'Wdz',
                           style: TextStyle(
-                            fontFamily: 'Vazirmatn',
-                            fontSize: 32,
-                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Nunito',
+                            fontSize: 25,
+                            height: 1.0,
+                            fontWeight: FontWeight.w700,
                             color: Color.fromARGB(255, 166, 89, 27),
                           ),
                         ),
                         Text(
                           '3days of focus',
                           style: TextStyle(
-                            fontFamily: 'Vazirmatn',
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
+                            fontFamily: 'Nunito',
+                            fontSize: 15,
+                            height: 1.0,
+                            fontWeight: FontWeight.w600,
                             color: Color.fromARGB(255, 166, 89, 27),
                           ),
                         ),
@@ -838,39 +854,38 @@ class OverlapBannerCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    'A1-C1',
-                                    style: TextStyle(
-                                      fontFamily: 'Vazirmatn',
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF333333),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      'A1-C3',
+                                      style: TextStyle(
+                                        fontFamily: 'Nunito',
+                                        fontSize: cardHeight * 0.14,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF333333),
+                                      ),
+                                      maxLines: 1,
+                                      softWrap: false,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const SizedBox(width: 55),
                                 Text(
                                   '19/46',
                                   style: TextStyle(
-                                    fontFamily: 'Vazirmatn',
-                                    fontSize: cardHeight * 0.15,
-                                    color: const Color.fromARGB(
-                                      255,
-                                      63,
-                                      63,
-                                      63,
-                                    ),
+                                    fontFamily: 'Nunito',
+                                    fontSize: cardHeight * 0.13,
+                                    color: const Color.fromARGB(255, 0, 0, 0),
                                   ),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 1),
 
                                 Text(
                                   'lessons',
                                   style: TextStyle(
-                                    fontFamily: 'Vazirmatn',
-                                    fontSize: cardHeight * 0.14,
+                                    fontFamily: 'Nunito',
+                                    fontSize: cardHeight * 0.12,
                                     color: const Color(0xFF777777),
                                   ),
                                 ),
@@ -942,7 +957,9 @@ class _DailyMagazineCard extends StatelessWidget {
                     fontSize: isSmallScreen
                         ? screenWidth * 0.04
                         : screenWidth * 0.04,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Nunito',
+
                     color: AppColors.overlay,
                   ),
                   maxLines: 2,
@@ -952,6 +969,8 @@ class _DailyMagazineCard extends StatelessWidget {
                 Text(
                   'International Tea Day is an opportunity to celebrate Read more ...',
                   style: TextStyle(
+                    fontFamily: 'Nunito',
+
                     fontSize: isSmallScreen
                         ? screenWidth * 0.03
                         : screenWidth * 0.03,

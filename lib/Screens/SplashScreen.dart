@@ -104,7 +104,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (savedToken != null && savedToken.isNotEmpty) {
       Navigator.pushReplacementNamed(context, '/home');
     } else {
-      Navigator.pushReplacementNamed(context, '/login');
+      Navigator.pushReplacementNamed(context, '/home');
     }
   }
 
