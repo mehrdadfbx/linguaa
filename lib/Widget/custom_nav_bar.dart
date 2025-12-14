@@ -17,62 +17,64 @@ class CustomNavBar extends StatelessWidget {
     return GestureDetector(
       onTap: () => onTap(index),
       behavior: HitTestBehavior.opaque, // برای عملکرد بهتر کلیک
-      child: SizedBox(
-        width: 50,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // بخش آیکون با انیمیشن رنگ و حرکت جزئی
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: isActive ? 1.0 : 0.0),
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.fastOutSlowIn,
-              builder: (context, value, child) {
-                return Transform.translate(
-                  // آیکون وقتی فعال است کمی به بالا می‌رود
-                  offset: Offset(0, -2 * value),
-                  child: SvgPicture.asset(
-                    'assets/SVG/$svgAssetName.svg',
-                    width: 32,
-                    height: 32,
-                    colorFilter: ColorFilter.mode(
-                      // انیمیشن تغییر رنگ
-                      Color.lerp(Colors.grey[400], Colors.black, value)!,
-                      BlendMode.srcIn,
+      child: Center(
+        child: SizedBox(
+          width: 50,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // بخش آیکون با انیمیشن رنگ و حرکت جزئی
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: isActive ? 1.0 : 0.0),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.fastOutSlowIn,
+                builder: (context, value, child) {
+                  return Transform.translate(
+                    // آیکون وقتی فعال است کمی به بالا می‌رود
+                    offset: Offset(0, -2 * value),
+                    child: SvgPicture.asset(
+                      'assets/SVG/$svgAssetName.svg',
+                      width: 32,
+                      height: 32,
+                      colorFilter: ColorFilter.mode(
+                        // انیمیشن تغییر رنگ
+                        Color.lerp(Colors.grey[400], Colors.black, value)!,
+                        BlendMode.srcIn,
+                      ),
                     ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 4),
+
+              // انیمیشن پیشرفته نشانگر نارنجی
+              AnimatedScale(
+                scale: isActive ? 1.0 : 0.0, // تغییر مقیاس از 0 به 1
+                duration: const Duration(
+                  milliseconds: 400,
+                ), // زمان کمی بیشتر برای حس نرمی
+                curve: Curves.elasticOut, // منحنی فنری برای پرش جذاب
+                child: Container(
+                  width: 16, // عرض ثابت (بهینه برای پرفورمنس)
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.orange,
+                    borderRadius: BorderRadius.circular(2),
+                    // اضافه کردن سایه برای افکت نئونی/درخشان
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.orange.withOpacity(0.5),
+                        blurRadius: 6,
+                        spreadRadius: 1,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 4),
-
-            // انیمیشن پیشرفته نشانگر نارنجی
-            AnimatedScale(
-              scale: isActive ? 1.0 : 0.0, // تغییر مقیاس از 0 به 1
-              duration: const Duration(
-                milliseconds: 400,
-              ), // زمان کمی بیشتر برای حس نرمی
-              curve: Curves.elasticOut, // منحنی فنری برای پرش جذاب
-              child: Container(
-                width: 16, // عرض ثابت (بهینه برای پرفورمنس)
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.orange,
-                  borderRadius: BorderRadius.circular(2),
-                  // اضافه کردن سایه برای افکت نئونی/درخشان
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orange.withOpacity(0.5),
-                      blurRadius: 6,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -81,7 +83,7 @@ class CustomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 90,
+      height: 80,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(30),
@@ -92,18 +94,21 @@ class CustomNavBar extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           padding: EdgeInsets.zero,
           shape: const _SmoothNotchShape(),
-          child: SizedBox(
-            height: 90,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _buildNav('brand-github-copilot', 1),
-                _buildNav('school', 2),
-                const SizedBox(width: 50),
-                _buildNav('directions', 3),
-                _buildNav('Profile1', 4),
-              ],
+          child: Transform.translate(
+            offset: const Offset(0, 12), // جابجایی 8 پیکسل به پایین
+            child: SizedBox(
+              height: 80,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _buildNav('brand-github-copilot', 1),
+                  _buildNav('school', 2),
+                  const SizedBox(width: 50),
+                  _buildNav('directions', 3),
+                  _buildNav('Profile1', 4),
+                ],
+              ),
             ),
           ),
         ),
