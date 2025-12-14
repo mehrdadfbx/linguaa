@@ -173,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen>
       case 2:
         return const Column(
           children: [
-            SizedBox(height: 6),
+            SizedBox(height: 10),
             OverlapBannerCard(),
           ], // فرض می‌شود OverlapBannerCard بهینه است
         );
@@ -238,7 +238,7 @@ class _HomeScreenState extends State<HomeScreen>
             children: [
               Positioned.fill(child: Container(color: AppColors.bg)),
               Positioned(
-                top: 0,
+                top: 4,
                 left: 0,
                 right: 0,
                 bottom: 0,
@@ -374,25 +374,23 @@ class _DailyStreakRow extends StatelessWidget {
 
   // گرفتن نام روز هفته به انگلیسی
   String _getEnglishWeekday(DateTime date) {
-    return DateFormat('E').format(date); // مثلا: Monday
-    // اگر می‌خواهید فرمت کوتاه‌تر: DateFormat('E').format(date) // مثلا: Mon
+    return DateFormat('E').format(date);
   }
 
   // کش کردن ویجت‌های روز
   Widget _buildDayItem(
     String day,
-    bool isChecked, // آیا امروز/روزهای گذشته چک شده؟
-    bool isToday, // آیا امروز است؟
+    bool isChecked,
+    bool isToday,
     String badge,
-    bool isRewardClaimed, // آیا جایزه دریافت شده؟
-    bool isRewardDay, // آیا روز جایزه است؟
-    int dayIndex, // اضافه کردن index (0 برای امروز)
+    bool isRewardClaimed,
+    bool isRewardDay,
+    int dayIndex,
   ) {
     Color backgroundColor;
     Border? border;
 
-    // تعیین آیا این روز در آینده است؟
-    bool isFutureDay = dayIndex > 0; // اگر index مثبت باشد، روز آینده است
+    bool isFutureDay = dayIndex > 0;
 
     if (isRewardClaimed) {
       backgroundColor = AppColors.warning500.withOpacity(0.1);
@@ -404,14 +402,12 @@ class _DailyStreakRow extends StatelessWidget {
       backgroundColor = AppColors.warning500.withOpacity(0.3);
       border = Border.all(color: AppColors.warning500, width: 1.5);
     } else if (isFutureDay && !isChecked) {
-      // تمام روزهای آینده که چک نشده‌اند
       backgroundColor = Colors.white;
       border = Border.all(
         color: const Color.fromARGB(255, 234, 234, 234),
         width: 1,
       );
     } else if (isRewardDay && !isChecked) {
-      // روزهای جایزه که چک نشده‌اند (حتی اگر در آینده نباشند)
       backgroundColor = Colors.white;
       border = Border.all(
         color: const Color.fromARGB(255, 216, 216, 216),
@@ -424,7 +420,7 @@ class _DailyStreakRow extends StatelessWidget {
 
     return Container(
       width: 43,
-      margin: const EdgeInsets.symmetric(horizontal: 2),
+      margin: const EdgeInsets.symmetric(horizontal: 3),
       child: Column(
         children: [
           Container(
@@ -438,31 +434,72 @@ class _DailyStreakRow extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset(
-                      isChecked
-                          ? 'assets/SVG/Checked.svg'
-                          : 'assets/SVG/Cap.svg',
-                      width: 20,
-                      height: 20,
-                      // کش کردن تصاویر SVG
-                      cacheColorFilter: true,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      day,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: isToday
-                            ? AppColors.secondary500
-                            : AppColors.overlay,
+                // اگر امروز باشد و چک نشده باشد، فقط عدد روز و +2 نمایش داده شود
+                if (isToday && !isChecked)
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(height: 6),
+                      // دایره +2
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: const BoxDecoration(
+                          color: AppColors.warning100,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '+2',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.secondary500,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                if (badge.isNotEmpty)
+                      SizedBox(height: 9),
+                      // فقط عدد روز نمایش داده شود (بدون کلاه)
+                      Text(
+                        day, // نام روز (مثلاً Thu)
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: AppColors.secondary500,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                  )
+                else
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // برای روزهای دیگر همان منطق قبلی
+                      if (!isToday || isChecked)
+                        SvgPicture.asset(
+                          isChecked
+                              ? 'assets/SVG/Checked.svg'
+                              : 'assets/SVG/Cap.svg',
+                          width: 20,
+                          height: 20,
+                          cacheColorFilter: true,
+                        ),
+                      const SizedBox(height: 10),
+                      Text(
+                        day,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: isToday
+                              ? AppColors.secondary500
+                              : AppColors.overlay,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                // نشانه‌ها (badges) - فقط برای روزهای غیرامروز یا روزهای چک شده
+                if (badge.isNotEmpty && (!isToday || isChecked))
                   Positioned(
                     top: 4,
                     right: 4,
@@ -526,7 +563,6 @@ class _DailyStreakRow extends StatelessWidget {
                     '3 Days of Streak',
                     style: const TextStyle(
                       fontFamily: 'Nunito',
-
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.overlay,
@@ -555,7 +591,6 @@ class _DailyStreakRow extends StatelessWidget {
                       '36',
                       style: TextStyle(
                         fontFamily: 'Nunito',
-
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: AppColors.overlay,
@@ -589,7 +624,15 @@ class _DailyStreakRow extends StatelessWidget {
                   _buildDayItem('Mon', true, false, '', true, true, -3),
                   _buildDayItem('Tue', true, false, '', true, true, -2),
                   _buildDayItem('Wed', true, false, '', true, true, -1),
-                  _buildDayItem('Thu', false, true, '+2', false, true, 0),
+                  _buildDayItem(
+                    'Thu',
+                    false,
+                    true,
+                    '+2',
+                    false,
+                    true,
+                    0,
+                  ), // امروز
                   _buildDayItem('Fri', false, false, '', false, true, 1),
                   _buildDayItem('Sat', false, false, '', false, false, 2),
                   _buildDayItem('Sun', false, false, '', false, false, 3),
@@ -747,7 +790,7 @@ class OverlapBannerCard extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cardHeight = constraints.maxWidth * 0.27;
-        final bannerHeight = constraints.maxWidth * 0.4;
+        final bannerHeight = constraints.maxWidth * 0.45;
         final overlapAmount = cardHeight * 0.5;
 
         return Stack(
