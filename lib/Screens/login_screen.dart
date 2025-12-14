@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/Screens/vrerifyLogin_screen.dart';
@@ -186,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Make language learning feel like a\ngame!',
+                              'Learning languages, made easier!',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: size.width * 0.044 * s,
@@ -240,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     keyboardType: TextInputType.phone,
                                     textAlign: TextAlign.center,
                                     decoration: const InputDecoration(
-                                      hintText: 'Input Your Phone',
+                                      hintText: 'Phone number',
                                       border: InputBorder.none,
                                     ),
                                   ),
@@ -331,7 +333,7 @@ class _LoginScreenState extends State<LoginScreen>
                                       ),
                                       SizedBox(width: size.width * 0.03 * s),
                                       const Text(
-                                        'Continue With Google',
+                                        'Continue with Google',
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w600,
@@ -346,7 +348,7 @@ class _LoginScreenState extends State<LoginScreen>
                               SizedBox(height: size.height * 0.05 * s),
 
                               const Text(
-                                "By entering, you accept Lingua's terms.",
+                                "By continuing, you agree to Lingua’s Terms of Service.",
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 12.5,
