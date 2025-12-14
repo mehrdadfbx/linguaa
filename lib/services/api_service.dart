@@ -1,12 +1,24 @@
-// lib/services/api_service.dart
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   static const String baseUrl = 'https://linguaaio.com/api';
+  static const int timeoutSeconds = 30;
 
-  /// پاکسازی شماره و حذف خودکار صفر اول
+  // بررسی اتصال اینترنت
+  Future<bool> hasInternetConnection() async {
+    try {
+      final result = await InternetAddress.lookup(
+        'google.com',
+      ).timeout(const Duration(seconds: 5));
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
   String normalizePhone(String phone) {
     phone = phone.trim();
     if (phone.startsWith('0')) {
@@ -16,22 +28,30 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>> sendOTP(String phoneNumber) async {
+    // ابتدا بررسی اتصال اینترنت
+    if (!await hasInternetConnection()) {
+      return {
+        'success': false,
+        'message': 'اتصال اینترنت برقرار نیست. لطفا اینترنت خود را بررسی کنید.',
+      };
+    }
+
     try {
-      // شماره‌ی نرمال‌شده بدون صفر اول
       final normalizedPhone = normalizePhone(phoneNumber);
 
-      final response = await http.post(
-        Uri.parse('$baseUrl/auth/otp/send'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({'phone': normalizedPhone}),
-      );
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/auth/otp/send'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({'phone': normalizedPhone}),
+          )
+          .timeout(const Duration(seconds: timeoutSeconds));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-
         return {
           'success': true,
           'data': data,
@@ -44,24 +64,45 @@ class ApiService {
           'message': 'خطا در ارسال کد. وضعیت: ${response.statusCode}',
         };
       }
+    } on SocketException catch (e) {
+      return {
+        'success': false,
+        'message': 'خطا در اتصال به سرور. لطفا اینترنت خود را بررسی کنید.',
+        'error': e.toString(),
+      };
+    } on http.ClientException catch (e) {
+      return {
+        'success': false,
+        'message': 'خطا در ارتباط با سرور. دامنه ممکن است نامعتبر باشد.',
+        'error': e.toString(),
+      };
     } catch (e) {
-      return {'success': false, 'message': 'خطای شبکه: $e'};
+      return {'success': false, 'message': 'خطای ناشناخته: $e'};
     }
   }
 
   Future<Map<String, dynamic>> verifyOTP(String phone, String otp) async {
+    // بررسی اتصال اینترنت
+    if (!await hasInternetConnection()) {
+      return {
+        'success': false,
+        'message': 'اتصال اینترنت برقرار نیست. لطفا اینترنت خود را بررسی کنید.',
+      };
+    }
+
     try {
-      // شماره را اینجا هم نرمال می‌کنیم تا همیشه بدون صفر ارسال شود
       final normalizedPhone = normalizePhone(phone);
 
-      final response = await http.post(
-        Uri.parse('$baseUrl/auth/otp/confirm'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({'phone': normalizedPhone, 'otp': otp}),
-      );
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/auth/otp/confirm'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({'phone': normalizedPhone, 'otp': otp}),
+          )
+          .timeout(const Duration(seconds: timeoutSeconds));
 
       final res = jsonDecode(response.body);
 
@@ -77,6 +118,18 @@ class ApiService {
           'message': res["Message"] ?? 'Verification failed',
         };
       }
+    } on SocketException catch (e) {
+      return {
+        'success': false,
+        'message': 'خطا در اتصال به سرور. لطفا اینترنت خود را بررسی کنید.',
+        'error': e.toString(),
+      };
+    } on http.ClientException catch (e) {
+      return {
+        'success': false,
+        'message': 'خطا در ارتباط با سرور',
+        'error': e.toString(),
+      };
     } catch (e) {
       return {'success': false, 'message': 'Network error: $e'};
     }
@@ -85,11 +138,6 @@ class ApiService {
   Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
-
-    if (token == null) return false;
-
-    // Optional: می‌توانیم یک API برای validate token بفرستیم (اگر داشتی)
-    // فعلاً فقط وجود token کافی است
-    return true;
+    return token != null;
   }
 }
