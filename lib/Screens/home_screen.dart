@@ -17,40 +17,34 @@ class _HomeScreenState extends State<HomeScreen>
   final List<Animation<double>> _itemAnimations = [];
   final int _totalItems = 5; // تعداد آیتم‌های اصلی
   bool _isAnimationCompleted = false;
-
   @override
   void initState() {
     super.initState();
-
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
-
     // ⭐️⭐️ کد کامل ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
     for (int i = 0; i < _totalItems; i++) {
-      final startTime = 50 * i; // شروع انیمیشن با تأخیر
+      final startTime = 100 * i; // شروع انیمیشن با تأخیر بیشتر
       final endTime =
-          50 * i + 350; // پایان انیمیشن (450 میلی‌ثانیه مدت انیمیشن)
-
-      // اطمینان از اینکه endTime از 800 (مدت کنترلر) بیشتر نشود
-      final endMillisecond = endTime.clamp(0, 800);
-
+          100 * i + 500; // پایان انیمیشن (۵۰۰ میلی‌ثانیه مدت انیمیشن)
+      // اطمینان از اینکه endTime از ۱۲۰۰ (مدت کنترلر) بیشتر نشود
+      final endMillisecond = endTime.clamp(0, 1200);
       _itemAnimations.add(
         Tween<double>(begin: 0.0, end: 1.0).animate(
           CurvedAnimation(
             parent: _animationController,
             curve: Interval(
-              startTime / 800, // Normalized start time (0.0 to 1.0)
-              endMillisecond / 800, // Normalized end time
-              curve: Curves.easeOutCubic,
+              startTime / 1200, // Normalized start time (0.0 to 1.0)
+              endMillisecond / 1200, // Normalized end time
+              curve: Curves.easeInOutCubic, // تغییر به curve روان‌تر
             ),
           ),
         ),
       );
     }
     // ⭐️⭐️ پایان کد ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _animationController.forward().then((value) {
         if (mounted) {
@@ -149,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen>
           // ⭐️ استفاده از const برای Column
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 16),
+            SizedBox(height: 10),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
@@ -184,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen>
           ], // فرض می‌شود OverlapBannerCard بهینه است
         );
       case 3:
-        return const SizedBox(height: 60);
+        return const SizedBox(height: 68);
       case 4:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -542,7 +536,7 @@ class _DailyStreakRow extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.warning500.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(28),
@@ -552,8 +546,8 @@ class _DailyStreakRow extends StatelessWidget {
                   children: [
                     SvgPicture.asset(
                       'assets/SVG/Streak.svg',
-                      width: 14,
-                      height: 14,
+                      width: 13,
+                      height: 13,
                       cacheColorFilter: true,
                     ),
                     const SizedBox(width: 6),
@@ -562,7 +556,7 @@ class _DailyStreakRow extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Nunito',
 
-                        fontSize: 13,
+                        fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: AppColors.overlay,
                       ),
@@ -576,8 +570,8 @@ class _DailyStreakRow extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/SVG/plus.png',
-                        width: 14,
-                        height: 14,
+                        width: 13,
+                        height: 13,
                       ),
                     ),
                   ],
@@ -858,10 +852,10 @@ class OverlapBannerCard extends StatelessWidget {
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
                                     child: Text(
-                                      'A1-C3',
+                                      'A1-C2',
                                       style: TextStyle(
                                         fontFamily: 'Nunito',
-                                        fontSize: cardHeight * 0.14,
+                                        fontSize: cardHeight * 0.16,
                                         fontWeight: FontWeight.bold,
                                         color: Color(0xFF333333),
                                       ),
@@ -879,7 +873,7 @@ class OverlapBannerCard extends StatelessWidget {
                                     color: const Color.fromARGB(255, 0, 0, 0),
                                   ),
                                 ),
-                                const SizedBox(width: 1),
+                                const SizedBox(width: 5),
 
                                 Text(
                                   'lessons',
