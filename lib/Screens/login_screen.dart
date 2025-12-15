@@ -3,6 +3,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lingua/Screens/home_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:lingua/services/api_service.dart';
 
@@ -115,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen>
             top: 0,
             left: 0,
             right: 0,
-            height: headerHeight,
+            height: headerHeight + size.height * 0.04,
             child: FadeTransition(
               opacity: _headerFade,
               child: ScaleTransition(
@@ -127,12 +128,12 @@ class _LoginScreenState extends State<LoginScreen>
                     children: [
                       Image.asset(
                         'assets/images/LoginHeader.png',
-                        width: size.width * 1.1,
+                        width: size.width * 1,
                         height: headerHeight * 1.1,
                         fit: BoxFit.cover,
                       ),
                       Positioned(
-                        top: size.height * 0.15 * s,
+                        top: size.height * 0.19,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -179,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen>
                 position: _contentSlide,
                 child: Column(
                   children: [
-                    SizedBox(height: headerHeight),
+                    SizedBox(height: headerHeight + size.height * 0.05),
                     Expanded(
                       child: Container(
                         padding: EdgeInsets.symmetric(
@@ -195,6 +196,13 @@ class _LoginScreenState extends State<LoginScreen>
                                 child: OutlinedButton(
                                   onPressed: () {
                                     // Add email login functionality here
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const HomeScreen(),
+                                      ),
+                                    );
                                   },
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(
@@ -216,9 +224,9 @@ class _LoginScreenState extends State<LoginScreen>
                                     children: [
                                       SvgPicture.asset(
                                         'assets/SVG/apple.svg',
-                                        height: 26 * s,
+                                        height: size.height * 0.045,
                                       ),
-                                      SizedBox(width: size.width * 0.03 * s),
+                                      SizedBox(width: size.width * 0.04),
                                       const Text(
                                         'Continue with Email',
                                         style: TextStyle(
@@ -231,8 +239,10 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                 ),
                               ),
+                              SizedBox(height: size.height * 0.01),
 
-                              SizedBox(height: size.height * 0.02 * s),
+                              Text('or'),
+                              SizedBox(height: size.height * 0.01),
 
                               // Google Sign-In Button
                               SizedBox(
@@ -240,6 +250,13 @@ class _LoginScreenState extends State<LoginScreen>
                                 child: OutlinedButton(
                                   onPressed: () {
                                     // Add Google sign-in functionality here
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const HomeScreen(),
+                                      ),
+                                    );
                                   },
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(
@@ -277,7 +294,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 ),
                               ),
 
-                              SizedBox(height: size.height * 0.05 * s),
+                              SizedBox(height: size.height * 0.08),
 
                               // Terms and Conditions Text
                               RichText(
