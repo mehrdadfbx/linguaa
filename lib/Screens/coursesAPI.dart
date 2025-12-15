@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 const String baseUrl =
     'https://linguaaio.com/api'; // <-- اگر محلیه، توضیح پایین رو ببین
@@ -61,96 +60,49 @@ class _CoursesGridState extends State<CoursesGrid> {
   }
 
   Future<void> _fetchData() async {
+    if (!mounted) return;
+
     setState(() {
       _isLoading = true;
       _errorMessage = '';
     });
 
-    final hasConn = await _checkConnectivity();
-    if (!hasConn) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage =
-            'اتصال اینترنت برقرار نیست. (Connectivity check failed)';
-      });
-      return;
-    }
-
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
+      final url = Uri.parse('$baseUrl/courses');
+      final response = await http.get(url);
 
-      final url = Uri.parse(
-        '$baseUrl/courses',
-      ); // مثال: https://domain.com/api/courses
-      final response = await http
-          .get(
-            url,
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              if (token != null) 'Authorization': 'Bearer $token',
-            },
-          )
-          .timeout(const Duration(seconds: timeoutSeconds));
+      if (!mounted) return;
 
-      // برای دیباگ: چاپ کد و بدنه
-      debugPrint('GET $url -> ${response.statusCode}');
-      debugPrint('Response body: ${response.body}');
+      debugPrint(response.body);
 
-      if (response.statusCode == 200) {
-        final res = jsonDecode(response.body);
-        // اطمینان از ساختار
-        if ((res['Code'] == 200 ||
-                res['code'] == 200 ||
-                res['status'] == 'success') &&
-            res['Data'] != null) {
-          final List<dynamic> courseListJson =
-              res['Data']['courses'] ?? res['data'] ?? [];
-          setState(() {
-            _courses = courseListJson.map((e) => Course.fromJson(e)).toList();
-            _isLoading = false;
-          });
-        } else if (res['Data'] != null && res['Data'] is List) {
-          // برخی API ها ممکن است مستقیم لیست برگردانند
-          final List<dynamic> courseListJson = res['Data'];
-          setState(() {
-            _courses = courseListJson.map((e) => Course.fromJson(e)).toList();
-            _isLoading = false;
-          });
-        } else {
-          setState(() {
-            _isLoading = false;
-            _errorMessage =
-                res['Message'] ?? res['message'] ?? 'پاسخ نامعتبر از سرور';
-          });
-        }
-      } else {
-        setState(() {
-          _isLoading = false;
-          _errorMessage =
-              'خطای سرور: ${response.statusCode}. برای اطلاعات بیشتر کنسول را بررسی کن.';
-        });
+      if (response.statusCode != 200) {
+        throw Exception('Server error: ${response.statusCode}');
       }
-    } on SocketException catch (e) {
+
+      final res = jsonDecode(response.body);
+      final rawCourses = res['Data']?['courses'];
+
+      if (rawCourses is! List) {
+        throw Exception('courses is not a List');
+      }
+
+      final parsedCourses = rawCourses
+          .where((e) => e != null)
+          .map<Course>((e) => Course.fromJson(e))
+          .toList();
+
+      if (!mounted) return;
+
       setState(() {
+        _courses = parsedCourses;
         _isLoading = false;
-        _errorMessage = 'خطای شبکه (SocketException): $e';
       });
-    } on FormatException catch (e) {
+    } catch (e) {
+      if (!mounted) return;
+
       setState(() {
+        _errorMessage = 'خطا در دریافت اطلاعات';
         _isLoading = false;
-        _errorMessage = 'خطای تبدیل JSON: $e';
-      });
-    } on http.ClientException catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = 'ClientException: $e';
-      });
-    } on Exception catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = 'خطای ناشناخته: $e';
       });
     }
   }
@@ -167,7 +119,7 @@ class _CoursesGridState extends State<CoursesGrid> {
         children: [
           Container(
             width: containerWidth * 0.89,
-            height: screenHeight * 0.070,
+            padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
               color: const Color(0xFFE0F7FA),
               borderRadius: BorderRadius.circular(8),
