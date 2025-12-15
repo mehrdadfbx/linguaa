@@ -135,9 +135,58 @@ class ApiService {
     }
   }
 
-  Future<bool> isLoggedIn() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token');
-    return token != null;
+  // دریافت لیست دوره‌ها
+  Future<Map<String, dynamic>> getCourses() async {
+    // 1. بررسی اینترنت
+    if (!await hasInternetConnection()) {
+      return {'success': false, 'message': 'اتصال اینترنت برقرار نیست.'};
+    }
+
+    try {
+      // 2. دریافت توکن (اگر کاربر لاگین باشد)
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      // 3. ساخت آدرس دقیق
+      // این خط دقیقاً می‌شود: https://linguaaio.com/api/courses
+      final url = Uri.parse('$baseUrl/courses');
+
+      final response = await http
+          .get(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              // اگر توکن داشتیم، آن را ارسال می‌کنیم
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: timeoutSeconds));
+
+      // 4. بررسی پاسخ سرور
+      if (response.statusCode == 200) {
+        final res = jsonDecode(response.body);
+
+        // بررسی ساختار جیسون شما (Code: 200)
+        if (res['Code'] == 200 && res['Data'] != null) {
+          return {
+            'success': true,
+            'data': res['Data']['courses'], // لیست دوره‌ها را برمی‌گرداند
+          };
+        } else {
+          return {
+            'success': false,
+            'message': res['Message'] ?? 'اطلاعاتی یافت نشد',
+          };
+        }
+      } else {
+        return {
+          'success': false,
+          'message': 'خطا در دریافت دوره‌ها. کد: ${response.statusCode}',
+        };
+      }
+    } catch (e) {
+      return {'success': false, 'message': 'خطای ناشناخته: $e'};
+    }
   }
 }

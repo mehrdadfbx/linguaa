@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:http/http.dart' as http;
 import 'package:lingua/constants/app_colors.dart';
 import 'package:intl/intl.dart';
 
@@ -167,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
             SizedBox(height: 4),
-            _CoursesGrid(), // فرض می‌شود _CoursesGrid بهینه است
+            CoursesGrid(), // فرض می‌شود _CoursesGrid بهینه است
           ],
         );
       case 2:
@@ -563,7 +566,7 @@ class _DailyStreakRow extends StatelessWidget {
                     '3 Days of Streak',
                     style: const TextStyle(
                       fontFamily: 'Nunito',
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.overlay,
                     ),
@@ -591,7 +594,7 @@ class _DailyStreakRow extends StatelessWidget {
                       '36',
                       style: TextStyle(
                         fontFamily: 'Nunito',
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppColors.overlay,
                       ),
@@ -647,13 +650,82 @@ class _DailyStreakRow extends StatelessWidget {
 }
 
 // بهینه‌سازی Courses Grid
-class _CoursesGrid extends StatelessWidget {
-  const _CoursesGrid();
 
-  // کش کردن ویجت‌های آیکون دوره‌ها
+// --- مدل داده (Step 2) ---
+class Course {
+  final int id;
+  final String title;
+  final String? mediaUrl;
+
+  Course({required this.id, required this.title, this.mediaUrl});
+
+  factory Course.fromJson(Map<String, dynamic> json) {
+    return Course(
+      id: json['id'],
+      title: json['title'],
+      mediaUrl: json['media_url'],
+    );
+  }
+}
+
+// --- ویجت اصلی ---
+class CoursesGrid extends StatefulWidget {
+  const CoursesGrid({super.key});
+
+  @override
+  State<CoursesGrid> createState() => _CoursesGridState();
+}
+
+class _CoursesGridState extends State<CoursesGrid> {
+  // متغیرهایی برای نگهداری وضعیت صفحه
+  List<Course> _courses = []; // لیست دوره‌ها که قراره پر بشه
+  bool _isLoading = true; // آیا در حال لود کردن هستیم؟
+  String _errorMessage = ''; // اگر خطایی رخ داد
+
+  @override
+  void initState() {
+    super.initState();
+    // به محض اینکه ویجت ساخته شد، درخواست به سرور ارسال میشه
+    _fetchData();
+  }
+
+  // تابع دریافت اطلاعات (Step 3 - ادغام شده در ویجت برای سادگی)
+  Future<void> _fetchData() async {
+    try {
+      // آدرس API خود را دقیقاً در اینجا وارد کنید
+      final url = Uri.parse('YOUR_API_URL_HERE');
+
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> jsonData = json.decode(response.body);
+        final List<dynamic> courseListJson = jsonData['Data']['courses'];
+
+        // تبدیل داده‌ها و به‌روزرسانی صفحه
+        setState(() {
+          _courses = courseListJson
+              .map((json) => Course.fromJson(json))
+              .toList();
+          _isLoading = false; // لودینگ تمام شد
+        });
+      } else {
+        setState(() {
+          _errorMessage = 'خطا در ارتباط با سرور';
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'خطای اینترنت. لطفا اتصال خود را چک کنید.';
+        _isLoading = false;
+      });
+    }
+  }
+
+  // ویجت ساخت آیکون (بهینه‌شده برای عکس‌های اینترنتی)
   Widget _buildCourseIcon(
     String label,
-    String svgAssetName,
+    String? networkSvgUrl, // آدرس عکس از اینترنت
     double containerWidth,
     double screenHeight,
   ) {
@@ -665,9 +737,9 @@ class _CoursesGrid extends StatelessWidget {
             width: containerWidth * 0.89,
             height: screenHeight * 0.070,
             decoration: BoxDecoration(
-              color: AppColors.primary100,
+              color: const Color(0xFFE0F7FA), // مثال: AppColors.primary100
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.primary200, width: 1.5),
+              border: Border.all(color: const Color(0xFF80DEEA), width: 1.5),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -677,12 +749,23 @@ class _CoursesGrid extends StatelessWidget {
                     top: screenHeight * 0.001,
                     bottom: screenHeight * 0.005,
                   ),
-                  child: SvgPicture.asset(
-                    'assets/SVG/$svgAssetName.svg',
-                    width: containerWidth * 0.43,
-                    height: containerWidth * 0.43,
-                    cacheColorFilter: true,
-                  ),
+                  child: networkSvgUrl != null
+                      ? SvgPicture.network(
+                          // استفاده از network برای عکس‌های سرور
+                          networkSvgUrl,
+                          width: containerWidth * 0.43,
+                          height: containerWidth * 0.43,
+                          placeholderBuilder: (context) =>
+                              const CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ), // لودینگ کوچک برای عکس
+                        )
+                      : Icon(
+                          // اگر عکس نال بود، یک آیکون پیش‌فرض نشان بده
+                          Icons.school,
+                          size: containerWidth * 0.43,
+                          color: Colors.grey,
+                        ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -691,10 +774,9 @@ class _CoursesGrid extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Nunito',
-                      fontWeight: FontWeight.w500,
-
+                      fontWeight: FontWeight.w700,
                       fontSize: containerWidth * 0.14,
-                      color: AppColors.overlay,
+                      color: Colors.black87, // مثال: AppColors.overlay
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -715,7 +797,7 @@ class _CoursesGrid extends StatelessWidget {
         final screenWidth = constraints.maxWidth;
         final screenHeight = MediaQuery.of(context).size.height;
         final iconWidth = screenWidth * 0.17;
-        final spacing = screenWidth * 0.001;
+        final spacing = screenWidth * 0.01; // کمی فاصله را بیشتر کردم
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
@@ -733,32 +815,32 @@ class _CoursesGrid extends StatelessWidget {
                 ),
               ],
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildCourseIcon(
-                    'General',
-                    'general',
-                    iconWidth,
-                    screenHeight,
+            // تصمیم‌گیری بر اساس وضعیت (Loading, Error, Data)
+            child: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(),
+                  ) // 1. اگر لودینگ بود
+                : _errorMessage.isNotEmpty
+                ? Center(child: Text(_errorMessage)) // 2. اگر خطا داشتیم
+                : SingleChildScrollView(
+                    // 3. اگر داده‌ها آمد
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _courses.map((course) {
+                        return Row(
+                          children: [
+                            _buildCourseIcon(
+                              course.title,
+                              course.mediaUrl,
+                              iconWidth,
+                              screenHeight,
+                            ),
+                            SizedBox(width: spacing),
+                          ],
+                        );
+                      }).toList(),
+                    ),
                   ),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon('Travel', 'Travel', iconWidth, screenHeight),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon('Business', 'Job', iconWidth, screenHeight),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon('IELTS', 'Brain', iconWidth, screenHeight),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon(
-                    'TOFEL',
-                    'Headphone',
-                    iconWidth,
-                    screenHeight,
-                  ),
-                ],
-              ),
-            ),
           ),
         );
       },
@@ -969,7 +1051,7 @@ class _DailyMagazineCard extends StatelessWidget {
     final isSmallScreen = screenWidth < 380;
 
     return Container(
-      padding: EdgeInsets.all(screenWidth * 0.03),
+      padding: EdgeInsets.all(screenWidth * 0.018),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(25),
