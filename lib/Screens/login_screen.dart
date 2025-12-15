@@ -1,8 +1,8 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:lingua/Screens/vrerifyLogin_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:lingua/services/api_service.dart';
 
@@ -100,45 +100,11 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  // ------------------------- API CALL ----------------------------
-  Future<void> _handleSendOTP() async {
-    final phone = _phoneController.text.trim();
-
-    if (phone.isEmpty) return;
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
-    );
-
-    final result = await _apiService.sendOTP(phone);
-
-    Navigator.pop(context);
-
-    if (result['success'] == true) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>
-              VerifyLoginScreen(phone: phone, otpData: result['data']),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result['message']), backgroundColor: Colors.red),
-      );
-    }
-  }
-
-  // -----------------------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
     final double horizontalPadding = size.width * 0.08 * s;
-    final double fieldHeight = 68.0 * s;
     final double headerHeight = size.height * 0.6 * s;
 
     return Scaffold(
@@ -213,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen>
                 position: _contentSlide,
                 child: Column(
                   children: [
-                    SizedBox(height: headerHeight - fieldHeight / 2),
+                    SizedBox(height: headerHeight),
                     Expanded(
                       child: Container(
                         padding: EdgeInsets.symmetric(
@@ -223,92 +189,58 @@ class _LoginScreenState extends State<LoginScreen>
                           physics: const NeverScrollableScrollPhysics(),
                           child: Column(
                             children: [
-                              Container(
-                                height: fieldHeight,
-                                decoration: BoxDecoration(
-                                  color: AppColors.neutral0,
-                                  borderRadius: BorderRadius.circular(16 * s),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.15),
-                                      blurRadius: 25 * s,
-                                      offset: const Offset(0, 12),
-                                    ),
-                                  ],
-                                ),
-                                child: Center(
-                                  child: TextField(
-                                    controller: _phoneController,
-                                    keyboardType: TextInputType.phone,
-                                    textAlign: TextAlign.center,
-                                    decoration: const InputDecoration(
-                                      hintText: 'Phone number',
-                                      border: InputBorder.none,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: size.height * 0.028 * s),
-
-                              GestureDetector(
-                                onTap: _hasInput ? _handleSendOTP : null,
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 400),
-                                  switchInCurve: Curves.easeOut,
-                                  switchOutCurve: Curves.easeIn,
-                                  transitionBuilder: (child, animation) {
-                                    return FadeTransition(
-                                      opacity: animation,
-                                      child: child,
-                                    );
-                                  },
-                                  child: SvgPicture.asset(
-                                    _hasInput
-                                        ? 'assets/SVG/getCodeButton.svg'
-                                        : 'assets/SVG/offGetCodeButton.svg',
-                                    key: ValueKey<bool>(_hasInput),
-                                    height: size.height * 0.065 * s,
-                                  ),
-                                ),
-                              ),
-
-                              SizedBox(height: size.height * 0.028 * s),
-
-                              Row(
-                                children: const [
-                                  Expanded(
-                                    child: Divider(
-                                      color: AppColors.neutral200,
-                                      thickness: 1.2,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    child: Text(
-                                      'or',
-                                      style: TextStyle(
-                                        color: AppColors.neutral300,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Divider(
-                                      color: AppColors.neutral200,
-                                      thickness: 1.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              SizedBox(height: size.height * 0.028 * s),
-
+                              // دکمه جدید برای ورود با ایمیل
                               SizedBox(
                                 width: double.infinity,
                                 child: OutlinedButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    // Add email login functionality here
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: AppColors.neutral0,
+                                      width: 1.8,
+                                    ),
+                                    backgroundColor: AppColors.neutral0,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: size.height * 0.024 * s,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        12 * s,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/SVG/apple.svg',
+                                        height: 26 * s,
+                                      ),
+                                      SizedBox(width: size.width * 0.03 * s),
+                                      const Text(
+                                        'Continue with Email',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.neutral400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              SizedBox(height: size.height * 0.02 * s),
+
+                              // Google Sign-In Button
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    // Add Google sign-in functionality here
+                                  },
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(
                                       color: AppColors.neutral0,
@@ -347,13 +279,50 @@ class _LoginScreenState extends State<LoginScreen>
 
                               SizedBox(height: size.height * 0.05 * s),
 
-                              const Text(
-                                "By continuing, you agree to Lingua’s Terms of Service.",
+                              // Terms and Conditions Text
+                              RichText(
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: AppColors.neutral400,
-                                  fontWeight: FontWeight.w500,
+                                text: TextSpan(
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.neutral400,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  children: [
+                                    const TextSpan(
+                                      text: 'By proceeding, I accept the ',
+                                    ),
+                                    TextSpan(
+                                      text: 'Terms and Conditions (T&Cs)',
+                                      style: const TextStyle(
+                                        color: AppColors.neutral400,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                      recognizer: TapGestureRecognizer()
+                                        ..onTap = () {
+                                          // Open T&Cs link
+                                          Uri.parse(
+                                            'https://sites.google.com/view/termsandconditionslingua/home',
+                                          );
+                                        },
+                                    ),
+                                    const TextSpan(text: ' and the '),
+                                    TextSpan(
+                                      text: 'Privacy Policy',
+                                      style: const TextStyle(
+                                        color: AppColors.neutral400,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                      recognizer: TapGestureRecognizer()
+                                        ..onTap = () {
+                                          // Open Privacy Policy link
+                                          Uri.parse(
+                                            'https://sites.google.com/view/privacypolicylingua/home',
+                                          );
+                                        },
+                                    ),
+                                    const TextSpan(text: '.'),
+                                  ],
                                 ),
                               ),
 
