@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/Screens/home_screen.dart';
+import 'package:lingua/Screens/main_navigator.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:lingua/services/api_service.dart';
 
@@ -173,6 +174,7 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
 
+          // Main Content with buttons and terms
           Positioned.fill(
             child: FadeTransition(
               opacity: _contentFade,
@@ -180,173 +182,190 @@ class _LoginScreenState extends State<LoginScreen>
                 position: _contentSlide,
                 child: Column(
                   children: [
-                    SizedBox(height: headerHeight + size.height * 0.05),
+                    // Spacer to push content to bottom
+                    SizedBox(height: headerHeight - 15),
                     Expanded(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPadding,
-                        ),
-                        child: SingleChildScrollView(
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Column(
-                            children: [
-                              // دکمه جدید برای ورود با ایمیل
-                              SizedBox(
-                                width: double.infinity,
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    // Add email login functionality here
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const HomeScreen(),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Buttons section
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: horizontalPadding,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Email Login Button
+                                SizedBox(height: size.height * 0.01),
+
+                                // Google Sign-In Button
+                                SizedBox(
+                                  width: size.width * 0.71,
+                                  child: OutlinedButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const MainNavigator(),
+                                        ),
+                                      );
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(
+                                        color: AppColors.neutral0,
+                                        width: 1.8,
                                       ),
-                                    );
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(
-                                      color: AppColors.neutral0,
-                                      width: 1.8,
-                                    ),
-                                    backgroundColor: AppColors.neutral0,
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: size.height * 0.024 * s,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        12 * s,
+                                      backgroundColor: AppColors.neutral0,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: size.height * 0.024 * s,
                                       ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/SVG/apple.svg',
-                                        height: size.height * 0.045,
-                                      ),
-                                      SizedBox(width: size.width * 0.04),
-                                      const Text(
-                                        'Continue with Email',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.neutral400,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          12 * s,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: size.height * 0.01),
-
-                              Text('or'),
-                              SizedBox(height: size.height * 0.01),
-
-                              // Google Sign-In Button
-                              SizedBox(
-                                width: double.infinity,
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    // Add Google sign-in functionality here
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const HomeScreen(),
-                                      ),
-                                    );
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(
-                                      color: AppColors.neutral0,
-                                      width: 1.8,
                                     ),
-                                    backgroundColor: AppColors.neutral0,
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: size.height * 0.024 * s,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        12 * s,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/SVG/google.svg',
-                                        height: 26 * s,
-                                      ),
-                                      SizedBox(width: size.width * 0.03 * s),
-                                      const Text(
-                                        'Continue with Google',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.neutral400,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        SvgPicture.asset(
+                                          'assets/SVG/google.svg',
+                                          height: 26 * s,
                                         ),
-                                      ),
-                                    ],
+                                        SizedBox(width: size.width * 0.03 * s),
+                                        const Text(
+                                          'Continue with Google',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.neutral400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-
-                              SizedBox(height: size.height * 0.08),
-
-                              // Terms and Conditions Text
-                              RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: AppColors.neutral400,
-                                    fontWeight: FontWeight.w500,
+                                Text('or'),
+                                SizedBox(height: size.height * 0.01),
+                                SizedBox(
+                                  width: size.width * 0.71,
+                                  child: OutlinedButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const MainNavigator(),
+                                        ),
+                                      );
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(
+                                        color: AppColors.neutral0,
+                                        width: 1.8,
+                                      ),
+                                      backgroundColor: AppColors.neutral0,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: size.height * 0.024 * s,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        SvgPicture.asset(
+                                          'assets/SVG/apple.svg',
+                                          height: 26 * s,
+                                        ),
+                                        SizedBox(width: size.width * 0.04),
+                                        const Text(
+                                          'Continue with Apple',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.neutral400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  children: [
-                                    const TextSpan(
-                                      text: 'By proceeding, I accept the ',
-                                    ),
-                                    TextSpan(
-                                      text: 'Terms and Conditions (T&Cs)',
-                                      style: const TextStyle(
-                                        color: AppColors.neutral400,
-                                        decoration: TextDecoration.underline,
-                                      ),
-                                      recognizer: TapGestureRecognizer()
-                                        ..onTap = () {
-                                          // Open T&Cs link
-                                          Uri.parse(
-                                            'https://sites.google.com/view/termsandconditionslingua/home',
-                                          );
-                                        },
-                                    ),
-                                    const TextSpan(text: ' and the '),
-                                    TextSpan(
-                                      text: 'Privacy Policy',
-                                      style: const TextStyle(
-                                        color: AppColors.neutral400,
-                                        decoration: TextDecoration.underline,
-                                      ),
-                                      recognizer: TapGestureRecognizer()
-                                        ..onTap = () {
-                                          // Open Privacy Policy link
-                                          Uri.parse(
-                                            'https://sites.google.com/view/privacypolicylingua/home',
-                                          );
-                                        },
-                                    ),
-                                    const TextSpan(text: '.'),
-                                  ],
                                 ),
-                              ),
-
-                              SizedBox(height: size.height * 0.08 * s),
-                            ],
+                                SizedBox(height: size.height * 0.15),
+                              ],
+                            ),
                           ),
-                        ),
+
+                          // Terms and Conditions Text (sticky to bottom)
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: horizontalPadding,
+                              vertical: size.height * 0.03,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.bg,
+                              border: Border(
+                                top: BorderSide(
+                                  color: AppColors.neutral200,
+                                  width: 1.0,
+                                ),
+                              ),
+                            ),
+                            child: RichText(
+                              textAlign: TextAlign.center,
+                              text: TextSpan(
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.neutral400,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                children: [
+                                  const TextSpan(
+                                    text: 'By proceeding, I accept the ',
+                                  ),
+                                  TextSpan(
+                                    text: 'Terms and Conditions (T&Cs)',
+                                    style: const TextStyle(
+                                      color: AppColors.neutral500,
+                                      fontWeight: FontWeight.w600,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        // Open T&Cs link
+                                        Uri.parse(
+                                          'https://sites.google.com/view/termsandconditionslingua/home',
+                                        );
+                                      },
+                                  ),
+                                  const TextSpan(text: ' and the '),
+                                  TextSpan(
+                                    text: 'Privacy Policy',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.neutral500,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        // Open Privacy Policy link
+                                        Uri.parse(
+                                          'https://sites.google.com/view/privacypolicylingua/home',
+                                        );
+                                      },
+                                  ),
+                                  const TextSpan(text: '.'),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

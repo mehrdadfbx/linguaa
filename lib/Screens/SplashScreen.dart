@@ -14,8 +14,12 @@ class _SplashScreenState extends State<SplashScreen>
   double _pageOpacity = 1.0;
   late AnimationController _controller;
 
+  // متغیر برای کنترل skip
+  bool _isSkipped = false;
+  bool _isNavigating = false;
+
   late Animation<double> _scaleGroup;
-  late Animation<double> _rotateGroup;
+  late Animation<double> _fadeGroup;
   late Animation<double> _fadeText;
   late Animation<double> _scaleText;
   late Animation<Offset> _slideText;
@@ -27,36 +31,39 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
+    // تغییر زمان به 2.5 ثانیه (2500 میلی‌ثانیه)
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 5000),
+      duration: const Duration(milliseconds: 2500),
       vsync: this,
     )..forward();
 
+    // انیمیشن scale از صفر مطلق به سایز نرمال
     _scaleGroup = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.8, curve: Curves.elasticOut),
+        curve: const Interval(0.0, 0.6, curve: Curves.elasticOut),
       ),
     );
 
-    _rotateGroup = Tween<double>(begin: 0.0, end: 2 * 3.14159).animate(
+    // انیمیشن fade جداگانه برای Group
+    _fadeGroup = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.7, curve: Curves.easeOutBack),
+        curve: const Interval(0.0, 0.3, curve: Curves.easeOut),
       ),
     );
 
     _fadeText = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.5, 0.85, curve: Curves.easeOut),
+        curve: const Interval(0.4, 0.85, curve: Curves.easeOut),
       ),
     );
 
     _scaleText = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.5, 0.9, curve: Curves.elasticOut),
+        curve: const Interval(0.4, 0.9, curve: Curves.elasticOut),
       ),
     );
 
@@ -64,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen>
         .animate(
           CurvedAnimation(
             parent: _controller,
-            curve: const Interval(0.5, 0.9, curve: Curves.easeOutCubic),
+            curve: const Interval(0.4, 0.9, curve: Curves.easeOutCubic),
           ),
         );
 
@@ -91,136 +98,169 @@ class _SplashScreenState extends State<SplashScreen>
     final prefs = await SharedPreferences.getInstance();
     final savedToken = prefs.getString('token');
 
-    await Future.delayed(const Duration(milliseconds: 7000));
+    // تغییر زمان انتظار به 2.5 ثانیه
+    await Future.delayed(const Duration(milliseconds: 2500));
+
+    if (!mounted || _isSkipped || _isNavigating) return;
+
+    await _navigateToNextScreen(savedToken);
+  }
+
+  Future<void> _skipSplash() async {
+    if (_isSkipped || _isNavigating) return;
+
+    _isSkipped = true;
+    await _navigateToNextScreen(null);
+  }
+
+  Future<void> _navigateToNextScreen(String? savedToken) async {
+    _isNavigating = true;
 
     if (!mounted) return;
 
+    // افکت fade out هنگام خروج
     setState(() => _pageOpacity = 0.0);
 
     await Future.delayed(const Duration(milliseconds: 300));
 
     if (!mounted) return;
 
+    // تصمیم‌گیری براساس token
     if (savedToken != null && savedToken.isNotEmpty) {
       Navigator.pushReplacementNamed(context, '/home');
     } else {
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, '/login');
     }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: AnimatedOpacity(
-        opacity: _pageOpacity,
-        duration: const Duration(milliseconds: 300),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset('assets/images/SplashPage.png', fit: BoxFit.fill),
+      body: GestureDetector(
+        onTap: _skipSplash,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedOpacity(
+          opacity: _pageOpacity,
+          duration: const Duration(milliseconds: 300),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset('assets/images/SplashPage.png', fit: BoxFit.fill),
 
-            Positioned(
-              left: 0,
-              bottom: 0,
-              child: SlideTransition(
-                position: _slideLeftCloud,
-                child: SvgPicture.asset(
-                  'assets/SVG/leftclouds.svg',
-                  width: 230,
-                ),
-              ),
-            ),
-
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: SlideTransition(
-                position: _slideRightCloud,
-                child: SvgPicture.asset(
-                  'assets/SVG/rightclouds.svg',
-                  width: 270,
-                ),
-              ),
-            ),
-
-            Center(
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) => Transform.scale(
-                  scale: _scaleGroup.value,
-                  child: Transform.rotate(
-                    angle: _rotateGroup.value,
-                    child: child,
+              // ابر سمت چپ
+              Positioned(
+                left: 0,
+                bottom: 0,
+                child: SlideTransition(
+                  position: _slideLeftCloud,
+                  child: SvgPicture.asset(
+                    'assets/SVG/leftclouds.svg',
+                    width: 230,
                   ),
                 ),
-                child: SvgPicture.asset(
-                  'assets/SVG/Group.svg',
-                  width: 122,
-                  height: 122,
+              ),
+
+              // ابر سمت راست
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: SlideTransition(
+                  position: _slideRightCloud,
+                  child: SvgPicture.asset(
+                    'assets/SVG/rightclouds.svg',
+                    width: 270,
+                  ),
                 ),
               ),
-            ),
 
-            Align(
-              alignment: Alignment.center,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 180),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, child) => Transform.translate(
-                        offset: Offset(0, _slideText.value.dy * 70),
-                        child: Opacity(
-                          opacity: _fadeText.value,
-                          child: Transform.scale(
-                            scale: _scaleText.value,
-                            child: child,
+              // Group Icon با انیمیشن scale و fade جداگانه
+              Center(
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.scale(
+                    scale: _scaleGroup.value,
+                    child: Opacity(opacity: _fadeGroup.value, child: child),
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/SVG/Group.svg',
+                    width: 122,
+                    height: 122,
+                  ),
+                ),
+              ),
+
+              // متن Lingua
+              Align(
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 180),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, child) => Transform.translate(
+                          offset: Offset(0, _slideText.value.dy * 70),
+                          child: Opacity(
+                            opacity: _fadeText.value,
+                            child: Transform.scale(
+                              scale: _scaleText.value,
+                              child: child,
+                            ),
+                          ),
+                        ),
+                        child: const Text(
+                          'Lingua',
+                          style: TextStyle(
+                            fontFamily: 'Nunito',
+                            fontWeight: FontWeight.w900,
+                            fontSize: 56,
+                            color: Colors.white,
+                            shadows: [
+                              Shadow(
+                                offset: Offset(0, 3),
+                                blurRadius: 10,
+                                color: Colors.black38,
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      child: const Text(
-                        'Lingua',
-                        style: TextStyle(
-                          fontFamily: 'Nunito',
-                          fontWeight: FontWeight.w900,
-                          fontSize: 56,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              offset: Offset(0, 3),
-                              blurRadius: 10,
-                              color: Colors.black38,
-                            ),
-                          ],
+
+                      const SizedBox(height: 28),
+
+                      FadeTransition(
+                        opacity: CurvedAnimation(
+                          parent: _controller,
+                          curve: const Interval(
+                            0.7,
+                            1.0,
+                            curve: Curves.easeOut,
+                          ),
+                        ),
+                        child: const Text(
+                          'Make language learning feel like a game!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                            height: 1.5,
+                          ),
                         ),
                       ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: _controller,
-                        curve: Interval(0.7, 1.0, curve: Curves.easeOut),
-                      ),
-                      child: const Text(
-                        'Make language learning feel like a game!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
