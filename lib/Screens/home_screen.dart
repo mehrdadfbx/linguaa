@@ -179,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen>
           ], // فرض می‌شود OverlapBannerCard بهینه است
         );
       case 3:
-        return const SizedBox(height: 80);
+        return const SizedBox(height: 60);
       case 4:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -692,10 +692,10 @@ class _CoursesGrid extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Nunito',
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
 
                       fontSize: containerWidth * 0.14,
-                      color: AppColors.overlay,
+                      color: AppColors.neutral500,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
