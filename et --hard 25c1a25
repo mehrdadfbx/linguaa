@@ -1,0 +1,54 @@
+[33m25c1a25[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m HEAD@{0}: pull --tags origin main: Fast-forward
+[33m67d3c0f[m HEAD@{1}: reset: moving to 67d3c0f
+[33m25c1a25[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m HEAD@{2}: pull --tags origin main: Fast-forward
+[33m32b909f[m HEAD@{3}: reset: moving to 32b909f
+[33m25c1a25[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m HEAD@{4}: pull --tags origin main: Fast-forward
+[33m32b909f[m HEAD@{5}: reset: moving to 32b909f
+[33m25c1a25[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m HEAD@{6}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m92cb126[m HEAD@{7}: commit: اوکی شد
+[33m67d3c0f[m HEAD@{8}: reset: moving to 67d3c0f
+[33m67d3c0f[m HEAD@{9}: reset: moving to 67d3c0f
+[33m32b909f[m HEAD@{10}: pull --tags origin main: Fast-forward
+[33mdda0e30[m HEAD@{11}: commit: ای پی ای کورس ها
+[33m2410bfd[m HEAD@{12}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m110c431[m HEAD@{13}: commit: x
+[33m233a5b8[m HEAD@{14}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m67d3c0f[m HEAD@{15}: commit: 4
+[33m33f51e8[m HEAD@{16}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m114fb7c[m HEAD@{17}: commit: x
+[33me1583ad[m HEAD@{18}: commit: فونتو شته م اوکی کرد
+[33m9dae4f2[m HEAD@{19}: commit: آخرین دیزاین هوم اسکرین
+[33m9104739[m HEAD@{20}: pull --tags origin main: Fast-forward
+[33m1066977[m HEAD@{21}: pull --tags origin main: Fast-forward
+[33m6609d33[m HEAD@{22}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m022fe33[m HEAD@{23}: commit: اسکرول کورسیت ها درست شد
+[33mea45ad3[m HEAD@{24}: commit: بهینه تر شده
+[33m42bbfa7[m HEAD@{25}: commit: قبل بهینه سازی اسکرول
+[33mbd0e33c[m HEAD@{26}: pull --tags origin main: Fast-forward
+[33m0b08150[m HEAD@{27}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33me80c12e[m HEAD@{28}: commit: انیمیشن هوم اسکرین و بهینه سازی شده
+[33m2c15ea5[m HEAD@{29}: commit: صحفه ی ولکام
+[33m65bd6d0[m HEAD@{30}: commit (merge): h
+[33m8d28455[m HEAD@{31}: commit: ا
+[33mdce0c07[m HEAD@{32}: commit: قبل تغیرهز ساختار
+[33me5e0056[m HEAD@{33}: commit: نویگیشن فلج شده و مدیا کویری تنظیم شده
+[33m037e032[m HEAD@{34}: commit: طط
+[33mf858855[m HEAD@{35}: commit: welcom dorost shod
+[33m59da33f[m HEAD@{36}: commit: xxx
+[33mec904b3[m HEAD@{37}: pull --tags origin main: Fast-forward
+[33me5c910d[m HEAD@{38}: pull --tags origin main: Fast-forward
+[33mc29403f[m HEAD@{39}: pull --tags origin main: Fast-forward
+[33m2b591af[m HEAD@{40}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33ma5538a4[m HEAD@{41}: commit: x
+[33m1545771[m HEAD@{42}: commit (merge): x
+[33me4cafb9[m HEAD@{43}: commit: hom and navigation
+[33m41ada9c[m HEAD@{44}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33mbfeb989[m HEAD@{45}: commit: navigation
+[33md96f9c6[m HEAD@{46}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m35ada83[m HEAD@{47}: commit: x
+[33mec7f0e8[m HEAD@{48}: commit (merge): Resolve merge conflict: remove Study.svg
+[33m82345cc[m HEAD@{49}: commit: xx
+[33m9ae877e[m HEAD@{50}: pull --tags origin main: Fast-forward
+[33mde79265[m HEAD@{51}: commit: x
+[33m033f920[m HEAD@{52}: pull --tags origin main: Fast-forward
+[33m42d07e6[m HEAD@{53}: clone: from https://github.com/mehrdadfbx/linguaa.git
