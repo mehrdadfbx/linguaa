@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/constants/app_colors.dart';
@@ -178,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen>
           ], // فرض می‌شود OverlapBannerCard بهینه است
         );
       case 3:
-        return const SizedBox(height: 68);
+        return const SizedBox(height: 80);
       case 4:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -932,7 +933,7 @@ class OverlapBannerCard extends StatelessWidget {
                             Align(
                               alignment: Alignment.centerRight,
                               child: SizedBox(
-                                height: cardHeight * 0.45,
+                                height: cardHeight * 0.38,
                                 child: GestureDetector(
                                   onTap: () {},
                                   child: SvgPicture.asset(
@@ -1003,19 +1004,40 @@ class _DailyMagazineCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: screenHeight * 0.005),
-                Text(
-                  'International Tea Day is an opportunity to celebrate Read more ...',
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-
-                    fontSize: isSmallScreen
-                        ? screenWidth * 0.03
-                        : screenWidth * 0.03,
-                    color: AppColors.overlay,
-                    height: 1.4,
-                  ),
+                RichText(
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  text: TextSpan(
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: isSmallScreen
+                          ? screenWidth * 0.03
+                          : screenWidth * 0.03,
+                      color: AppColors.overlay,
+                      height: 1.4,
+                    ),
+                    children: [
+                      const TextSpan(
+                        text:
+                            'International Tea Day is an opportunity to celebrate ...   ',
+                      ),
+                      TextSpan(
+                        text: 'Read more ...',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.neutral500, // رنگ آبی برای لینک
+                          decoration: TextDecoration.underline,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () {
+                            // عملیاتی که می‌خواهید هنگام کلیک انجام شود
+                            print('Read more clicked');
+                            // یا navigation به صفحه دیگر
+                            // Navigator.push(...);
+                          },
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
