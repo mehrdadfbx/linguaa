@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/constants/app_colors.dart';
@@ -487,13 +488,48 @@ class _VerifyLoginScreenState extends State<VerifyLoginScreen>
 
                           SizedBox(height: size.height * 0.08 * s),
 
-                          const Text(
-                            "By entering, you accept Lingua's terms.",
+                          RichText(
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.neutral400,
-                              fontWeight: FontWeight.w500,
+                            text: TextSpan(
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.neutral400,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              children: [
+                                const TextSpan(
+                                  text: 'By proceeding, I accept the ',
+                                ),
+                                TextSpan(
+                                  text: 'Terms and Conditions (T&Cs)',
+                                  style: const TextStyle(
+                                    color: AppColors
+                                        .neutral400, // یا رنگ لینک دلخواه
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () {
+                                      Uri.parse(
+                                        'https://sites.google.com/view/termsandconditionslingua/home',
+                                      );
+                                    },
+                                ),
+                                const TextSpan(text: ' and the '),
+                                TextSpan(
+                                  text: 'Privacy Policy',
+                                  style: const TextStyle(
+                                    color: AppColors.neutral400,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () {
+                                      Uri.parse(
+                                        'https://sites.google.com/view/privacypolicylingua/home',
+                                      );
+                                    },
+                                ),
+                                const TextSpan(text: '.'),
+                              ],
                             ),
                           ),
 
