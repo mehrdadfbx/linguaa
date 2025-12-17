@@ -3,7 +3,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:lingua/Screens/home_screen.dart';
 import 'package:lingua/Screens/main_navigator.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:lingua/services/api_service.dart';

@@ -26,21 +26,19 @@ class _HomeScreenState extends State<HomeScreen>
       vsync: this,
     );
     // ⭐️⭐️ کد کامل ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
+    // در بخش initState
     for (int i = 0; i < _totalItems; i++) {
-      final startTime = 100 * i; // شروع انیمیشن با تأخیر بیشتر
-      final endTime =
-          100 * i + 500; // پایان انیمیشن (۵۰۰ میلی‌ثانیه مدت انیمیشن)
-      // اطمینان از اینکه endTime از ۱۲۰۰ (مدت کنترلر) بیشتر نشود
-      final endMillisecond = endTime.clamp(0, 1200);
       _itemAnimations.add(
-        Tween<double>(begin: 0.0, end: 1.0).animate(
-          CurvedAnimation(
-            parent: _animationController,
-            curve: Interval(
-              startTime / 1200, // Normalized start time (0.0 to 1.0)
-              endMillisecond / 1200, // Normalized end time
-              curve: Curves.easeInOutCubic, // تغییر به curve روان‌تر
-            ),
+        CurvedAnimation(
+          parent: _animationController,
+          // ایجاد تأخیر پله‌ای (Staggered Animation)
+          curve: Interval(
+            (i * 0.1).clamp(0.0, 1.0), // شروع هر آیتم با ۱۰ درصد فاصله
+            ((i * 0.1) + 0.5).clamp(
+              0.0,
+              1.0,
+            ), // طول انیمیشن هر آیتم ۵۰ درصد زمان کل
+            curve: Curves.easeOutCubic, // روان‌ترین منحنی برای حرکت ورودی
           ),
         ),
       );
@@ -65,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
     const double desiredAppBarHeight = 60.0;
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -82,11 +80,9 @@ class _HomeScreenState extends State<HomeScreen>
               pinned: false,
               snap: false,
               toolbarHeight: desiredAppBarHeight,
-              expandedHeight: screenWidth * 0.12 > desiredAppBarHeight
-                  ? screenWidth * 0.12
-                  : desiredAppBarHeight + 4.0,
+              expandedHeight: desiredAppBarHeight,
               collapsedHeight: desiredAppBarHeight,
-              flexibleSpace: _buildAnimatedFlexibleAppBar(screenWidth),
+              flexibleSpace: _buildFlexibleAppBarContent(screenWidth),
             ),
 
             // محتوای اصلی با انیمیشن
@@ -109,24 +105,24 @@ class _HomeScreenState extends State<HomeScreen>
       return const SizedBox();
     }
 
-    // ⭐️ شرط اصلی: اگر انیمیشن تمام شده، ویجت ثابت را برگردان
+    // اگر انیمیشن تمام شده، ویجت ثابت را برگردان (برای جلوگیری از Rebuild بیهوده)
     if (_isAnimationCompleted) {
-      return _getItemContent(index, screenWidth); // ⭐️ ارسال پارامتر
+      return _getItemContent(index, screenWidth);
     }
 
-    // اگر هنوز در حال انیمیشن است، از AnimatedBuilder استفاده کن
-    return AnimatedBuilder(
-      animation: _itemAnimations[index],
-      builder: (context, child) {
-        return Opacity(
-          opacity: _itemAnimations[index].value,
-          child: Transform.translate(
-            offset: Offset(50 * (1 - _itemAnimations[index].value), 0),
-            child: child,
+    // استفاده از انیمیشن‌های پیش‌فرض فلاتر که بسیار روان‌تر هستند
+    return FadeTransition(
+      opacity: _itemAnimations[index],
+      child: SlideTransition(
+        position: _itemAnimations[index].drive(
+          Tween<Offset>(
+            begin: const Offset(0.1, 0), // حرکت از ۱۰ درصد راست به چپ
+            end: Offset.zero,
           ),
-        );
-      },
-      child: _getItemContent(index, screenWidth), // ⭐️ ارسال پارامتر
+        ),
+        // استفاده از RepaintBoundary برای جدا کردن لایه رندر
+        child: RepaintBoundary(child: _getItemContent(index, screenWidth)),
+      ),
     );
   }
 
@@ -239,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen>
             children: [
               Positioned.fill(child: Container(color: AppColors.bg)),
               Positioned(
-                top: 4,
+                top: 0,
                 left: 0,
                 right: 0,
                 bottom: 0,
@@ -317,35 +313,6 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         );
       },
-    );
-  }
-
-  Widget _buildAnimatedFlexibleAppBar(double screenWidth) {
-    // ⭐️ اضافه شدن پارامتر
-    // ⭐️ مرحله ۱: اگر انیمیشن کامل شده است، محتوای ثابت را برگردان
-    if (_isAnimationCompleted) {
-      return _buildFlexibleAppBarContent(screenWidth);
-    }
-
-    // ⭐️ مرحله ۲: اگر انیمیشن کامل نشده است، از AnimatedBuilder استفاده کن
-    final animation = _itemAnimations.isNotEmpty
-        ? _itemAnimations[0]
-        : _animationController;
-
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final value = animation.value;
-
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(50 * (1 - value), 0),
-            child: child,
-          ),
-        );
-      },
-      child: _buildFlexibleAppBarContent(screenWidth), // ⭐️ ارسال پارامتر
     );
   }
 }
