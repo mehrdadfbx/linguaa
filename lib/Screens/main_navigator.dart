@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/Screens/education_screen.dart';
-import 'package:lingua/Screens/frog_screen.dart';
+import 'package:lingua/Screens/LevelMapScreen.dart';
 import 'package:lingua/Screens/home_screen.dart';
 import 'package:lingua/Screens/letsgoScreen.dart';
 import 'package:lingua/Widget/custom_nav_bar.dart';
@@ -19,9 +19,10 @@ class _MainNavigatorState extends State<MainNavigator> {
   // لیست صفحات که هر کدام Stateful هستند
   final List<Widget> _pages = [
     const HomeScreen(),
-    const FrogScreen(),
     const EducationScreen(),
+
     const EducationScreen(),
+    const LevelMapScreen(),
     const WelcomeScreen(),
   ];
 
