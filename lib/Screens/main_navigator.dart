@@ -19,9 +19,9 @@ class _MainNavigatorState extends State<MainNavigator> {
   // لیست صفحات که هر کدام Stateful هستند
   final List<Widget> _pages = [
     const HomeScreen(),
-    const EducationScreen(),
+    const CourseScreen(),
 
-    const EducationScreen(),
+    const CourseScreen(),
     const LevelMapScreen(),
     const WelcomeScreen(),
   ];

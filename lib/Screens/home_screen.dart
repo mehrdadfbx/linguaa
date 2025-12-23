@@ -164,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
             SizedBox(height: 4),
-            _CoursesGrid(), // فرض می‌شود _CoursesGrid بهینه است
+            CoursesGrid(), // فرض می‌شود _CoursesGrid بهینه است
           ],
         );
       case 2:
@@ -615,8 +615,8 @@ class _DailyStreakRow extends StatelessWidget {
 }
 
 // بهینه‌سازی Courses Grid
-class _CoursesGrid extends StatelessWidget {
-  const _CoursesGrid();
+class CoursesGrid extends StatelessWidget {
+  const CoursesGrid({super.key});
 
   // کش کردن ویجت‌های آیکون دوره‌ها
   Widget _buildCourseIcon(

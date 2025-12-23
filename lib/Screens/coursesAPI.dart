@@ -27,14 +27,14 @@ class Course {
   }
 }
 
-class CoursesGrid extends StatefulWidget {
-  const CoursesGrid({super.key});
+class CoursesGrid1 extends StatefulWidget {
+  const CoursesGrid1({super.key});
 
   @override
-  State<CoursesGrid> createState() => _CoursesGridState();
+  State<CoursesGrid1> createState() => _CoursesGridState();
 }
 
-class _CoursesGridState extends State<CoursesGrid> {
+class _CoursesGridState extends State<CoursesGrid1> {
   List<Course> _courses = [];
   bool _isLoading = true;
   String _errorMessage = '';
