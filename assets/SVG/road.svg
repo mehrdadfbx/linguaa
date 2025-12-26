@@ -1,0 +1,22 @@
+<svg width="218" height="541" viewBox="0 0 218 541" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g style="mix-blend-mode:multiply" opacity="0.1">
+<path d="M116.195 37C116.195 80.577 55.7295 77.974 43.3506 131.026C27.8769 197.342 142.824 238.308 145.034 284.729C147.245 331.15 5.77182 335.571 43.3505 417.36C80.9293 499.149 173.686 467.096 180.317 559.938" stroke="#C5D3B3" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g filter="url(#filter0_i_750_916)">
+<path d="M116.195 37.0001C116.195 80.5771 55.7295 77.9741 43.3506 131.026C27.8769 197.342 142.824 238.308 145.034 284.729C147.245 331.15 5.77182 335.571 43.3505 417.36C80.9293 499.149 173.686 467.096 180.317 559.938" stroke="#FFFAD8" stroke-width="65" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g style="mix-blend-mode:multiply">
+<path d="M116.195 37.0001C116.195 80.5771 55.7295 77.9741 43.3506 131.026C27.8769 197.342 142.824 238.308 145.034 284.729C147.245 331.15 5.77182 335.571 43.3505 417.36C80.9293 499.149 173.686 467.096 180.317 559.938" stroke="#DCD28C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6.28 12"/>
+</g>
+<defs>
+<filter id="filter0_i_750_916" x="4.5" y="4.50012" width="208.319" height="587.939" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-2" dy="-5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.172537 0 0 0 0 0.233333 0 0 0 0 0.124444 0 0 0 0.09 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_750_916"/>
+</filter>
+</defs>
+</svg>

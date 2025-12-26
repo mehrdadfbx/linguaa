@@ -43,10 +43,45 @@ class _CourseScreenState extends State<CourseScreen> {
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false, // اینجا تصحیح شد
+      "isCompleted": false,
       "progress": 0.0,
       "icon": 'assets/SVG/Btn5tosy.png',
-      "isLocked": true, // قفل شده است
+      "isLocked": true,
+      "number": null,
+    },
+    {
+      "title": "Hobbies and Interests",
+      "isCompleted": false,
+      "progress": 0.3,
+      "icon": 'assets/SVG/Btn6b.png',
+      "number": null,
+    },
+    {
+      "title": "Hobbies and Interests",
+      "isCompleted": false,
+      "progress": 0.5,
+      "icon": 'assets/SVG/Btn7b.png',
+      "number": null,
+    },
+    {
+      "title": "Hobbies and Interests",
+      "isCompleted": false,
+      "progress": 0.1,
+      "icon": 'assets/SVG/Btn8b.png',
+      "number": null,
+    },
+    {
+      "title": "Hobbies and Interests",
+      "isCompleted": false,
+      "progress": 0.7,
+      "icon": 'assets/SVG/Btn9b.png',
+      "number": null,
+    },
+    {
+      "title": "Hobbies and Interests",
+      "isCompleted": false,
+      "progress": 0.9,
+      "icon": 'assets/SVG/Btn10b.png',
       "number": null,
     },
   ];
@@ -55,6 +90,7 @@ class _CourseScreenState extends State<CourseScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
     for (final s in steps) {
       final String path = s['icon'] as String;
       precacheImage(AssetImage(path), context);
@@ -63,6 +99,11 @@ class _CourseScreenState extends State<CourseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // گرفتن MediaQuery فقط یک بار در بالاترین سطح
+    final mediaQuery = MediaQuery.of(context);
+    final screenSize = mediaQuery.size;
+    final screenHeight = screenSize.height;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F9),
       body: SafeArea(
@@ -96,7 +137,8 @@ class _CourseScreenState extends State<CourseScreen> {
               ),
               const SizedBox(height: 10),
 
-              CoursesGrid(),
+              // انتقال screenHeight به CoursesGrid
+              CoursesGrid(screenHeight: screenHeight),
 
               // دسته آیکون‌ها (افقی)
               const SizedBox(height: 25),
@@ -104,7 +146,6 @@ class _CourseScreenState extends State<CourseScreen> {
               const SizedBox(height: 30),
               // لیست مراحل (عمودی)
               StepWidget(steps: steps),
-              const SizedBox(height: 0),
             ],
           ),
         ),
@@ -113,9 +154,14 @@ class _CourseScreenState extends State<CourseScreen> {
   }
 
   Widget _buildLevelCard() {
-    const double circleSize = 75;
-    const double cardHeight = 82;
-    const double progressValue = 0.2;
+    // گرفتن ابعاد صفحه
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    // محاسبه ابعاد بر اساس عرض صفحه
+    final double circleSize = screenWidth * 0.18; // 20% عرض صفحه
+    final double cardHeight =
+        circleSize * 1.1; // ارتفاع کارت کمی بیشتر از دایره
+    final double progressValue = 0.2;
 
     return SizedBox(
       height: cardHeight,
@@ -127,14 +173,16 @@ class _CourseScreenState extends State<CourseScreen> {
             padding: EdgeInsets.only(right: circleSize / 4),
             child: Container(
               height: cardHeight,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04, // 4% عرض صفحه
+              ),
               decoration: BoxDecoration(
                 color: const Color(0xFFE8E0FF),
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.deepPurple,
-                    blurRadius: 1,
+                    blurRadius: 3,
                     offset: const Offset(0, 3),
                   ),
                 ],
@@ -143,55 +191,63 @@ class _CourseScreenState extends State<CourseScreen> {
                 children: [
                   CircleAvatar(
                     backgroundColor: Colors.white,
-                    radius: 25,
+                    radius: circleSize * 0.35, // 35% اندازه دایره
                     child: Image.asset(
-                      width: 48,
-                      height: 48,
+                      width: circleSize * 0.6,
+                      height: circleSize * 0.6,
                       'assets/SVG/Ava.png',
                       fit: BoxFit.contain,
                     ),
                   ),
-                  const SizedBox(width: 15),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
-                        "your level",
-                        style: TextStyle(
-                          color: Colors.deepPurpleAccent,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Text(
-                            "Beginner A1",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF454545),
-                            ),
+                  SizedBox(width: screenWidth * 0.03), // 3% عرض صفحه
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "your level",
+                          style: TextStyle(
+                            color: Colors.deepPurpleAccent,
+                            fontSize: screenWidth * 0.035, // 3.5% عرض صفحه
+                            fontWeight: FontWeight.w500,
                           ),
-                          SizedBox(width: 7),
-                          Icon(Icons.arrow_forward_ios, size: 18),
-                        ],
-                      ),
-                    ],
+                        ),
+                        SizedBox(height: cardHeight * 0.03),
+                        Row(
+                          children: [
+                            Text(
+                              "Beginner A1",
+                              style: TextStyle(
+                                fontSize: screenWidth * 0.045, // 4.5% عرض صفحه
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF454545),
+                              ),
+                            ),
+                            SizedBox(width: screenWidth * 0.015),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: screenWidth * 0.035, // 3.5% عرض صفحه
+                              color: const Color(0xFF454545),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
           ),
 
-          // 🔸 دایره درصد – وسط عمودی دقیق
+          // 🔸 دایره درصد
           Positioned(
             right: 0,
-            top: (cardHeight - circleSize) / 10, // 🎯 وسط دقیق
+            top: (cardHeight - circleSize) / 4, // وسط عمودی
             child: Container(
-              width: circleSize + 10,
-              height: circleSize + 10,
+              width:
+                  circleSize + screenWidth * 0.03, // کمی بزرگتر از دایره اصلی
+              height: circleSize + screenWidth * 0.02,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
@@ -200,8 +256,8 @@ class _CourseScreenState extends State<CourseScreen> {
                 alignment: Alignment.center,
                 children: [
                   SizedBox(
-                    width: circleSize - 10,
-                    height: circleSize - 10,
+                    width: circleSize - 13,
+                    height: circleSize - 13,
                     child: CircularProgressIndicator(
                       value: progressValue,
                       strokeWidth: 10,
@@ -213,9 +269,9 @@ class _CourseScreenState extends State<CourseScreen> {
                   ),
                   Text(
                     "${(progressValue * 100).round()}%",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 15,
+                      fontSize: screenWidth * 0.030, // 3.5% عرض صفحه
                     ),
                   ),
                 ],
@@ -229,7 +285,7 @@ class _CourseScreenState extends State<CourseScreen> {
 }
 
 class CoursesGrid extends StatelessWidget {
-  const CoursesGrid({super.key});
+  const CoursesGrid({super.key, required double screenHeight});
 
   // کش کردن ویجت‌های آیکون دوره‌ها
   Widget _buildCourseIcon(
@@ -335,30 +391,38 @@ class CoursesGrid extends StatelessWidget {
 }
 
 class StepWidget extends StatelessWidget {
-  final List<Map<String, dynamic>> steps; // دریافت steps از بیرون
+  final List<Map<String, dynamic>> steps;
 
-  const StepWidget({
-    super.key,
-    required this.steps,
-  }); // سازنده با پارامتر اجباری
+  const StepWidget({super.key, required this.steps});
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      shrinkWrap: true, // مهم: برای قرارگیری در Column
-      physics:
-          const NeverScrollableScrollPhysics(), // غیرفعال کردن اسکرول داخلی
-      itemCount: steps.length,
-      itemBuilder: (context, index) {
-        final step = steps[index];
-        return _buildStepItem(
-          title: step['title'] as String,
-          isCompleted: step['isCompleted'] as bool,
-          progress: (step['progress'] as num).toDouble(),
-          iconPath: step['icon'] as String,
-          number: step['number'] as String?,
-          isLocked: step['isLocked'] as bool? ?? false,
-          isLast: index == steps.length - 1,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // محاسبه ابعاد بر اساس عرض موجود
+        final containerWidth = constraints.maxWidth;
+        final circleSize = containerWidth * 0.18; // 18% عرض کل
+        final iconSize = circleSize * 0.75; // 75% اندازه دایره
+
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: steps.length,
+          itemBuilder: (context, index) {
+            final step = steps[index];
+            return _buildStepItem(
+              title: step['title'] as String,
+              isCompleted: step['isCompleted'] as bool,
+              progress: (step['progress'] as num).toDouble(),
+              iconPath: step['icon'] as String,
+              number: step['number'] as String?,
+              isLocked: step['isLocked'] as bool? ?? false,
+              isLast: index == steps.length - 1,
+              circleSize: circleSize,
+              iconSize: iconSize,
+              containerWidth: containerWidth,
+            );
+          },
         );
       },
     );
@@ -372,6 +436,9 @@ class StepWidget extends StatelessWidget {
     String? number,
     bool isLocked = false,
     required bool isLast,
+    required double circleSize,
+    required double iconSize,
+    required double containerWidth,
   }) {
     // پالت رنگی
     final Color orange = Colors.orange;
@@ -386,20 +453,18 @@ class StepWidget extends StatelessWidget {
         children: [
           // ستون آیکون + خط عمودی
           SizedBox(
-            width: 75,
+            width: circleSize + 10, // کمی فضای اضافه
             child: Column(
               children: [
-                const SizedBox(height: 6),
-
-                // --- بخش اصلی دایره و بوردر ---
+                SizedBox(height: circleSize * 0.08), // فاصله از بالا
                 Stack(
                   alignment: Alignment.center,
                   children: [
                     // حالت اول: اگر مرحله کامل شده -> بوردر بنفش کامل
                     if (isCompleted)
                       Container(
-                        width: 75,
-                        height: 75,
+                        width: circleSize,
+                        height: circleSize,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(color: purple, width: 5),
@@ -408,8 +473,8 @@ class StepWidget extends StatelessWidget {
                     // حالت دوم: اگر قفل است -> بوردر خاکستری کامل
                     else if (isLocked)
                       Container(
-                        width: 75,
-                        height: 75,
+                        width: circleSize,
+                        height: circleSize,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
@@ -421,21 +486,31 @@ class StepWidget extends StatelessWidget {
                     // حالت سوم: اگر قفل نیست، کامل نشده ولی پیشرفت دارد -> نوار پیشرفت نارنجی
                     else if (progress > 0)
                       SizedBox(
-                        width: 70,
-                        height: 70,
+                        width: circleSize,
+                        height: circleSize,
                         child: CircularProgressIndicator(
                           value: progress.clamp(0.0, 1.0),
                           strokeWidth: 5,
                           backgroundColor: lightOrange,
                           valueColor: AlwaysStoppedAnimation<Color>(orange),
                         ),
+                      )
+                    // حالت چهارم: اگر هیچ کدام نیست (پیشرفت صفر و قفل نیست)
+                    else
+                      Container(
+                        width: circleSize,
+                        height: circleSize,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: lightOrange, width: 5),
+                        ),
                       ),
 
                     // محتوای آیکون (تصویر وسط)
                     Positioned(
                       child: SizedBox(
-                        width: 56,
-                        height: 56,
+                        width: iconSize,
+                        height: iconSize,
                         child: Center(
                           child: _buildIconContent(iconPath: iconPath),
                         ),
@@ -446,20 +521,19 @@ class StepWidget extends StatelessWidget {
 
                 // خط عمودی اتصال دهنده
                 if (!isLast) ...[
-                  const SizedBox(height: 0),
+                  SizedBox(height: circleSize * 0.08),
                   Expanded(child: Container(width: 2, color: lineColor)),
                 ],
               ],
             ),
           ),
 
-          const SizedBox(width: 12),
-
+          SizedBox(width: containerWidth * 0.04), // فاصله بین دایره و کارت
           // کارت عنوان
           Expanded(
             child: Container(
-              margin: const EdgeInsets.only(bottom: 40),
-              padding: const EdgeInsets.all(20),
+              margin: EdgeInsets.only(bottom: circleSize * 0.6),
+              padding: EdgeInsets.all(containerWidth * 0.055),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(15),
@@ -476,17 +550,17 @@ class StepWidget extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Color(0xFF454545),
+                      style: TextStyle(
+                        fontSize: containerWidth * 0.04,
+                        color: const Color(0xFF454545),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: containerWidth * 0.02),
                   Icon(
                     Icons.arrow_forward_ios,
-                    size: 16,
+                    size: containerWidth * 0.035,
                     color: const Color.fromARGB(255, 0, 0, 0),
                   ),
                 ],
@@ -498,12 +572,9 @@ class StepWidget extends StatelessWidget {
     );
   }
 
-  // فقط آیکونی که آدرسش داده شده رو نشون میده
   Widget _buildIconContent({required String iconPath}) {
     return Image.asset(
       iconPath,
-      width: 56,
-      height: 56,
       fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
         return const Icon(Icons.broken_image, size: 24, color: Colors.grey);

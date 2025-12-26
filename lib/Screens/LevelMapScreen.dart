@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lingua/Widget/RoadPainter.dart';
 import 'dart:math';
 import 'package:lingua/constants/app_colors.dart';
 
@@ -17,7 +18,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   final int repetitions = 5;
   final double headerHeight = 230.0; // ارتفاع زیاد برای هدر
   final double topPadding =
-      230.0; // تنظیم پدینگ بر اساس ارتفاع هدر (می‌توانید تنظیم کنید)
+      250.0; // تنظیم پدینگ بر اساس ارتفاع هدر (می‌توانید تنظیم کنید)
 
   @override
   Widget build(BuildContext context) {
@@ -46,13 +47,14 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                 Padding(
                   padding: EdgeInsets.only(top: topPadding),
                   child: Center(
-                    child: Column(
-                      children: List.generate(
-                        repetitions,
-                        (index) => Image.asset(
-                          'assets/SVG/Vector.png',
-                          fit: BoxFit.fill,
-                        ),
+                    child: CustomPaint(
+                      painter: WavyRoadPainter(
+                        waveCount:
+                            30, // 🔥 تعداد پیچ‌ها (هرچی بیشتر → مسیر بلندتر)
+                      ),
+                      size: const Size(
+                        90,
+                        4000, // 🔥 ارتفاع زیاد = اسکرول واقعی
                       ),
                     ),
                   ),
@@ -139,7 +141,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
           ),
         ),
         padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top + 10,
+          top: MediaQuery.of(context).padding.top + 45,
           left: 20,
           right: 20,
         ),
@@ -162,12 +164,12 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Section1, Part3',
+                    'Nature',
                     style: TextStyle(color: Colors.black, fontSize: 16),
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Part1: Ask Question?',
+                    'Walking in the Jungle',
                     style: TextStyle(
                       color: Colors.black,
                       fontSize: 20,
