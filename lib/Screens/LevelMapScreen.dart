@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/Widget/RoadPainter.dart';
-import 'dart:math';
 import 'package:lingua/constants/app_colors.dart';
 
 class LevelMapScreen extends StatefulWidget {
@@ -16,21 +15,20 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   final int levelsPerImage = 5;
   final double imageHeight = 600.0;
   final int repetitions = 5;
-  final double headerHeight = 230.0; // ارتفاع زیاد برای هدر
-  final double topPadding =
-      250.0; // تنظیم پدینگ بر اساس ارتفاع هدر (می‌توانید تنظیم کنید)
+  final double headerHeight = 230.0;
+  final double topPadding = 8.0;
 
   @override
   Widget build(BuildContext context) {
-    final double fullHeight = imageHeight * repetitions;
     return Scaffold(
       body: Stack(
+        clipBehavior: Clip.none,
+
         children: [
-          // کل محتوا (بک‌گراند + جاده + مراحل) داخل یک اسکرول قرار می‌گیرند
           SingleChildScrollView(
+            clipBehavior: Clip.none,
             child: Stack(
               children: [
-                // ۱. لایه پس‌زمینه (MapTopic) - با پدینگ از بالا
                 Padding(
                   padding: EdgeInsets.only(top: topPadding),
                   child: Column(
@@ -43,31 +41,23 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                     ),
                   ),
                 ),
-                // ۲. لایه جاده (Vector) - با پدینگ از بالا
                 Padding(
-                  padding: EdgeInsets.only(top: topPadding),
+                  padding: EdgeInsets.only(top: 350),
                   child: Center(
                     child: CustomPaint(
-                      painter: WavyRoadPainter(
-                        waveCount:
-                            30, // 🔥 تعداد پیچ‌ها (هرچی بیشتر → مسیر بلندتر)
-                      ),
-                      size: const Size(
-                        90,
-                        4000, // 🔥 ارتفاع زیاد = اسکرول واقعی
-                      ),
+                      painter: WavyRoadPainter(waveCount: 25),
+                      size: const Size(90, 4000),
                     ),
                   ),
                 ),
-                // ۳. لایه دکمه‌های مراحل - با پدینگ از بالا
+                // لایه دکمه‌های مراحل با SVG
                 Padding(
-                  padding: EdgeInsets.only(top: topPadding),
-                  child: _buildLevelButtons(fullHeight),
+                  padding: EdgeInsets.only(top: 350),
+                  child: _buildLevelButtons(4000),
                 ),
               ],
             ),
           ),
-          // ۴. لایه رابط کاربری ثابت (هدر + بج‌ها)
           _buildHeader(),
         ],
       ),
@@ -76,54 +66,69 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
 
   Widget _buildLevelButtons(double fullHeight) {
     final double screenWidth = MediaQuery.of(context).size.width;
+    final double roadWidth = 90;
+    final double roadHeight = 4000;
+
+    final painter = WavyRoadPainter(waveCount: 25);
+    final Size roadSize = Size(roadWidth, roadHeight);
+
+    final tangents = painter.calculateTangentsBySpacingGlobal(
+      roadSize,
+      spacing: 150, // فاصله بین مرحله‌ها — کم یا زیاد کن تا تعداد تغییر کنه
+    );
+
     return SizedBox(
       width: screenWidth,
       height: fullHeight,
       child: Stack(
-        children: List.generate(totalLevels, (index) {
-          double progressInImage = (index % levelsPerImage) / levelsPerImage;
-          double yOffset = (index ~/ levelsPerImage) * imageHeight;
-          // معکوس کردن سینوس با استفاده از منفی
-          double xPos =
-              screenWidth / 2 +
-              -sin(progressInImage * 2 * pi) * (screenWidth * 0.25);
-          double yPos = yOffset + (progressInImage * imageHeight) + 50;
+        clipBehavior: Clip.none,
+        children: List.generate(tangents.length, (i) {
+          final t = tangents[i];
+          final pos = t.position;
+
+          final double screenX = (screenWidth / 2) - (roadWidth / 2) + pos.dx;
+          final double screenY = pos.dy;
+
+          final bool isStart = i == 0;
+          final bool isLocked = !isStart && i > 2;
+
+          final double iconWidth = isStart ? 120.0 : 70.0;
+          final double iconHeight = isStart ? 120.0 : 70.0;
+          final double offsetX = iconWidth / 2;
+          final double offsetY = iconHeight / 2;
+
           return Positioned(
-            left: xPos - 27.5,
-            top: yPos,
-            child: _buildLevelCircle(index + 1),
+            left: screenX - offsetX,
+            top: screenY - offsetY,
+            child: GestureDetector(
+              onTap: () {
+                if (!isLocked) {
+                  debugPrint('Level $i tapped');
+                }
+              },
+              child: isStart
+                  ? SvgPicture.asset(
+                      'assets/SVG/StartIcon.svg',
+                      width: iconWidth,
+                      height: iconHeight,
+                      fit: BoxFit.contain, // اضافه کردن این خط
+                    )
+                  : SvgPicture.asset(
+                      isLocked ? 'assets/SVG/Lock.svg' : 'assets/SVG/BtnN.svg',
+                      width: iconWidth,
+                      height: iconHeight,
+                      fit: BoxFit.contain, // اضافه کردن این خط
+                    ),
+            ),
           );
         }),
       ),
     );
   }
 
-  Widget _buildLevelCircle(int level) {
-    bool isLocked = level > 3;
-    return Container(
-      width: 55,
-      height: 55,
-      decoration: BoxDecoration(
-        color: isLocked ? Colors.grey[400] : Colors.orange,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 4),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 8)],
-      ),
-      child: Center(
-        child: isLocked
-            ? const Icon(Icons.lock, color: Colors.white, size: 20)
-            : Text(
-                '$level',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-      ),
-    );
-  }
-
   Widget _buildHeader() {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Positioned(
       top: 0,
       left: 0,
@@ -132,12 +137,9 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
         height: headerHeight,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage(
-              'assets/SVG/TopicPage.png',
-            ), // مسیر تصویر PNG برای بک‌گراند هدر
+            image: AssetImage('assets/SVG/TopicPage.png'),
             fit: BoxFit.cover,
-            alignment:
-                Alignment.topCenter, // فقط قسمت بالای تصویر نمایش داده شود
+            alignment: Alignment.topCenter,
           ),
         ),
         padding: EdgeInsets.only(
@@ -148,44 +150,40 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // آیکون پروفایل در سمت چپ و وسط ارتفاع
             Image.asset(
-              'assets/SVG/Profile.png', // مسیر آیکون پروفایل PNG (این را با مسیر واقعی جایگزین کنید)
+              'assets/SVG/Profile.png',
               width: 50,
               height: 50,
               fit: BoxFit.cover,
             ),
             const SizedBox(width: 16),
-            // بخش‌های کنار پروفایل: Part1: Ask Question? و section1, part3
-            // این بخش را بر اساس تفسیر شما پیاده‌سازی کردم؛ می‌توانید سفارشی کنید
-            const Expanded(
+            Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'Nature',
                     style: TextStyle(color: Colors.black, fontSize: 16),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     'Walking in the Jungle',
                     style: TextStyle(
                       color: Colors.black,
-                      fontSize: 20,
+                      fontSize: screenWidth * 0.048, // حدود 5٪ عرض صفحه
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
               ),
             ),
-            // سمت راست: بج‌های الماس و آتش (دو تابع جدا)
             Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                _diamondBadge("4/5"), // بج الماس
+                _diamondBadge("4/5"),
                 const SizedBox(height: 10),
-                _fireBadge("36"), // بج آتش (streak)
+                _fireBadge("36"),
               ],
             ),
           ],
@@ -195,7 +193,6 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   }
 
   Widget _diamondBadge(String count) {
-    // تابع جدا برای بج الماس
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -236,7 +233,6 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   }
 
   Widget _fireBadge(String count) {
-    // تابع جدا برای بج آتش (streak)
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

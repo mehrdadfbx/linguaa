@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class WavyRoadPainter extends CustomPainter {
@@ -10,24 +10,19 @@ class WavyRoadPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final double roadWidth = size.width * 0.8;
-    final double amplitude = size.width * 0.9;
 
-    final Path centerPath = _createCenterPath(
-      size,
-      amplitude,
-      waveCount: waveCount,
-    );
+    final Path centerPath = createCenterPath(size);
 
     // shadow
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.2)
+      ..color = const Color.fromARGB(55, 183, 174, 0)
       ..style = PaintingStyle.stroke
       ..strokeWidth = roadWidth
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
       ..strokeCap = StrokeCap.round;
 
     canvas.save();
-    canvas.translate(4, 4);
+    canvas.translate(3, 6);
     canvas.drawPath(centerPath, shadowPaint);
     canvas.restore();
 
@@ -42,7 +37,7 @@ class WavyRoadPainter extends CustomPainter {
 
     // dashed center
     final dashPaint = Paint()
-      ..color = const Color(0xFFD4AF37)
+      ..color = const Color.fromARGB(185, 212, 175, 55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4;
 
@@ -59,19 +54,59 @@ class WavyRoadPainter extends CustomPainter {
     }
   }
 
-  Path _createCenterPath(
-    Size size,
-    double amplitude, {
-    required int waveCount,
+  // اضافه کن به کلاس WavyRoadPainter
+  List<Tangent> calculateTangentsBySpacingGlobal(
+    Size size, {
+    double spacing = 150.0,
   }) {
-    final Path path = Path();
+    final Path path = createCenterPath(size);
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return [];
+
+    // طول کل مسیر
+    double totalLength = 0;
+    for (final m in metrics) totalLength += m.length;
+    if (totalLength <= 0) return [];
+
+    final List<Tangent> tangents = [];
+
+    // نمونه‌برداری روی طول کل مسیر: 0, spacing, 2*spacing, ...
+    for (double dist = 0.0; dist <= totalLength; dist += spacing) {
+      double acc = 0;
+      for (final m in metrics) {
+        if (acc + m.length >= dist) {
+          final double local = (dist - acc).clamp(0.0, m.length);
+          final Tangent? t = m.getTangentForOffset(local);
+          if (t != null) tangents.add(t);
+          break;
+        } else {
+          acc += m.length;
+        }
+      }
+    }
+
+    // تضمین کنیم نقطهٔ انتهای مسیر هم باشد (در صورتی که فاصله ها دقیق روی انتها قرار نگرفته باشند)
+    final Tangent? endT = metrics.last.getTangentForOffset(metrics.last.length);
+    if (endT != null) {
+      if (tangents.isEmpty ||
+          (tangents.last.position - endT.position).distance > 1.0) {
+        tangents.add(endT);
+      }
+    }
+
+    return tangents;
+  }
+
+  /// مسیر اصلی
+  Path createCenterPath(Size size) {
+    final double amplitude = size.width * 0.9;
     final double halfWidth = size.width / 2;
     final double waveHeight = size.height / waveCount;
 
-    path.moveTo(halfWidth, 0);
+    final Path path = Path()..moveTo(halfWidth, 0);
 
     for (int i = 0; i < waveCount; i++) {
-      final bool toRight = i.isEven;
+      final bool toRight = i.isOdd;
       final double controlX = halfWidth + (toRight ? amplitude : -amplitude);
       final double controlY = waveHeight * (i + 0.5);
       final double endY = waveHeight * (i + 1);
@@ -80,6 +115,25 @@ class WavyRoadPainter extends CustomPainter {
     }
 
     return path;
+  }
+
+  /// ⬅️ متد اصلی مورد استفاده UI
+  /// پخش مرحله‌ها از اول تا آخر مسیر با فاصله ثابت
+  List<Tangent> calculateTangentsBySpacing(Size size, {double spacing = 140}) {
+    final Path path = createCenterPath(size);
+    final metrics = path.computeMetrics().toList();
+    if (metrics.isEmpty) return [];
+
+    final List<Tangent> result = [];
+
+    for (final metric in metrics) {
+      for (double d = 0; d <= metric.length; d += spacing) {
+        final t = metric.getTangentForOffset(d);
+        if (t != null) result.add(t);
+      }
+    }
+
+    return result;
   }
 
   @override
