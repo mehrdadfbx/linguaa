@@ -15,7 +15,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   final int levelsPerImage = 5;
   final double imageHeight = 600.0;
   final int repetitions = 5;
-  final double headerHeight = 230.0;
+  final double headerHeight = 280.0;
   final double topPadding = 8.0;
 
   @override
@@ -36,7 +36,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                       repetitions,
                       (index) => Image.asset(
                         'assets/SVG/MapTopic.png',
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
@@ -59,6 +59,17 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
             ),
           ),
           _buildHeader(),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: HeaderCurveBorderPainter(),
+                size: Size(MediaQuery.of(context).size.width, headerHeight),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -107,14 +118,15 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                 }
               },
               child: isStart
-                  ? SvgPicture.asset(
-                      'assets/SVG/StartIcon.svg',
+                  ? Image.asset(
+                      'assets/SVG/StartIcon.png',
                       width: iconWidth,
                       height: iconHeight,
-                      fit: BoxFit.contain, // اضافه کردن این خط
+                      fit: BoxFit
+                          .contain, // اضافه کردن این خط  fit: BoxFit.contain,
                     )
-                  : SvgPicture.asset(
-                      isLocked ? 'assets/SVG/Lock.svg' : 'assets/SVG/BtnN.svg',
+                  : Image.asset(
+                      isLocked ? 'assets/SVG/Lock.png' : 'assets/SVG/BtnN.png',
                       width: iconWidth,
                       height: iconHeight,
                       fit: BoxFit.contain, // اضافه کردن این خط
@@ -133,60 +145,61 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
       top: 0,
       left: 0,
       right: 0,
-      child: Container(
-        height: headerHeight,
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/SVG/TopicPage.png'),
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-          ),
-        ),
-        padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top + 45,
-          left: 20,
-          right: 20,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Image.asset(
-              'assets/SVG/Profile.png',
-              width: 50,
-              height: 50,
+      child: ClipPath(
+        clipper: HeaderCurveClipper(),
+        child: Container(
+          height: headerHeight,
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/SVG/TopicPage.png'),
               fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Nature',
-                    style: TextStyle(color: Colors.black, fontSize: 16),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Walking in the Jungle',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: screenWidth * 0.048, // حدود 5٪ عرض صفحه
-                      fontWeight: FontWeight.bold,
+          ),
+          padding: EdgeInsets.only(
+            top: MediaQuery.of(context).padding.top + 45,
+            left: 20,
+            right: 20,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Image.asset(
+                'assets/SVG/Profile.png',
+                width: 50,
+                height: 50,
+                fit: BoxFit.cover,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Nature',
+                      style: TextStyle(color: Colors.black, fontSize: 16),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Walking in the Jungle',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: screenWidth * 0.048,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                children: [
+                  _diamondBadge("4/5"),
+                  const SizedBox(height: 10),
+                  _fireBadge("36"),
                 ],
               ),
-            ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                _diamondBadge("4/5"),
-                const SizedBox(height: 10),
-                _fireBadge("36"),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -271,4 +284,55 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
       ),
     );
   }
+}
+
+class HeaderCurveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+
+    path.lineTo(0, size.height - 40);
+
+    path.quadraticBezierTo(
+      size.width / 2,
+      size.height - 85, // هرچی عدد منفی‌تر → قوس بیشتر
+      size.width,
+      size.height - 45,
+    );
+
+    path.lineTo(size.width, 0);
+    path.close();
+
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
+}
+
+class HeaderCurveBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.grey.shade200
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..isAntiAlias = true;
+
+    final path = Path();
+
+    path.moveTo(0, size.height - 40);
+
+    path.quadraticBezierTo(
+      size.width / 2,
+      size.height - 85,
+      size.width,
+      size.height - 45,
+    );
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

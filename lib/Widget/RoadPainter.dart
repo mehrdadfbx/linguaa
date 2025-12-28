@@ -9,7 +9,7 @@ class WavyRoadPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double roadWidth = size.width * 0.8;
+    final double roadWidth = size.width * 0.9;
 
     final Path centerPath = createCenterPath(size);
 
@@ -18,7 +18,7 @@ class WavyRoadPainter extends CustomPainter {
       ..color = const Color.fromARGB(55, 183, 174, 0)
       ..style = PaintingStyle.stroke
       ..strokeWidth = roadWidth
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5)
       ..strokeCap = StrokeCap.round;
 
     canvas.save();
