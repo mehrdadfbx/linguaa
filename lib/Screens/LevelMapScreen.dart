@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:lingua/Widget/RoadPainter.dart';
-import 'package:lingua/constants/app_colors.dart';
+import 'package:lingua/Widget/RoadPainter.dart'; // مطمئن شو مسیر ایمپورت درسته
+import 'package:lingua/constants/app_colors.dart'; // مطمئن شو مسیر ایمپورت درسته
 
 class LevelMapScreen extends StatefulWidget {
   const LevelMapScreen({super.key});
@@ -11,29 +11,85 @@ class LevelMapScreen extends StatefulWidget {
 }
 
 class _LevelMapScreenState extends State<LevelMapScreen> {
-  final int totalLevels = 15;
-  final int levelsPerImage = 5;
-  final double imageHeight = 600.0;
-  final int repetitions = 5;
-  final double headerHeight = 280.0;
-  final double topPadding = 8.0;
+  // کنترلر برای تشخیص اسکرول
+  ScrollController? _scrollController; // تغییر این خط
+
+  // تنظیمات نقشه
+  final double roadHeight = 4000.0;
+  final double itemSpacing = 150.0; // فاصله بین دکمه‌ها
+  final int itemsPerUnit = 6; // 5 دکمه + 1 ستاره
+
+  // لیست موضوعات (بعداً از API میاد)
+  final List<String> topics = [
+    "Nature & Jungle",
+    "Travel & Airport",
+    "Food & Drinks",
+    "Family & Friends",
+    "Work & Business",
+    "Sports & Health",
+    "Science & Tech",
+  ];
+
+  String currentTopic = "Nature & Jungle";
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController(); // اینجا مقداردهی می‌شود
+    _scrollController!.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController?.dispose(); // تغییر به ?.
+    super.dispose();
+  }
+
+  // تابع تشخیص اسکرول برای تغییر متن هدر
+  void _onScroll() {
+    if (!_scrollController!.hasClients) return; // تغییر به !.
+
+    // محاسبه: الان در کدام یونیت (دسته 6 تایی) هستیم؟
+    // ارتفاع هر یونیت = فاصله دکمه‌ها * تعداد آیتم در یونیت
+    double unitHeight = itemSpacing * itemsPerUnit;
+
+    // آفست فعلی اسکرول رو میگیریم (با کمی اصلاح برای اینکه زودتر تغییر کنه)
+    double offset = _scrollController!.offset + 200; // تغییر به !.
+
+    int unitIndex = (offset / unitHeight).floor();
+
+    // جلوگیری از ارور ایندکس
+    if (unitIndex < 0) unitIndex = 0;
+    if (unitIndex >= topics.length) unitIndex = topics.length - 1;
+
+    // اگر موضوع تغییر کرد، setState کن
+    if (topics[unitIndex] != currentTopic) {
+      setState(() {
+        currentTopic = topics[unitIndex];
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final double headerHeight = 280.0;
+    final double topPadding = 8.0;
+
     return Scaffold(
       body: Stack(
         clipBehavior: Clip.none,
-
         children: [
           SingleChildScrollView(
+            controller: _scrollController, // متصل کردن کنترلر
             clipBehavior: Clip.none,
             child: Stack(
               children: [
+                // لایه پس‌زمینه (تصاویر تکرار شده)
                 Padding(
                   padding: EdgeInsets.only(top: topPadding),
                   child: Column(
                     children: List.generate(
-                      repetitions,
+                      5, // تعداد تکرار بک‌گراند
                       (index) => Image.asset(
                         'assets/SVG/MapTopic.png',
                         fit: BoxFit.contain,
@@ -41,24 +97,34 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                     ),
                   ),
                 ),
+
+                // لایه جاده (نقاشی)
                 Padding(
-                  padding: EdgeInsets.only(top: 350),
+                  padding: const EdgeInsets.only(top: 350),
                   child: Center(
                     child: CustomPaint(
                       painter: WavyRoadPainter(waveCount: 25),
-                      size: const Size(90, 4000),
+                      size: Size(90, roadHeight),
                     ),
                   ),
                 ),
-                // لایه دکمه‌های مراحل با SVG
+
+                // لایه دکمه‌های مراحل و ستاره‌ها
                 Padding(
-                  padding: EdgeInsets.only(top: 350),
-                  child: _buildLevelButtons(4000),
+                  padding: const EdgeInsets.only(top: 350),
+                  child: _buildLevelButtons(roadHeight),
                 ),
+
+                // فضای خالی پایین برای اینکه آخرین دکمه زیر نره
+                SizedBox(height: roadHeight + 400),
               ],
             ),
           ),
-          _buildHeader(),
+
+          // هدر ثابت بالا
+          _buildHeader(headerHeight),
+
+          // خط منحنی زیر هدر (Border)
           Positioned(
             top: 0,
             left: 0,
@@ -78,14 +144,14 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   Widget _buildLevelButtons(double fullHeight) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double roadWidth = 90;
-    final double roadHeight = 4000;
 
     final painter = WavyRoadPainter(waveCount: 25);
-    final Size roadSize = Size(roadWidth, roadHeight);
+    final Size roadSize = Size(roadWidth, fullHeight);
 
+    // محاسبه نقاط روی جاده
     final tangents = painter.calculateTangentsBySpacingGlobal(
       roadSize,
-      spacing: 150, // فاصله بین مرحله‌ها — کم یا زیاد کن تا تعداد تغییر کنه
+      spacing: itemSpacing,
     );
 
     return SizedBox(
@@ -100,11 +166,26 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
           final double screenX = (screenWidth / 2) - (roadWidth / 2) + pos.dx;
           final double screenY = pos.dy;
 
-          final bool isStart = i == 0;
-          final bool isLocked = !isStart && i > 2;
+          // منطق گروه‌بندی:
+          // هر 6 آیتم یک گروه است (0 تا 4 دکمه، 5 ستاره)
+          // (i + 1) % 6 == 0 یعنی آیتم‌های شماره 5, 11, 17 و ... ستاره هستند
+          final bool isStar = (i + 1) % itemsPerUnit == 0;
 
-          final double iconWidth = isStart ? 120.0 : 70.0;
-          final double iconHeight = isStart ? 120.0 : 70.0;
+          final bool isStart = i == 0;
+          final bool isLocked = !isStart && i > 2; // لاجیک قفل بودن (مثال)
+
+          // سایز آیکون‌ها
+          double iconWidth = 70.0;
+          double iconHeight = 70.0;
+
+          if (isStart) {
+            iconWidth = 120.0;
+            iconHeight = 120.0;
+          } else if (isStar) {
+            iconWidth = 85.0; // ستاره کمی بزرگتر از دکمه معمولی
+            iconHeight = 85.0;
+          }
+
           final double offsetX = iconWidth / 2;
           final double offsetY = iconHeight / 2;
 
@@ -114,23 +195,16 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
             child: GestureDetector(
               onTap: () {
                 if (!isLocked) {
-                  debugPrint('Level $i tapped');
+                  debugPrint('Item $i tapped (Star: $isStar)');
                 }
               },
-              child: isStart
-                  ? Image.asset(
-                      'assets/SVG/StartIcon.png',
-                      width: iconWidth,
-                      height: iconHeight,
-                      fit: BoxFit
-                          .contain, // اضافه کردن این خط  fit: BoxFit.contain,
-                    )
-                  : Image.asset(
-                      isLocked ? 'assets/SVG/Lock.png' : 'assets/SVG/BtnN.png',
-                      width: iconWidth,
-                      height: iconHeight,
-                      fit: BoxFit.contain, // اضافه کردن این خط
-                    ),
+              child: _buildItemImage(
+                isStart,
+                isStar,
+                isLocked,
+                iconWidth,
+                iconHeight,
+              ),
             ),
           );
         }),
@@ -138,7 +212,46 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  // ویجت کمکی برای انتخاب تصویر مناسب
+  Widget _buildItemImage(
+    bool isStart,
+    bool isStar,
+    bool isLocked,
+    double w,
+    double h,
+  ) {
+    String assetName;
+
+    if (isStart) {
+      assetName = 'assets/SVG/StartIcon.png';
+    } else if (isStar) {
+      // اینجا عکس ستاره رو بذار. فعلا از جم استفاده کردم به عنوان مثال
+      // اگر عکس ستاره داری: 'assets/SVG/Star.png'
+      assetName = 'assets/SVG/star.png'; // فایل SVG یا PNG ستاره
+      // چون SVG هست باید جدا هندل بشه، اما اگر PNG داری خط پایین رو استفاده کن
+      // return Image.asset('assets/SVG/Star.png', width: w, height: h, fit: BoxFit.contain);
+    } else if (isLocked) {
+      assetName = 'assets/SVG/Lock.png';
+    } else {
+      assetName = 'assets/SVG/BtnN.png';
+      // نکته: برای تغییر رنگ دکمه‌ها بر اساس index گروه، می‌تونی اینجا logic بزنی
+      // مثلا: if (unitIndex % 2 == 0) BtnRed else BtnBlue
+    }
+
+    // هندل کردن SVG vs PNG
+    if (assetName.endsWith('.svg')) {
+      return SvgPicture.asset(
+        assetName,
+        width: w,
+        height: h,
+        fit: BoxFit.contain,
+      );
+    }
+
+    return Image.asset(assetName, width: w, height: h, fit: BoxFit.contain);
+  }
+
+  Widget _buildHeader(double headerHeight) {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Positioned(
@@ -157,12 +270,12 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
             ),
           ),
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top + 45,
+            top: MediaQuery.of(context).padding.top + 70, // کمی فاصله کمتر کردم
             left: 20,
             right: 20,
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start, // وسط چین عمودی
             children: [
               Image.asset(
                 'assets/SVG/Profile.png',
@@ -173,28 +286,33 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min, // سایز بر اساس محتوا
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Nature',
-                      style: TextStyle(color: Colors.black, fontSize: 16),
-                    ),
-                    const SizedBox(height: 4),
                     Text(
-                      'Walking in the Jungle',
+                      'Current Topic:', // عنوان ثابت کوچک
+                      style: TextStyle(color: Colors.black54, fontSize: 12),
+                    ),
+                    const SizedBox(height: 2),
+                    // ******* متن متغیر اینجاست *******
+                    Text(
+                      currentTopic,
                       style: TextStyle(
                         color: Colors.black,
-                        fontSize: screenWidth * 0.048,
+                        fontSize: screenWidth * 0.05,
                         fontWeight: FontWeight.bold,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
               Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _diamondBadge("4/5"),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   _fireBadge("36"),
                 ],
               ),
@@ -205,104 +323,139 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     );
   }
 
+  // ... (ویجت‌های _diamondBadge, _fireBadge و کلاس‌های Painter بدون تغییر باقی می‌مانند)
+  // برای خلوت شدن کد، آن‌ها را تکرار نکردم، همان کدهای قبلی خودت را اینجا استفاده کن.
+
   Widget _diamondBadge(String count) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.warning100,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.warning500, width: 1),
-      ),
-      child: Row(
-        children: [
-          SvgPicture.asset(
-            'assets/SVG/GemIcon.svg',
-            width: 13,
-            height: 13,
-            cacheColorFilter: true,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final iconSize = screenWidth * 0.04;
+        final fontSize = screenWidth * 0.03;
+
+        return Container(
+          constraints: BoxConstraints(minWidth: 70, maxWidth: 100),
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.02,
+            vertical: 4,
           ),
-          const SizedBox(width: 6),
-          Text(
-            count,
-            style: const TextStyle(
-              fontFamily: 'Nunito',
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: AppColors.overlay,
-            ),
+          decoration: BoxDecoration(
+            color: AppColors.warning100,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: AppColors.warning500, width: 1),
           ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.all(1),
-            decoration: const BoxDecoration(
-              color: AppColors.warning500,
-              shape: BoxShape.circle,
-            ),
-            child: Image.asset('assets/SVG/plus.png', width: 13, height: 13),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(
+                'assets/SVG/GemIcon.svg',
+                width: iconSize.clamp(12, 16),
+                height: iconSize.clamp(12, 16),
+                cacheColorFilter: true,
+              ),
+              SizedBox(width: screenWidth * 0.01),
+              Text(
+                count,
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: fontSize.clamp(9, 12),
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.overlay,
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.01),
+              Container(
+                padding: const EdgeInsets.all(1),
+                decoration: const BoxDecoration(
+                  color: AppColors.warning500,
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(
+                  'assets/SVG/plus.png',
+                  width: iconSize.clamp(12, 16),
+                  height: iconSize.clamp(12, 16),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Widget _fireBadge(String count) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.warning100,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.warning500, width: 1),
-      ),
-      child: Row(
-        children: [
-          SvgPicture.asset(
-            'assets/SVG/Streak.svg',
-            width: 13,
-            height: 13,
-            cacheColorFilter: true,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final iconSize = screenWidth * 0.04;
+        final fontSize = screenWidth * 0.03;
+
+        return Container(
+          constraints: BoxConstraints(minWidth: 80, maxWidth: 100),
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.03,
+            vertical: 4,
           ),
-          const SizedBox(width: 6),
-          Text(
-            count,
-            style: const TextStyle(
-              fontFamily: 'Nunito',
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: AppColors.overlay,
-            ),
+          decoration: BoxDecoration(
+            color: AppColors.warning100,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: AppColors.warning500, width: 1),
           ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.all(1),
-            decoration: const BoxDecoration(
-              color: AppColors.warning500,
-              shape: BoxShape.circle,
-            ),
-            child: Image.asset('assets/SVG/plus.png', width: 13, height: 13),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(
+                'assets/SVG/Streak.svg',
+                width: iconSize.clamp(12, 16),
+                height: iconSize.clamp(12, 16),
+                cacheColorFilter: true,
+              ),
+              SizedBox(width: screenWidth * 0.01),
+              Text(
+                count,
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: fontSize.clamp(9, 12),
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.overlay,
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.01),
+              Container(
+                padding: const EdgeInsets.all(1),
+                decoration: const BoxDecoration(
+                  color: AppColors.warning500,
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(
+                  'assets/SVG/plus.png',
+                  width: iconSize.clamp(12, 16),
+                  height: iconSize.clamp(12, 16),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
+// ... Painter Classes (HeaderCurveClipper, HeaderCurveBorderPainter) ...
+// همان کدهای قبلی خودت
 class HeaderCurveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
-
     path.lineTo(0, size.height - 40);
-
     path.quadraticBezierTo(
       size.width / 2,
-      size.height - 85, // هرچی عدد منفی‌تر → قوس بیشتر
+      size.height - 85,
       size.width,
       size.height - 45,
     );
-
     path.lineTo(size.width, 0);
     path.close();
-
     return path;
   }
 
@@ -318,18 +471,14 @@ class HeaderCurveBorderPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..isAntiAlias = true;
-
     final path = Path();
-
     path.moveTo(0, size.height - 40);
-
     path.quadraticBezierTo(
       size.width / 2,
       size.height - 85,
       size.width,
       size.height - 45,
     );
-
     canvas.drawPath(path, paint);
   }
 
