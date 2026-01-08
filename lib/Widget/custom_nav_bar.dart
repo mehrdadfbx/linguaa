@@ -106,7 +106,7 @@ class CustomNavBar extends StatelessWidget {
                   _buildNav('school', 2),
                   const SizedBox(width: 50),
                   _buildNav('directions', 3),
-                  _buildNav('Profile1', 4),
+                  _buildNav('Profile', 4),
                 ],
               ),
             ),

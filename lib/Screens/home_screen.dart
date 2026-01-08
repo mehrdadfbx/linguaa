@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lingua/Screens/lingoue_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:intl/intl.dart';
 
@@ -246,10 +247,21 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.menu,
-                        color: AppColors.overlay,
-                        size: screenWidth * 0.065, // ⭐️ استفاده از screenWidth
+                      GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true, // برای کنترل ارتفاع
+                            backgroundColor:
+                                Colors.transparent, // برای نمایش borderRadius
+                            builder: (context) => SettingsBottomSheet(),
+                          );
+                        },
+                        child: Icon(
+                          Icons.menu,
+                          color: AppColors.overlay,
+                          size: screenWidth * 0.065,
+                        ),
                       ),
                       const SizedBox(width: 1), // ⭐️ استفاده از const
                       Row(

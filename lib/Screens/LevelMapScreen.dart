@@ -21,16 +21,40 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
 
   // لیست موضوعات (بعداً از API میاد)
   final List<String> topics = [
-    "Nature & Jungle",
-    "Travel & Airport",
-    "Food & Drinks",
-    "Family & Friends",
-    "Work & Business",
-    "Sports & Health",
-    "Science & Tech",
+    "Nature",
+    "Travel",
+    "Food ",
+    "Family ",
+    "Work ",
+    "Sports ",
+    "Science ",
   ];
-
-  String currentTopic = "Nature & Jungle";
+  final Map<String, List<String>> levelNamesMap = {
+    "Nature": [
+      "Forest Basics",
+      "River Crossing",
+      "Mountain Hike",
+      "Wild Animals",
+      "Weather Report",
+    ],
+    "Travel": [
+      "Airport Check-in",
+      "Booking Hotel",
+      "Asking Directions",
+      "Packing Bags",
+      "Souvenirs",
+    ],
+    "Food": [
+      "Ordering Meal",
+      "Vegetables",
+      "Cooking Time",
+      "Restaurant",
+      "Drinks",
+    ],
+    // برای سایر موضوعات هم می‌تونید لیست اضافه کنید، اگر نباشه دیفالت نشون میده
+  };
+  String currentLevelTitle = "Select a Level";
+  String currentTopic = "Nature";
 
   @override
   void initState() {
@@ -66,6 +90,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     if (topics[unitIndex] != currentTopic) {
       setState(() {
         currentTopic = topics[unitIndex];
+        currentLevelTitle = "Select a Level";
       });
     }
   }
@@ -148,7 +173,6 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     final painter = WavyRoadPainter(waveCount: 25);
     final Size roadSize = Size(roadWidth, fullHeight);
 
-    // محاسبه نقاط روی جاده
     final tangents = painter.calculateTangentsBySpacingGlobal(
       roadSize,
       spacing: itemSpacing,
@@ -166,15 +190,19 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
           final double screenX = (screenWidth / 2) - (roadWidth / 2) + pos.dx;
           final double screenY = pos.dy;
 
-          // منطق گروه‌بندی:
-          // هر 6 آیتم یک گروه است (0 تا 4 دکمه، 5 ستاره)
-          // (i + 1) % 6 == 0 یعنی آیتم‌های شماره 5, 11, 17 و ... ستاره هستند
+          // تشخیص اینکه این دکمه مربوط به کدام تاپیک است
+          int topicIndex = (i / itemsPerUnit).floor();
+          // جلوگیری از ارور ایندکس
+          if (topicIndex >= topics.length) topicIndex = topics.length - 1;
+          String thisBtnTopic = topics[topicIndex];
+
+          // تشخیص شماره مرحله داخل اون تاپیک (مثلا مرحله 0، 1، 2 ...)
+          int levelIndexInTopic = i % itemsPerUnit;
+
           final bool isStar = (i + 1) % itemsPerUnit == 0;
-
           final bool isStart = i == 0;
-          final bool isLocked = !isStart && i > 2; // لاجیک قفل بودن (مثال)
+          final bool isLocked = !isStart && i > 2;
 
-          // سایز آیکون‌ها
           double iconWidth = 70.0;
           double iconHeight = 70.0;
 
@@ -182,7 +210,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
             iconWidth = 120.0;
             iconHeight = 120.0;
           } else if (isStar) {
-            iconWidth = 85.0; // ستاره کمی بزرگتر از دکمه معمولی
+            iconWidth = 85.0;
             iconHeight = 85.0;
           }
 
@@ -195,7 +223,31 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
             child: GestureDetector(
               onTap: () {
                 if (!isLocked) {
-                  debugPrint('Item $i tapped (Star: $isStar)');
+                  // 4. لاجیک پیدا کردن نام مرحله
+                  String levelName = "Bonus Level"; // پیش‌فرض برای ستاره‌ها
+
+                  if (!isStar) {
+                    // چک میکنیم آیا برای این تاپیک لیستی داریم؟
+                    List<String>? names = levelNamesMap[thisBtnTopic];
+
+                    // چک میکنیم آیا برای این مرحله نامی داریم؟
+                    if (names != null && levelIndexInTopic < names.length) {
+                      levelName = names[levelIndexInTopic];
+                    } else {
+                      // اگر اسم خاصی نداشتیم
+                      levelName =
+                          "$thisBtnTopic - Level ${levelIndexInTopic + 1}";
+                    }
+                  }
+
+                  // آپدیت کردن متن هدر
+                  setState(() {
+                    currentLevelTitle = levelName;
+                    // اگر میخوای با کلیک روی دکمه، تایتل اصلی هم عوض بشه (حتی اگر اسکرول نشده):
+                    // currentTopic = thisBtnTopic;
+                  });
+
+                  debugPrint('Clicked: $levelName');
                 }
               },
               child: _buildItemImage(
@@ -270,12 +322,12 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
             ),
           ),
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top + 70, // کمی فاصله کمتر کردم
+            top: MediaQuery.of(context).padding.top + 70,
             left: 20,
             right: 20,
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start, // وسط چین عمودی
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Image.asset(
                 'assets/SVG/Profile.png',
@@ -286,15 +338,15 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min, // سایز بر اساس محتوا
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Current Topic:', // عنوان ثابت کوچک
+                      'Current Topic:',
                       style: TextStyle(color: Colors.black54, fontSize: 12),
                     ),
                     const SizedBox(height: 2),
-                    // ******* متن متغیر اینجاست *******
+                    // متن اصلی (موضوع کلی)
                     Text(
                       currentTopic,
                       style: TextStyle(
@@ -302,8 +354,33 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                         fontSize: screenWidth * 0.05,
                         fontWeight: FontWeight.bold,
                       ),
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+
+                    // 5. متن جدید (تایتل مرحله)
+                    const SizedBox(height: 4), // فاصله کم
+                    AnimatedSwitcher(
+                      // انیمیشن برای تغییر متن
+                      duration: const Duration(milliseconds: 300),
+                      child: Text(
+                        currentLevelTitle,
+                        key: ValueKey<String>(
+                          currentLevelTitle,
+                        ), // کلید برای انیمیشن
+                        style: TextStyle(
+                          color: const Color.fromARGB(
+                            221,
+                            66,
+                            66,
+                            66,
+                          ), // کمی کم‌رنگ‌تر از تایتل اصلی
+                          fontSize: screenWidth * 0.045, // فونت کوچک‌تر
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -322,7 +399,6 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
       ),
     );
   }
-
   // ... (ویجت‌های _diamondBadge, _fireBadge و کلاس‌های Painter بدون تغییر باقی می‌مانند)
   // برای خلوت شدن کد، آن‌ها را تکرار نکردم، همان کدهای قبلی خودت را اینجا استفاده کن.
 
