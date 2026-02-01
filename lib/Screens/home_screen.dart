@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:http/http.dart' as http;
 import 'package:lingua/Screens/lingoue_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:intl/intl.dart';
+import 'package:shimmer/shimmer.dart';
 
 // تغییر HomeScreen به StatefulWidget برای مدیریت انیمیشن
 class HomeScreen extends StatefulWidget {
@@ -627,13 +631,73 @@ class _DailyStreakRow extends StatelessWidget {
 }
 
 // بهینه‌سازی Courses Grid
-class CoursesGrid extends StatelessWidget {
+
+// --- 1. کلاس مدل برای پارس کردن داده‌های API ---
+class CourseModel {
+  final int id;
+  final String title;
+  final String? mediaUrl;
+
+  CourseModel({required this.id, required this.title, this.mediaUrl});
+
+  factory CourseModel.fromJson(Map<String, dynamic> json) {
+    return CourseModel(
+      id: json['id'],
+      title: json['title'] ?? '',
+      mediaUrl: json['media_url'],
+    );
+  }
+}
+
+// کلاس رنگ‌های فرضی (چون در کد شما ایمپورت نشده بود، اینجا تعریف کردم تا کد اجرا شود)
+
+class CoursesGrid extends StatefulWidget {
   const CoursesGrid({super.key});
 
-  // کش کردن ویجت‌های آیکون دوره‌ها
+  @override
+  State<CoursesGrid> createState() => _CoursesGridState();
+}
+
+class _CoursesGridState extends State<CoursesGrid> {
+  late Future<List<CourseModel>> _coursesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _coursesFuture = fetchCourses();
+  }
+
+  // تابع تلاش مجدد برای زمان‌هایی که ارور رخ می‌دهد
+  void _retryFetch() {
+    setState(() {
+      _coursesFuture = fetchCourses();
+    });
+  }
+
+  Future<List<CourseModel>> fetchCourses() async {
+    final url = Uri.parse('https://linguaaio.com/api/courses');
+    // اضافه کردن تایم‌اوت برای جلوگیری از معطل ماندن طولانی
+    final response = await http.get(url).timeout(const Duration(seconds: 10));
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load courses');
+    }
+
+    final jsonResponse = json.decode(response.body);
+    // بررسی وجود کلیدها برای جلوگیری از کرش
+    if (jsonResponse['Data'] == null ||
+        jsonResponse['Data']['courses'] == null) {
+      return [];
+    }
+
+    final List coursesList = jsonResponse['Data']['courses'];
+    return coursesList.map((e) => CourseModel.fromJson(e)).toList();
+  }
+
+  // --- ویجت آیتم اصلی (همان ویجت شما با کمی بهینه‌سازی) ---
   Widget _buildCourseIcon(
     String label,
-    String svgAssetName,
+    String? mediaUrl,
     double containerWidth,
     double screenHeight,
   ) {
@@ -657,12 +721,28 @@ class CoursesGrid extends StatelessWidget {
                     top: screenHeight * 0.001,
                     bottom: screenHeight * 0.005,
                   ),
-                  child: SvgPicture.asset(
-                    'assets/SVG/$svgAssetName.svg',
-                    width: containerWidth * 0.43,
-                    height: containerWidth * 0.43,
-                    cacheColorFilter: true,
-                  ),
+                  child: mediaUrl != null
+                      ? SvgPicture.network(
+                          mediaUrl,
+                          width: containerWidth * 0.43,
+                          height: containerWidth * 0.43,
+                          placeholderBuilder: (BuildContext context) =>
+                              SizedBox(
+                                // استفاده از سایزباکس به جای لودینگ تو در تو
+                                width: containerWidth * 0.43,
+                                height: containerWidth * 0.43,
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                        )
+                      : Icon(
+                          Icons.image_not_supported_outlined,
+                          size: containerWidth * 0.43,
+                          color: AppColors.neutral500,
+                        ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -672,15 +752,88 @@ class CoursesGrid extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Nunito',
                       fontWeight: FontWeight.w700,
-
                       fontSize: containerWidth * 0.14,
                       color: AppColors.neutral500,
                     ),
-                    maxLines: 2,
+                    maxLines: 1, // تغییر به 1 خط برای زیبایی بیشتر در سایز کوچک
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- ویجت شیمر (Loading زیبا) ---
+  Widget _buildShimmerLoading(
+    double containerWidth,
+    double screenHeight,
+    double spacing,
+  ) {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[300]!,
+      highlightColor: Colors.grey[100]!,
+      child: Row(
+        children: List.generate(5, (index) {
+          // ساخت 4 آیتم فیک
+          return Padding(
+            padding: EdgeInsets.only(right: spacing),
+            child: SizedBox(
+              width: containerWidth,
+              child: Column(
+                children: [
+                  Container(
+                    width: containerWidth * 0.89,
+                    height: screenHeight * 0.070,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  // --- ویجت نمایش خطا (استاندارد) ---
+  Widget _buildErrorView(String errorText) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.wifi_off_rounded, // آیکون قطعی اینترنت
+            size: 40,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 0),
+          Text(
+            "خطا در دریافت اطلاعات",
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Nunito',
+            ),
+          ),
+          TextButton.icon(
+            onPressed: _retryFetch,
+            icon: const Icon(Icons.refresh, size: 18),
+            label: const Text("تلاش مجدد"),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color.fromARGB(
+                255,
+                29,
+                29,
+                29,
+              ), // رنگ دکمه
             ),
           ),
         ],
@@ -695,11 +848,13 @@ class CoursesGrid extends StatelessWidget {
         final screenWidth = constraints.maxWidth;
         final screenHeight = MediaQuery.of(context).size.height;
         final iconWidth = screenWidth * 0.17;
-        final spacing = screenWidth * 0.001;
+        final spacing = screenWidth * 0.02; // کمی فاصله را بیشتر کردم
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
           child: Container(
+            height:
+                screenHeight * 0.1, // ارتفاع ثابت کانتینر برای جلوگیری از پرش
             padding: EdgeInsets.all(screenWidth * 0.025),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -713,31 +868,45 @@ class CoursesGrid extends StatelessWidget {
                 ),
               ],
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildCourseIcon(
-                    'General',
-                    'general',
-                    iconWidth,
-                    screenHeight,
-                  ),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon('Travel', 'Travel', iconWidth, screenHeight),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon('Business', 'Job', iconWidth, screenHeight),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon('IELTS', 'Brain', iconWidth, screenHeight),
-                  SizedBox(width: spacing),
-                  _buildCourseIcon(
-                    'TOFEL',
-                    'Headphone',
-                    iconWidth,
-                    screenHeight,
-                  ),
-                ],
-              ),
+            child: FutureBuilder<List<CourseModel>>(
+              future: _coursesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  // نمایش حالت لودینگ شیمر
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: _buildShimmerLoading(
+                      iconWidth,
+                      screenHeight,
+                      spacing,
+                    ),
+                  );
+                } else if (snapshot.hasError) {
+                  // نمایش ویجت خطای کاستوم
+                  return _buildErrorView(snapshot.error.toString());
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text("دوره‌ای یافت نشد"));
+                } else {
+                  final courses = snapshot.data!;
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: courses.map((course) {
+                        return Padding(
+                          padding: EdgeInsets.only(right: spacing),
+                          child: _buildCourseIcon(
+                            course.title,
+                            course.mediaUrl,
+                            iconWidth,
+                            screenHeight,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  );
+                }
+              },
             ),
           ),
         );

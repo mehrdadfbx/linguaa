@@ -22,7 +22,7 @@ class _MainNavigatorState extends State<MainNavigator> {
     const CourseScreen(),
     const CourseScreen(),
     const LevelMapScreen(),
-    const SettingsPage(),
+    SettingsPage(),
   ];
 
   void _onItemTapped(int index) {
