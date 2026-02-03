@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -10,7 +12,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  String userName = "sobhan keshavarz";
+  String userName = "sobhan Rahimi";
 
   // داده‌های فرضی برای ۳ کارت بالایی
   final List<String> titles = [
@@ -37,12 +39,12 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(height: 20),
 
               // 2. Profile Section (Green Card)
-              _buildProfileCard(),
+              _buildProfileCard(context),
 
               const SizedBox(height: 15),
 
               // 3. 100-Day Streak (Orange Card)
-              _buildStreakCard(),
+              _buildStreakCard(context),
 
               const SizedBox(height: 15),
 
@@ -141,217 +143,503 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // کارت پروفایل سبز رنگ
-  Widget _buildProfileCard() {
+  Widget _buildProfileCard(BuildContext context) {
+    // گرفتن سایز صفحه
+    final Size size = MediaQuery.of(context).size;
+    final double screenWidth = size.width;
+    final double screenHeight = size.height;
+
+    // محاسبه مقادیر واکنش‌گرا
+    final double cardMargin = screenWidth > 400 ? 20 : 16;
+    final double cardPadding = screenWidth > 400 ? 20 : 16;
+    final double avatarRadius = screenWidth > 400 ? 36 : 30;
+    final double fontSizeTitle = screenWidth > 400 ? 19 : 18;
+    final double fontSizeId = screenWidth > 400 ? 15 : 14;
+    final double iconSize = screenWidth > 400 ? 36 : 32;
+    final double progressHeight = screenWidth > 400 ? 8 : 6;
+    final double borderRadius = screenWidth > 400 ? 24 : 24;
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(20),
+      margin: EdgeInsets.symmetric(horizontal: cardMargin),
+      padding: EdgeInsets.all(cardPadding),
       decoration: BoxDecoration(
-        color: const Color(0xFF22A45D),
-        borderRadius: BorderRadius.circular(25),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1AA662),
+            blurRadius: 0,
+            spreadRadius: 0,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        color: const Color(0xFF19C472),
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Column(
         children: [
+          // ردیف اول: آواتار و اطلاعات
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CircleAvatar(
-                radius: 35,
-                backgroundImage: AssetImage("assets/SVG/Ava2.png"),
+              // آواتار
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: CircleAvatar(
+                  radius: avatarRadius,
+                  backgroundColor: Colors.transparent,
+                  child: ClipOval(
+                    child: Image.asset(
+                      "assets/SVG/Ava2.png",
+                      width: avatarRadius * 2,
+                      height: avatarRadius * 2,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: Colors.white,
+                          child: const Icon(
+                            Icons.person,
+                            color: Color(0xFF19C472),
+                            size: 30,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(width: 15),
+              SizedBox(width: screenWidth * 0.02),
+
+              // اطلاعات کاربر
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // ردیف نام کاربر و آیکون
                     Row(
                       children: [
                         Expanded(
                           child: Text(
                             userName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 20,
+                              fontSize: fontSizeTitle,
                               fontWeight: FontWeight.bold,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.edit,
+                        SizedBox(width: screenWidth * 0.02),
+                        SizedBox(
+                          width: iconSize,
+                          height: iconSize,
+                          child: Image.asset(
+                            'assets/SVG/Ms.png',
                             color: Colors.white,
-                            size: 24,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.verified,
+                                color: Colors.white,
+                              );
+                            },
                           ),
                         ),
                       ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color.fromARGB(
-                          73,
-                          201,
-                          255,
-                          229,
-                        ), // سبز تیره‌تر از پس‌زمینه
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            "ID :",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Nunito',
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            "@sobhanke",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Nunito',
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Icon(
-                              Icons.description,
-                              size: 12,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Text(
+
+                    SizedBox(height: screenHeight * 0.001),
+
+                    // ID با قابلیت کپی
+                    _buildIdCopyWidget(context, screenWidth, fontSizeId),
+
+                    SizedBox(height: screenHeight * 0.003),
+
+                    // تاریخ عضویت
+                    Text(
                       "Joined Oct 2017",
-                      style: TextStyle(color: Colors.white70, fontSize: 14),
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.8),
+                        fontSize: screenWidth > 400 ? 14 : 14,
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 15),
+
+          SizedBox(height: screenHeight * 0.015),
+
+          // خط جداکننده
           Divider(
-            color: Colors.white.withOpacity(0.3), // خاکستری روشن
+            color: Colors.white.withOpacity(0.3),
             thickness: 1,
             height: 1,
-            indent: 10,
-            endIndent: 10,
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: const [
-              Icon(Icons.stars, color: Colors.white, size: 24),
-              SizedBox(width: 8),
-              Text(
-                "Subscription (12 Days)",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Nunito',
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
+
+          SizedBox(height: screenHeight * 0.015),
+
+          // ردیف اشتراک و progress bar
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // آیکون و متن اشتراک
+                  Expanded(
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: iconSize,
+                          height: iconSize,
+                          child: Image.asset(
+                            'assets/SVG/medalstar.png',
+                            color: Colors.white,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.star,
+                                color: Colors.white,
+                              );
+                            },
+                          ),
+                        ),
+                        SizedBox(width: screenWidth * 0.02),
+                        Expanded(
+                          child: Text(
+                            "Subscription (12 Days)",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'Nunito',
+                              fontWeight: FontWeight.w700,
+                              fontSize: screenWidth > 400 ? 16 : 14,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: screenWidth * 0.02),
+                  const Icon(
+                    Icons.arrow_forward,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ],
+              ),
+
+              SizedBox(height: screenHeight * 0.015),
+
+              // Progress bar
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: 0.5,
+                  backgroundColor: Colors.white.withOpacity(0.3),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color.fromARGB(255, 240, 216, 0),
+                  ),
+                  minHeight: progressHeight,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          LinearProgressIndicator(
-            value: 0.6,
-            backgroundColor: Colors.white.withOpacity(0.3),
-            color: Colors.yellow,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(10),
           ),
         ],
       ),
     );
   }
 
+  // ویجت جداگانه برای بخش ID کپی
+  Widget _buildIdCopyWidget(
+    BuildContext context,
+    double screenWidth,
+    double fontSize,
+  ) {
+    bool isTapped = false;
+
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return GestureDetector(
+          onTapDown: (_) => setState(() => isTapped = true),
+          onTapUp: (_) => setState(() => isTapped = false),
+          onTapCancel: () => setState(() => isTapped = false),
+          onTap: () async {
+            // کپی کردن ID به کلیپ‌بورد
+            await Clipboard.setData(const ClipboardData(text: "45455454"));
+
+            // نمایش اسنک‌بار
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text(
+                  "ID copied to clipboard",
+                  style: TextStyle(
+                    fontFamily: 'Nunito',
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                backgroundColor: const Color(0xFF22A45D),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.all(20),
+                duration: const Duration(seconds: 2),
+                elevation: 5,
+              ),
+            );
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.015,
+              vertical: screenWidth * 0.007,
+            ),
+            decoration: BoxDecoration(
+              color: isTapped
+                  ? const Color.fromARGB(100, 201, 255, 229)
+                  : const Color.fromARGB(73, 201, 255, 229),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "ID :",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Nunito',
+                  ),
+                ),
+                SizedBox(width: screenWidth * 0.015),
+                Text(
+                  "45455454",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Nunito',
+                  ),
+                ),
+                SizedBox(width: screenWidth * 0.01),
+                Icon(Icons.copy, size: fontSize, color: Colors.white),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   // کارت استریک نارنجی
-  Widget _buildStreakCard() {
+  Widget _buildStreakCard(BuildContext context) {
+    // گرفتن ابعاد صفحه
+    final Size size = MediaQuery.of(context).size;
+    final double screenWidth = size.width;
+
+    // محاسبه مقادیر واکنش‌گرا
+    final double cardMargin = screenWidth > 400 ? 20 : 16;
+    final double cardPadding = screenWidth > 400 ? 15 : 12;
+    final double borderRadius = screenWidth > 400 ? 24 : 20;
+    final double titleFontSize = screenWidth > 400 ? 18 : 16;
+    final double spacingBetweenDays =
+        screenWidth * 0.03; // فاصله پویا بین روزها
+
+    // لیست روزهای هفته
+    final List<String> weekDays = [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun",
+    ];
+
+    // محاسبه تاریخ امروز
+    final DateTime now = DateTime.now();
+    final int todayIndex = now.weekday - 1; // چون DateTime یکشنبه = 7
+    final int adjustedTodayIndex = todayIndex == 6 ? 0 : todayIndex + 3;
+
+    // برای نمایش، امروز را وسط قرار می‌دهیم
+    final int currentDayIndex = adjustedTodayIndex;
+
+    // محاسبه سایز مربع‌های استریک
+    final double availableWidth =
+        screenWidth - (2 * cardMargin) - (2 * cardPadding);
+    final double totalSpacing = spacingBetweenDays * 5; // 6 فاصله بین 7 مربع
+    final double dayWidth = (availableWidth - totalSpacing) / 7;
+    final double dayHeight =
+        dayWidth * 1.5; // ارتفاع 1.5 برابر عرض برای تناسب بهتر
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(15),
+      margin: EdgeInsets.symmetric(horizontal: cardMargin),
+      padding: EdgeInsets.all(cardPadding),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 255, 175, 55),
-        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFF8B2D),
+            blurRadius: 0,
+            spreadRadius: 0,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        color: const Color(0xFFFFAA20),
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
+            children: [
               Text(
                 "100-Day streak",
                 style: TextStyle(
                   color: Colors.white,
                   fontFamily: 'Nunito',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontSize: titleFontSize,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+              Icon(
+                Icons.arrow_forward_ios,
+                color: Colors.white,
+                size: titleFontSize * 0.9,
+              ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: screenWidth * 0.05), // فاصله پویا
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              "Mon",
-              "Tue",
-              "Wed",
-              "Thu",
-              "Fri",
-              "Sat",
-              "Sun",
-            ].map((day) => _buildDayStreak(day)).toList(),
+            children: weekDays
+                .asMap()
+                .entries
+                .map(
+                  (entry) => _buildDayStreak(
+                    day: entry.value,
+                    isCompleted: entry.key < currentDayIndex, // روزهای گذشته
+                    isToday: entry.key == currentDayIndex, // امروز
+                    isFuture: entry.key > currentDayIndex, // روزهای آینده
+                    containerWidth: dayWidth,
+                    containerHeight: dayHeight,
+                    screenWidth: screenWidth,
+                  ),
+                )
+                .toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDayStreak(String day) {
+  Widget _buildDayStreak({
+    required String day,
+    required bool isCompleted,
+    required bool isToday,
+    required bool isFuture,
+    required double containerWidth,
+    required double containerHeight,
+    required double screenWidth,
+  }) {
+    // تعیین رنگ‌ها بر اساس وضعیت
+    final Color textColor;
+    final Color containerColor;
+    final double finalContainerHeight;
+    final double finalContainerWidth; // اضافه کردن متغیر برای عرض نهایی
+    final List<BoxShadow> boxShadows;
+    final Color? imageColor;
+    final double fontSize;
+
+    if (isToday) {
+      // امروز - بزرگ‌تر و رنگی
+      textColor = Colors.black;
+      containerColor = Colors.white;
+      finalContainerHeight = containerHeight * 1.3; // 20% بزرگتر در ارتفاع
+      finalContainerWidth =
+          containerWidth *
+          1.35; // 30% بزرگتر در عرض (می‌توانید مقدار را تغییر دهید)
+      boxShadows = [
+        BoxShadow(
+          color: const Color(0xFFFF8B2D),
+          blurRadius: 0,
+          spreadRadius: 0,
+          offset: const Offset(0, 3),
+        ),
+      ];
+      imageColor = null;
+      fontSize = screenWidth > 400 ? 14 : 12;
+    } else if (isCompleted) {
+      // روزهای گذشته که استریک دریافت شده - رنگی
+      textColor = Colors.black;
+      containerColor = Colors.white;
+      finalContainerHeight = containerHeight;
+      finalContainerWidth = containerWidth;
+      boxShadows = [
+        BoxShadow(
+          color: const Color(0xFFFF8B2D),
+          blurRadius: 0,
+          spreadRadius: 0,
+          offset: const Offset(0, 3),
+        ),
+      ];
+      imageColor = null;
+      fontSize = screenWidth > 400 ? 13 : 11;
+    } else {
+      // روزهای آینده که هنوز استریک دریافت نشده - خاکستری
+      textColor = Colors.grey[400]!;
+      containerColor = Colors.white;
+      finalContainerHeight = containerHeight;
+      finalContainerWidth = containerWidth;
+      boxShadows = [
+        BoxShadow(
+          color: const Color(0xFFEAEEED),
+          blurRadius: 0,
+          spreadRadius: 0,
+          offset: const Offset(0, 3),
+        ),
+      ];
+      imageColor = const Color.fromARGB(81, 117, 117, 117);
+      fontSize = screenWidth > 400 ? 13 : 11;
+    }
+
     return Container(
-      height: 63,
-      width: 43,
-      padding: const EdgeInsets.all(2),
+      height: finalContainerHeight,
+      width: finalContainerWidth, // استفاده از عرض نهایی
+      padding: EdgeInsets.all(finalContainerWidth * 0.05), // padding پویا
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        color: containerColor,
+        borderRadius: BorderRadius.circular(
+          finalContainerWidth * 0.2,
+        ), // radius پویا
+        boxShadow: boxShadows,
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(height: 7),
-          const Icon(
-            Icons.local_fire_department,
-            color: Colors.orange,
-            size: 20,
-          ),
-          SizedBox(height: 7),
-
+          SizedBox(height: finalContainerHeight * 0.05),
+          imageColor != null
+              ? ColorFiltered(
+                  colorFilter: ColorFilter.mode(
+                    imageColor!,
+                    BlendMode.modulate,
+                  ),
+                  child: Image.asset(
+                    'assets/SVG/Streak.png',
+                    width: finalContainerWidth * 0.6,
+                    height: finalContainerWidth * 0.6,
+                  ),
+                )
+              : Image.asset(
+                  'assets/SVG/Streak.png',
+                  width: finalContainerWidth * 0.6,
+                  height: finalContainerWidth * 0.6,
+                ),
+          SizedBox(height: finalContainerHeight * 0.1),
           Text(
             day,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: fontSize, color: textColor),
           ),
         ],
       ),
@@ -373,7 +661,7 @@ class _SettingsPageState extends State<SettingsPage> {
         _buildStyledItem(
           screenWidth: screenWidth,
           screenHeight: screenHeight,
-          icon: Icons.settings,
+          imagePath: 'assets/SVG/setting.png', // مسیر عکس settings
           iconColor: const Color(0xFF22A45D),
           title: "Settings",
           onTap: () {
@@ -383,14 +671,13 @@ class _SettingsPageState extends State<SettingsPage> {
         _buildStyledItem(
           screenWidth: screenWidth,
           screenHeight: screenHeight,
-          icon: Icons.settings,
+          imagePath: 'assets/SVG/Addfriends.png', // مسیر عکس add friends
           iconColor: const Color(0xFF22A45D),
           title: "Add friends",
           onTap: () {
             // اکشن تنظیمات
           },
         ),
-        // آیتم پشتیبانی (منوی کشویی)
       ],
     );
   }
@@ -399,7 +686,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildStyledItem({
     required double screenWidth,
     required double screenHeight,
-    required IconData icon,
+    required String imagePath, // اضافه کردن پارامتر مسیر عکس
     required Color iconColor,
     required String title,
     required VoidCallback onTap,
@@ -407,15 +694,14 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       margin: EdgeInsets.only(bottom: screenHeight * 0.02, left: 20, right: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20), // گردی مشابه Logout
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          // سایه دقیقاً مشابه Logout اما با رنگ ملایم‌تر
           BoxShadow(
             color: const Color.fromARGB(255, 0, 0, 0).withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 3),
+            spreadRadius: 0,
+            blurRadius: 0,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -427,17 +713,33 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: screenWidth * 0.05,
-              vertical: screenHeight * 0.025,
+              vertical: screenHeight * 0.02,
             ),
             child: Row(
               children: [
-                Icon(icon, color: iconColor, size: 24),
+                // جایگزینی Icon با Image.asset
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Image.asset(
+                    imagePath,
+                    color: iconColor, // اعمال رنگ به عکس
+                    errorBuilder: (context, error, stackTrace) {
+                      // اگر عکس پیدا نشد، آیکون جایگزین نمایش داده شود
+                      return Icon(
+                        Icons.settings, // یا هر آیکون پیش‌فرض دیگر
+                        color: iconColor,
+                        size: 24,
+                      );
+                    },
+                  ),
+                ),
                 SizedBox(width: screenWidth * 0.04),
                 Expanded(
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF333333),
                       fontFamily: 'Nunito',
@@ -458,6 +760,87 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ویجت مخصوص پشتیبانی (Support) که باز می‌شود
+  // تابع بهبود یافته که هم از آیکون و هم از عکس پشتیبانی می‌کند
+  // تغییر تابع برای دریافت context
+  Future<void> _handleItemTap(BuildContext context, String text) async {
+    print('Tapped on: $text'); // برای دیباگ
+
+    try {
+      if (text.contains("gmail.com")) {
+        // برای جیمیل
+        final email = text.trim();
+        final Uri emailLaunchUri = Uri(scheme: 'mailto', path: email);
+
+        if (await canLaunchUrl(emailLaunchUri)) {
+          await launchUrl(emailLaunchUri);
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Could not launch email app')));
+        }
+      } else if (text.startsWith("@")) {
+        // برای تلگرام
+        final username = text.substring(1).trim();
+        final Uri telegramUri = Uri.parse('https://t.me/$username');
+
+        if (await canLaunchUrl(telegramUri)) {
+          await launchUrl(telegramUri);
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Could not launch Telegram')));
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
+  // تغییر تابع _buildSubItem برای دریافت context
+  Widget _buildSubItem({
+    required BuildContext context,
+    IconData? icon,
+    String? imagePath,
+    required String text,
+    Color? iconColor,
+    double iconSize = 28,
+  }) {
+    assert(
+      icon != null || imagePath != null,
+      'Either icon or imagePath must be provided',
+    );
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 30),
+      leading: Container(
+        padding: const EdgeInsets.all(0),
+        child: imagePath != null
+            ? Image.asset(
+                imagePath,
+                width: iconSize,
+                height: iconSize,
+                color: iconColor,
+              )
+            : Icon(icon!, color: iconColor, size: iconSize),
+      ),
+      title: Text(
+        text,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Colors.grey[800],
+        ),
+      ),
+      onTap: () {
+        _handleItemTap(context, text);
+      },
+    );
+  }
+
+  // استفاده در تابع اصلی
   Widget _buildSupportAccordion(
     BuildContext context,
     double screenWidth,
@@ -471,79 +854,76 @@ class _SettingsPageState extends State<SettingsPage> {
         boxShadow: [
           BoxShadow(
             color: const Color.fromARGB(255, 0, 0, 0).withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 3),
+            spreadRadius: 0,
+            blurRadius: 0,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Theme(
-        // حذف خط‌های پیش‌فرض ExpansionTile
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        data: Theme.of(context).copyWith(
+          dividerColor: Colors.transparent,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+        ),
         child: ExpansionTile(
           tilePadding: EdgeInsets.symmetric(
             horizontal: screenWidth * 0.05,
-            vertical: 8, // پدینگ عمودی برای تراز شدن با بقیه دکمه‌ها
+            vertical: 8,
           ),
-          leading: const Icon(
-            Icons.headset_mic,
-            color: Color(0xFF22A45D),
-            size: 24,
+          leading: Image.asset(
+            'assets/SVG/headphone.png',
+            width: 32,
+            height: 32,
+            color: const Color(0xFF22A45D),
           ),
           title: const Text(
             "Support",
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Color(0xFF333333),
               fontFamily: 'Nunito',
             ),
           ),
-          // آیکون فلش به صورت خودکار می‌چرخد
           iconColor: const Color(0xFF333333),
           collapsedIconColor: const Color(0xFF333333),
-
+          splashColor: Colors.transparent,
           children: [
-            // آیتم‌های داخلی منوی کشویی
-            _buildSubItem(
-              Icons.email_outlined,
-              "uisobhan@gmail.com",
-              Colors.redAccent,
+            // خط خاکستری بالای آیتم‌ها
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 30),
+              height: 1,
+              color: Colors.grey[300],
             ),
-            _buildSubItem(Icons.telegram, "@sobhanke", Colors.blue),
+            const SizedBox(height: 8),
+
+            // استفاده از عکس PNG
+            _buildSubItem(
+              context: context,
+              imagePath: 'assets/SVG/Google.png',
+              text: "uisgimini@gmail.com",
+            ),
+
+            // خط خاکستری بین آیتم‌ها
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 30),
+              height: 1,
+              color: Colors.grey[300],
+            ),
+
+            // استفاده از عکس PNG
+            _buildSubItem(
+              context: context,
+              imagePath: 'assets/SVG/Telegram.png',
+              text: "@sobhangt",
+            ),
             const SizedBox(height: 10),
           ],
         ),
       ),
     );
   }
-
-  // آیتم‌های زیرمجموعه (داخل منوی کشویی)
-  Widget _buildSubItem(IconData icon, String text, Color iconColor) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 30),
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: iconColor.withOpacity(0.1),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: iconColor, size: 20),
-      ),
-      title: Text(
-        text,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: Colors.grey[800],
-        ),
-      ),
-      trailing: const Icon(Icons.copy, size: 16, color: Colors.grey),
-      onTap: () {
-        // کپی کردن متن یا باز کردن لینک
-      },
-    );
-  } // اضافه کردن این متد به کلاس _SettingsPageState (می‌توانید بعد از _buildSubItem قرار دهید)
 
   Widget _buildLogoutButton(double screenWidth, double screenHeight) {
     return Container(
@@ -559,9 +939,9 @@ class _SettingsPageState extends State<SettingsPage> {
         boxShadow: [
           BoxShadow(
             color: Colors.red.withOpacity(0.5),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 3),
+            spreadRadius: 0,
+            blurRadius: 0,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -575,14 +955,15 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: screenWidth * 0.05, // این درست است
-              vertical: screenHeight * 0.025, // این درست است
+              vertical: screenHeight * 0.02, // این درست است
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.logout,
-                  size: 24, // مقدار ثابت مناسب
-                  color: Colors.redAccent,
+                Image.asset(
+                  'assets/SVG/logout.png', // مسیر عکس PNG
+                  width: 32, // عرض
+                  height: 32, // ارتفاع
+                  color: Colors.redAccent, // رنگ قرمز
                 ),
 
                 SizedBox(width: screenWidth * 0.04), // این درست است
@@ -590,7 +971,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Text(
                     "Logout",
                     style: TextStyle(
-                      fontSize: 16, // مقدار ثابت مناسب
+                      fontSize: 18, // مقدار ثابت مناسب
                       fontWeight: FontWeight.bold,
                       color: Colors.redAccent,
                       fontFamily: 'Nunito',
