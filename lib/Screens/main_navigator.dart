@@ -4,7 +4,7 @@ import 'package:lingua/Screens/courses_screen.dart';
 import 'package:lingua/Screens/LevelMapScreen.dart';
 import 'package:lingua/Screens/home_screen.dart';
 import 'package:lingua/Screens/lingoue_screen.dart';
-import 'package:lingua/Screens/seting.dart';
+import 'package:lingua/Screens/profile_screen.dart';
 import 'package:lingua/Widget/custom_nav_bar.dart';
 
 class MainNavigator extends StatefulWidget {

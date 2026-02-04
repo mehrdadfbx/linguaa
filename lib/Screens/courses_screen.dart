@@ -125,7 +125,7 @@ class _CourseScreenState extends State<CourseScreen> {
   ];
 
   String selectedLevel = "Beginner A1"; // سطح پیش‌فرض انتخاب شده
-  // پیش‌بارگذاری تصاویر برای جلوگیری از لگ هنگام نمایش
+  String selectedLevelIcon = "assets/SVG/Ava1.png"; // آیکون سطح پیش‌فرض
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -234,7 +234,7 @@ class _CourseScreenState extends State<CourseScreen> {
                     child: Image.asset(
                       width: circleSize * 0.6,
                       height: circleSize * 0.6,
-                      'assets/SVG/Ava.png',
+                      selectedLevelIcon, // ✅ اینجا باید آیکون انتخاب شده را استفاده کنید
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -329,184 +329,239 @@ class _CourseScreenState extends State<CourseScreen> {
     );
   }
 
-  void _showLevelSelectionBottomSheet() {
+  void _showLevelSelectionBottomSheet() async {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    showModalBottomSheet(
+    // نمایش BottomSheet و دریافت نتیجه
+    final result = await showModalBottomSheet<Map<String, String>>(
       context: context,
       backgroundColor: const Color(0xFFF6F7F9),
-
       isScrollControlled: true,
       builder: (context) {
-        String tempSelectedLevel = selectedLevel;
+        return LevelSelectionBottomSheet(
+          currentLevel: selectedLevel,
+          currentIcon: selectedLevelIcon,
+          languageLevels: languageLevels,
+          screenWidth: screenWidth,
+          screenHeight: screenHeight,
+        );
+      },
+    );
 
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Container(
-              height: screenHeight * 0.6,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF6F7F9),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(25),
-                  topRight: Radius.circular(25),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 20,
-                    spreadRadius: 5,
+    // اگر کاربر یک سطح جدید انتخاب کرده باشد
+    if (result != null && mounted) {
+      setState(() {
+        selectedLevel = result['title']!;
+        selectedLevelIcon = result['icon']!;
+      });
+    }
+  }
+}
+
+// کلاس جداگانه برای BottomSheet انتخاب سطح
+class LevelSelectionBottomSheet extends StatefulWidget {
+  final String currentLevel;
+  final String currentIcon;
+  final List<Map<String, dynamic>> languageLevels;
+  final double screenWidth;
+  final double screenHeight;
+
+  const LevelSelectionBottomSheet({
+    super.key,
+    required this.currentLevel,
+    required this.currentIcon,
+    required this.languageLevels,
+    required this.screenWidth,
+    required this.screenHeight,
+  });
+
+  @override
+  State<LevelSelectionBottomSheet> createState() =>
+      _LevelSelectionBottomSheetState();
+}
+
+class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
+  late String tempSelectedLevel;
+  late String tempSelectedIcon;
+
+  @override
+  void initState() {
+    super.initState();
+    tempSelectedLevel = widget.currentLevel;
+    tempSelectedIcon = widget.currentIcon;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: widget.screenHeight * 0.6,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F7F9),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(25),
+          topRight: Radius.circular(25),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(6.0),
+        child: Column(
+          children: [
+            // Header با آیکون بستن
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 20, 16, 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Select Your Level",
+                    style: TextStyle(
+                      fontSize: widget.screenWidth * 0.053,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF454545),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                   ),
                 ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(6.0),
-                child: Column(
-                  children: [
-                    // Header با آیکون بستن
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(
-                        20,
-                        20,
-                        16,
-                        16,
-                      ), // top: 20 به جای 16
+            ),
 
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Select Your Level",
-                          style: TextStyle(
-                            fontSize: screenWidth * 0.053,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF454545),
+            // لیست آیتم‌ها
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: widget.languageLevels.length,
+                itemBuilder: (context, index) {
+                  final level = widget.languageLevels[index];
+                  final isSelected = tempSelectedLevel == level['title'];
+
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        tempSelectedLevel = level['title'] as String;
+                        tempSelectedIcon = level['icon'] as String;
+                      });
+
+                      // ارسال نتیجه به صفحه اصلی
+                      Future.delayed(const Duration(milliseconds: 300), () {
+                        Navigator.pop(context, {
+                          'title': tempSelectedLevel,
+                          'icon': tempSelectedIcon,
+                        });
+                      });
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 20),
+                      padding: EdgeInsets.all(widget.screenWidth * 0.025),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: isSelected
+                                ? (level['shadowColor'] as Color).withOpacity(
+                                    0.9,
+                                  )
+                                : Colors.black.withOpacity(0.19),
+                            blurRadius: isSelected ? 3 : 3,
+                            offset: const Offset(0, 3),
                           ),
-                        ),
+                        ],
                       ),
-                    ),
-
-                    // لیست آیتم‌ها
-                    Expanded(
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: languageLevels.length,
-                        itemBuilder: (context, index) {
-                          final level = languageLevels[index];
-                          final isSelected =
-                              tempSelectedLevel == level['title'];
-
-                          return GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                tempSelectedLevel = level['title'] as String;
-                              });
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 20),
-                              padding: EdgeInsets.all(screenWidth * 0.025),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: isSelected
-                                        ? (level['shadowColor'] as Color)
-                                              .withOpacity(0.9)
-                                        : Colors.black.withOpacity(0.19),
-                                    blurRadius: isSelected ? 3 : 3,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  // عکس PNG در گوشه سمت چپ
-                                  Container(
-                                    width: 50,
-                                    height: 50,
-                                    margin: EdgeInsets.only(
-                                      right: screenWidth * 0.04,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: Colors.grey.shade200,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(9),
-                                      child: Image.asset(
-                                        level['icon'] as String,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          // اگر عکس وجود نداشت، یک جایگزین نمایش داده می‌شود
-                                          return Container(
-                                            color:
-                                                (level['shadowColor'] as Color)
-                                                    .withOpacity(0.2),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-
-                                  // متن‌ها
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          level['title'] as String,
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.04,
-                                            fontWeight: FontWeight.w600,
-                                            color: const Color(0xFF454545),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  // آیکون سمت راست - تیک خالی برای انتخاب شده
-                                  Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: isSelected
-                                          ? Colors.transparent
-                                          : Colors.transparent,
-                                    ),
-                                    child: Center(
-                                      child: isSelected
-                                          ? const Icon(
-                                              Icons.check,
-                                              size: 24,
-                                              color: Colors.green,
-                                            )
-                                          : Icon(
-                                              Icons.arrow_forward_ios,
-                                              size: 20,
-                                              color: Colors.grey.shade600,
-                                            ),
-                                    ),
-                                  ),
-                                ],
+                      child: Row(
+                        children: [
+                          // عکس PNG در گوشه سمت چپ
+                          Container(
+                            width: 50,
+                            height: 50,
+                            margin: EdgeInsets.only(
+                              right: widget.screenWidth * 0.04,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: Colors.grey.shade200,
+                                width: 1,
                               ),
                             ),
-                          );
-                        },
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(9),
+                              child: Image.asset(
+                                level['icon'] as String,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: (level['shadowColor'] as Color)
+                                        .withOpacity(0.2),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+
+                          // متن‌ها
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  level['title'] as String,
+                                  style: TextStyle(
+                                    fontSize: widget.screenWidth * 0.04,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF454545),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // آیکون سمت راست - تیک خالی برای انتخاب شده
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isSelected
+                                  ? Colors.transparent
+                                  : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: isSelected
+                                  ? const Icon(
+                                      Icons.check,
+                                      size: 24,
+                                      color: Colors.green,
+                                    )
+                                  : Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 20,
+                                      color: Colors.grey.shade600,
+                                    ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
-            );
-          },
-        );
-      },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

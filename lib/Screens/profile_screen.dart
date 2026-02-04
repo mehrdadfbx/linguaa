@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lingua/Screens/setting_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -665,7 +666,10 @@ class _SettingsPageState extends State<SettingsPage> {
           iconColor: const Color(0xFF22A45D),
           title: "Settings",
           onTap: () {
-            // اکشن تنظیمات
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const SettingsScreen()),
+            );
           },
         ),
         _buildStyledItem(
@@ -686,7 +690,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildStyledItem({
     required double screenWidth,
     required double screenHeight,
-    required String imagePath, // اضافه کردن پارامتر مسیر عکس
+    required String imagePath,
     required Color iconColor,
     required String title,
     required VoidCallback onTap,
@@ -898,21 +902,12 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(height: 8),
 
-            // استفاده از عکس PNG
             _buildSubItem(
               context: context,
               imagePath: 'assets/SVG/Google.png',
               text: "uisgimini@gmail.com",
             ),
 
-            // خط خاکستری بین آیتم‌ها
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 30),
-              height: 1,
-              color: Colors.grey[300],
-            ),
-
-            // استفاده از عکس PNG
             _buildSubItem(
               context: context,
               imagePath: 'assets/SVG/Telegram.png',
