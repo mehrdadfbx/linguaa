@@ -66,7 +66,7 @@ class _MainNavigatorState extends State<MainNavigator> {
           elevation: 0,
           shape: const CircleBorder(),
           onPressed: _onFabPressed,
-          child: SvgPicture.asset('assets/SVG/Home.svg', width: 30, height: 30),
+          child: SvgPicture.asset('assets/SVG/Home.svg', width: 32, height: 32),
         ),
       ),
 

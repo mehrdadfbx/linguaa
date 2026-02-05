@@ -4,7 +4,27 @@
     <!-- افزودن permission های شبکه -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    
+    <queries>
+
+    <!-- برای mailto: (ایمیل) -->
+    <intent>
+        <action android:name="android.intent.action.SENDTO" />
+        <data android:scheme="mailto" />
+    </intent>
+
+    <!-- برای تلگرام (t.me) -->
+    <intent>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="https" android:host="t.me" />
+    </intent>
+
+    <!-- اگر خواستی مستقیم با tg:// کار کنی (اختیاری) -->
+    <intent>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="tg" />
+    </intent>
+
+</queries>
     <application
         android:label="lingua"
         android:name="${applicationName}"

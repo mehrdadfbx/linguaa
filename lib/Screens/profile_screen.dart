@@ -47,7 +47,7 @@ class _SettingsPageState extends State<SettingsPage> {
               // 3. 100-Day Streak (Orange Card)
               _buildStreakCard(context),
 
-              const SizedBox(height: 15),
+              const SizedBox(height: 20),
 
               // 4. Action List Items (Settings, Support, etc.)
               _buildActionList(context, screenWidth, screenHeight),
@@ -511,7 +511,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
-          SizedBox(height: screenWidth * 0.05), // فاصله پویا
+          SizedBox(height: screenWidth * 0.035), // فاصله پویا
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: weekDays
@@ -699,7 +699,7 @@ class _SettingsPageState extends State<SettingsPage> {
       margin: EdgeInsets.only(bottom: screenHeight * 0.02, left: 20, right: 20),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: const Color.fromARGB(255, 0, 0, 0).withOpacity(0.1),
@@ -767,39 +767,48 @@ class _SettingsPageState extends State<SettingsPage> {
   // تابع بهبود یافته که هم از آیکون و هم از عکس پشتیبانی می‌کند
   // تغییر تابع برای دریافت context
   Future<void> _handleItemTap(BuildContext context, String text) async {
-    print('Tapped on: $text'); // برای دیباگ
+    print('Tapped on: $text');
 
     try {
-      if (text.contains("gmail.com")) {
-        // برای جیمیل
+      late Uri uri;
+
+      if (text.contains("gmail.com") ||
+          text.contains("@") && text.contains(".")) {
+        // ایمیل
         final email = text.trim();
-        final Uri emailLaunchUri = Uri(scheme: 'mailto', path: email);
-
-        if (await canLaunchUrl(emailLaunchUri)) {
-          await launchUrl(emailLaunchUri);
-        } else {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Could not launch email app')));
-        }
+        uri = Uri(scheme: 'mailto', path: email);
       } else if (text.startsWith("@")) {
-        // برای تلگرام
+        // تلگرام
         final username = text.substring(1).trim();
-        final Uri telegramUri = Uri.parse('https://t.me/$username');
+        uri = Uri.parse('https://t.me/$username');
+        // اگر می‌خوای مستقیم تلگرام باز بشه (بهتر در اکثر موارد)
+        // uri = Uri.parse('tg://resolve?domain=$username');
+      } else {
+        print('نوع لینک پشتیبانی نمی‌شود: $text');
+        return;
+      }
 
-        if (await canLaunchUrl(telegramUri)) {
-          await launchUrl(telegramUri);
-        } else {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Could not launch Telegram')));
-        }
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication, // خیلی مهم برای اپ‌های خارجی
+        );
+      } else {
+        String message = uri.scheme == 'mailto'
+            ? 'برنامه ایمیل نصب نیست یا قابل دسترسی نیست'
+            : 'تلگرام نصب نیست یا لینک باز نمی‌شود';
+
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (e) {
-      print('Error: $e');
+      print('Error launching: $e');
+      if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ).showSnackBar(SnackBar(content: Text('خطا: $e')));
     }
   }
 
@@ -833,9 +842,9 @@ class _SettingsPageState extends State<SettingsPage> {
       title: Text(
         text,
         style: TextStyle(
-          fontSize: 14,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: Colors.grey[800],
+          color: const Color.fromARGB(255, 7, 7, 7),
         ),
       ),
       onTap: () {
@@ -854,7 +863,7 @@ class _SettingsPageState extends State<SettingsPage> {
       margin: EdgeInsets.only(bottom: screenHeight * 0.02, left: 20, right: 20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: const Color.fromARGB(255, 0, 0, 0).withOpacity(0.1),
@@ -873,7 +882,7 @@ class _SettingsPageState extends State<SettingsPage> {
         child: ExpansionTile(
           tilePadding: EdgeInsets.symmetric(
             horizontal: screenWidth * 0.05,
-            vertical: 8,
+            vertical: screenHeight * 0.008,
           ),
           leading: Image.asset(
             'assets/SVG/headphone.png',
@@ -933,7 +942,7 @@ class _SettingsPageState extends State<SettingsPage> {
         borderRadius: BorderRadius.circular(20), // مقدار ثابت مناسب
         boxShadow: [
           BoxShadow(
-            color: Colors.red.withOpacity(0.5),
+            color: Colors.red.withOpacity(0.9),
             spreadRadius: 0,
             blurRadius: 0,
             offset: const Offset(0, 4),
