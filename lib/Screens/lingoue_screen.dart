@@ -56,15 +56,14 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
         children: [
           // هدر پروفایل
           Container(
-            padding: const EdgeInsets.fromLTRB(25, 25, 25, 20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 10), // کاهش padding
             child: Row(
               children: [
                 Container(
-                  width: 60,
-                  height: 60,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: Colors.grey.shade300, width: 1.5),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
@@ -85,7 +84,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 5),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +92,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                       Text(
                         'Lingua',
                         style: TextStyle(
-                          fontSize: screenWidth * 0.06,
+                          fontSize: screenWidth * 0.05,
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFF454545),
                         ),
@@ -102,7 +101,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                       Text(
                         'Make language learning feel like a game!',
                         style: TextStyle(
-                          fontSize: screenWidth * 0.036,
+                          fontSize: screenWidth * 0.028,
                           color: Colors.grey.shade600,
                         ),
                       ),
@@ -116,7 +115,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
           // خط جداکننده
           Container(
             height: 1,
-            margin: const EdgeInsets.fromLTRB(25, 0, 25, 15),
+            margin: const EdgeInsets.fromLTRB(25, 0, 25, 5),
             color: Colors.grey.shade300,
           ),
 
@@ -129,15 +128,15 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                 final level = languageLevels[index];
 
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 20),
+                  margin: const EdgeInsets.only(bottom: 15),
                   padding: EdgeInsets.all(screenWidth * 0.025),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.08),
-                        blurRadius: 12,
+                        blurRadius: 8,
                         spreadRadius: 1,
                         offset: const Offset(0, 5),
                       ),
@@ -147,16 +146,11 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                     children: [
                       // کانتینر عکس با پس‌زمینه سفید
                       Container(
-                        width: 50,
-                        height: 50,
+                        width: 40,
+                        height: 40,
                         margin: EdgeInsets.only(right: screenWidth * 0.04),
                         decoration: BoxDecoration(
                           color: Colors.white, // پس‌زمینه سفید
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: Colors.grey.shade200,
-                            width: 1,
-                          ),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(9),
@@ -181,7 +175,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                       // آیکون فلش
                       Icon(
                         Icons.arrow_forward_ios,
-                        size: 20,
+                        size: 18,
                         color: const Color.fromARGB(255, 46, 46, 46),
                       ),
                     ],

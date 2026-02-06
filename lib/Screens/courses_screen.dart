@@ -165,7 +165,7 @@ class _CourseScreenState extends State<CourseScreen> {
                     Text(
                       'Courses',
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: AppColors.neutral500,
                         fontFamily: 'Nunito',
@@ -174,15 +174,15 @@ class _CourseScreenState extends State<CourseScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 5),
 
               // انتقال screenHeight به CoursesGrid
               CoursesGrid(screenHeight: screenHeight),
 
               // دسته آیکون‌ها (افقی)
-              const SizedBox(height: 25),
+              const SizedBox(height: 15),
               _buildLevelCard(),
-              const SizedBox(height: 30),
+              const SizedBox(height: 25),
               // لیست مراحل (عمودی)
               StepWidget(steps: steps),
             ],
@@ -221,7 +221,7 @@ class _CourseScreenState extends State<CourseScreen> {
                 boxShadow: [
                   BoxShadow(
                     color: Colors.deepPurple,
-                    blurRadius: 3,
+                    blurRadius: 0,
                     offset: const Offset(0, 3),
                   ),
                 ],
@@ -230,10 +230,10 @@ class _CourseScreenState extends State<CourseScreen> {
                 children: [
                   CircleAvatar(
                     backgroundColor: Colors.white,
-                    radius: circleSize * 0.35, // 35% اندازه دایره
+                    radius: circleSize * 0.38, // 35% اندازه دایره
                     child: Image.asset(
-                      width: circleSize * 0.6,
-                      height: circleSize * 0.6,
+                      width: circleSize * 0.75,
+                      height: circleSize * 0.75,
                       selectedLevelIcon, // ✅ اینجا باید آیکون انتخاب شده را استفاده کنید
                       fit: BoxFit.contain,
                     ),
@@ -248,7 +248,7 @@ class _CourseScreenState extends State<CourseScreen> {
                           "your level",
                           style: TextStyle(
                             color: Colors.deepPurpleAccent,
-                            fontSize: screenWidth * 0.035, // 3.5% عرض صفحه
+                            fontSize: screenWidth * 0.03, // 3.5% عرض صفحه
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -261,7 +261,7 @@ class _CourseScreenState extends State<CourseScreen> {
                               child: Text(
                                 selectedLevel, // استفاده از state برای نمایش سطح انتخاب شده
                                 style: TextStyle(
-                                  fontSize: screenWidth * 0.045,
+                                  fontSize: screenWidth * 0.038,
                                   fontWeight: FontWeight.bold,
                                   color: const Color(0xFF454545),
                                 ),
@@ -289,10 +289,10 @@ class _CourseScreenState extends State<CourseScreen> {
           // 🔸 دایره درصد
           Positioned(
             right: 0,
-            top: (cardHeight - circleSize) / 4, // وسط عمودی
+            top: (cardHeight - circleSize) / 9, // وسط عمودی
             child: Container(
               width:
-                  circleSize + screenWidth * 0.03, // کمی بزرگتر از دایره اصلی
+                  circleSize + screenWidth * 0.02, // کمی بزرگتر از دایره اصلی
               height: circleSize + screenWidth * 0.02,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -317,7 +317,7 @@ class _CourseScreenState extends State<CourseScreen> {
                     "${(progressValue * 100).round()}%",
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: screenWidth * 0.030, // 3.5% عرض صفحه
+                      fontSize: screenWidth * 0.03, // 3.5% عرض صفحه
                     ),
                   ),
                 ],
@@ -423,16 +423,10 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
                   Text(
                     "Select Your Level",
                     style: TextStyle(
-                      fontSize: widget.screenWidth * 0.053,
+                      fontSize: widget.screenWidth * 0.048,
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF454545),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
                   ),
                 ],
               ),
@@ -463,19 +457,19 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
                       });
                     },
                     child: Container(
-                      margin: const EdgeInsets.only(bottom: 20),
-                      padding: EdgeInsets.all(widget.screenWidth * 0.025),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: EdgeInsets.all(widget.screenWidth * 0.03),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
                             color: isSelected
                                 ? (level['shadowColor'] as Color).withOpacity(
                                     0.9,
                                   )
-                                : Colors.black.withOpacity(0.19),
-                            blurRadius: isSelected ? 3 : 3,
+                                : Colors.black.withOpacity(0.1),
+                            blurRadius: isSelected ? 0 : 0,
                             offset: const Offset(0, 3),
                           ),
                         ],
@@ -484,17 +478,13 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
                         children: [
                           // عکس PNG در گوشه سمت چپ
                           Container(
-                            width: 50,
-                            height: 50,
+                            width: 40,
+                            height: 40,
                             margin: EdgeInsets.only(
                               right: widget.screenWidth * 0.04,
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: Colors.grey.shade200,
-                                width: 1,
-                              ),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(9),
@@ -519,7 +509,7 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
                                 Text(
                                   level['title'] as String,
                                   style: TextStyle(
-                                    fontSize: widget.screenWidth * 0.04,
+                                    fontSize: widget.screenWidth * 0.033,
                                     fontWeight: FontWeight.w600,
                                     color: const Color(0xFF454545),
                                   ),
@@ -735,10 +725,10 @@ class StepWidget extends StatelessWidget {
         children: [
           // ستون آیکون + خط عمودی
           SizedBox(
-            width: circleSize + 10, // کمی فضای اضافه
+            width: circleSize, // کمی فضای اضافه
             child: Column(
               children: [
-                SizedBox(height: circleSize * 0.08), // فاصله از بالا
+                SizedBox(height: circleSize * 0.02), // فاصله از بالا
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -822,8 +812,8 @@ class StepWidget extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.08),
-                    blurRadius: 1,
-                    offset: const Offset(0, 3),
+                    blurRadius: 0,
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
@@ -842,7 +832,7 @@ class StepWidget extends StatelessWidget {
                   SizedBox(width: containerWidth * 0.02),
                   Icon(
                     Icons.arrow_forward_ios,
-                    size: containerWidth * 0.035,
+                    size: containerWidth * 0.04,
                     color: const Color.fromARGB(255, 0, 0, 0),
                   ),
                 ],

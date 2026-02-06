@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingua/Screens/setting_screen.dart';
+import 'package:lingua/constants/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -33,27 +35,22 @@ class _SettingsPageState extends State<SettingsPage> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              const SizedBox(height: 20),
-              // 1. Top Slider (Yellow Cards)
+              const SizedBox(height: 15),
               _buildTopSlider(),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
 
-              // 2. Profile Section (Green Card)
               _buildProfileCard(context),
 
               const SizedBox(height: 15),
 
-              // 3. 100-Day Streak (Orange Card)
               _buildStreakCard(context),
 
-              const SizedBox(height: 20),
-
-              // 4. Action List Items (Settings, Support, etc.)
-              _buildActionList(context, screenWidth, screenHeight),
               const SizedBox(height: 15),
 
-              // 5. Logout Button
+              _buildActionList(context, screenWidth, screenHeight),
+              const SizedBox(height: 0),
+
               _buildLogoutButton(screenWidth, screenHeight),
               const SizedBox(height: 30),
             ],
@@ -68,7 +65,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       children: [
         SizedBox(
-          height: 180,
+          height: 155,
           child: PageView.builder(
             controller: _pageController,
             onPageChanged: (int page) {
@@ -106,8 +103,8 @@ class _SettingsPageState extends State<SettingsPage> {
                           Text(
                             titles[index],
                             style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -133,7 +130,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       height: 8,
       width: 8,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 3),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: _currentPage == index
@@ -151,12 +148,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final double screenHeight = size.height;
 
     // محاسبه مقادیر واکنش‌گرا
-    final double cardMargin = screenWidth > 400 ? 20 : 16;
-    final double cardPadding = screenWidth > 400 ? 20 : 16;
+    final double cardMargin = screenWidth > 400 ? 22 : 20;
+    final double cardPadding = screenWidth > 400 ? 20 : 15;
     final double avatarRadius = screenWidth > 400 ? 36 : 30;
-    final double fontSizeTitle = screenWidth > 400 ? 19 : 18;
-    final double fontSizeId = screenWidth > 400 ? 15 : 14;
-    final double iconSize = screenWidth > 400 ? 36 : 32;
+    final double fontSizeTitle = screenWidth > 400 ? 18 : 16;
+    final double fontSizeId = screenWidth > 400 ? 14 : 12;
+    final double iconSize = screenWidth > 400 ? 34 : 32;
     final double progressHeight = screenWidth > 400 ? 8 : 6;
     final double borderRadius = screenWidth > 400 ? 24 : 24;
 
@@ -172,7 +169,7 @@ class _SettingsPageState extends State<SettingsPage> {
             offset: const Offset(0, 5),
           ),
         ],
-        color: const Color(0xFF19C472),
+        color: AppColors.primary700,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Column(
@@ -247,19 +244,19 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                     ),
 
-                    SizedBox(height: screenHeight * 0.001),
+                    SizedBox(height: screenHeight * 0.000),
 
                     // ID با قابلیت کپی
                     _buildIdCopyWidget(context, screenWidth, fontSizeId),
 
-                    SizedBox(height: screenHeight * 0.003),
+                    SizedBox(height: screenHeight * 0.0001),
 
                     // تاریخ عضویت
                     Text(
                       "Joined Oct 2017",
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.8),
-                        fontSize: screenWidth > 400 ? 14 : 14,
+                        fontSize: screenWidth > 400 ? 12 : 12,
                       ),
                     ),
                   ],
@@ -268,7 +265,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
 
-          SizedBox(height: screenHeight * 0.015),
+          SizedBox(height: screenHeight * 0.012),
 
           // خط جداکننده
           Divider(
@@ -277,7 +274,7 @@ class _SettingsPageState extends State<SettingsPage> {
             height: 1,
           ),
 
-          SizedBox(height: screenHeight * 0.015),
+          SizedBox(height: screenHeight * 0.01),
 
           // ردیف اشتراک و progress bar
           Column(
@@ -330,7 +327,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
 
-              SizedBox(height: screenHeight * 0.015),
+              SizedBox(height: screenHeight * 0.01),
 
               // Progress bar
               ClipRRect(
@@ -352,6 +349,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // ویجت جداگانه برای بخش ID کپی
+
   Widget _buildIdCopyWidget(
     BuildContext context,
     double screenWidth,
@@ -366,29 +364,25 @@ class _SettingsPageState extends State<SettingsPage> {
           onTapUp: (_) => setState(() => isTapped = false),
           onTapCancel: () => setState(() => isTapped = false),
           onTap: () async {
-            // کپی کردن ID به کلیپ‌بورد
             await Clipboard.setData(const ClipboardData(text: "45455454"));
 
-            // نمایش اسنک‌بار
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
-                  "ID copied to clipboard",
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                backgroundColor: const Color(0xFF22A45D),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                behavior: SnackBarBehavior.floating,
-                margin: const EdgeInsets.all(20),
-                duration: const Duration(seconds: 2),
-                elevation: 5,
+            // نمایش اسنک‌بار حرفه‌ای
+            final snackBar = SnackBar(
+              elevation: 0,
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.transparent,
+              content: AwesomeSnackbarContent(
+                title: 'Copied!',
+                message: 'ID copied to clipboard',
+                contentType: ContentType.success,
+                color: const Color.fromARGB(255, 34, 164, 92),
               ),
+              duration: const Duration(seconds: 2),
             );
+
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(snackBar);
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
@@ -441,12 +435,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final double screenWidth = size.width;
 
     // محاسبه مقادیر واکنش‌گرا
-    final double cardMargin = screenWidth > 400 ? 20 : 16;
-    final double cardPadding = screenWidth > 400 ? 15 : 12;
-    final double borderRadius = screenWidth > 400 ? 24 : 20;
-    final double titleFontSize = screenWidth > 400 ? 18 : 16;
+    final double cardMargin = screenWidth > 400 ? 22 : 20;
+    final double cardPadding = screenWidth > 400 ? 18 : 14;
+    final double borderRadius = screenWidth > 400 ? 20 : 20;
+    final double titleFontSize = screenWidth > 400 ? 16 : 14;
     final double spacingBetweenDays =
-        screenWidth * 0.03; // فاصله پویا بین روزها
+        screenWidth * 0.023; // فاصله پویا بین روزها
 
     // لیست روزهای هفته
     final List<String> weekDays = [
@@ -459,18 +453,23 @@ class _SettingsPageState extends State<SettingsPage> {
       "Sun",
     ];
 
-    // محاسبه تاریخ امروز
+    // راه‌حل ساده: استفاده از تعداد روزهای گذشته از یک تاریخ ثابت
+    // این باعث می‌شود هر ۷ روز یک چرخه کامل شود
     final DateTime now = DateTime.now();
-    final int todayIndex = now.weekday - 1; // چون DateTime یکشنبه = 7
-    final int adjustedTodayIndex = todayIndex == 6 ? 0 : todayIndex + 3;
 
-    // برای نمایش، امروز را وسط قرار می‌دهیم
-    final int currentDayIndex = adjustedTodayIndex;
+    // انتخاب یک تاریخ ثابت شروع (مثلاً ۱ ژانویه ۲۰۲۰)
+    final DateTime fixedStartDate = DateTime(2020, 1, 1);
+
+    // محاسبه تعداد روزهای گذشته از تاریخ شروع
+    final int daysSinceStart = now.difference(fixedStartDate).inDays;
+
+    // محاسبه index روز فعلی در چرخه ۷ روزه
+    final int currentDayIndex = daysSinceStart % 7; // باقیمانده تقسیم بر ۷
 
     // محاسبه سایز مربع‌های استریک
     final double availableWidth =
         screenWidth - (2 * cardMargin) - (2 * cardPadding);
-    final double totalSpacing = spacingBetweenDays * 5; // 6 فاصله بین 7 مربع
+    final double totalSpacing = spacingBetweenDays * 6; // 6 فاصله بین 7 مربع
     final double dayWidth = (availableWidth - totalSpacing) / 7;
     final double dayHeight =
         dayWidth * 1.5; // ارتفاع 1.5 برابر عرض برای تناسب بهتر
@@ -507,11 +506,11 @@ class _SettingsPageState extends State<SettingsPage> {
               Icon(
                 Icons.arrow_forward_ios,
                 color: Colors.white,
-                size: titleFontSize * 0.9,
+                size: titleFontSize * 1.1,
               ),
             ],
           ),
-          SizedBox(height: screenWidth * 0.035), // فاصله پویا
+          SizedBox(height: screenWidth * 0.025), // فاصله پویا
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: weekDays
@@ -557,10 +556,10 @@ class _SettingsPageState extends State<SettingsPage> {
       // امروز - بزرگ‌تر و رنگی
       textColor = Colors.black;
       containerColor = Colors.white;
-      finalContainerHeight = containerHeight * 1.3; // 20% بزرگتر در ارتفاع
+      finalContainerHeight = containerHeight * 1.38; // 20% بزرگتر در ارتفاع
       finalContainerWidth =
           containerWidth *
-          1.35; // 30% بزرگتر در عرض (می‌توانید مقدار را تغییر دهید)
+          1.5; // 30% بزرگتر در عرض (می‌توانید مقدار را تغییر دهید)
       boxShadows = [
         BoxShadow(
           color: const Color(0xFFFF8B2D),
@@ -601,7 +600,7 @@ class _SettingsPageState extends State<SettingsPage> {
           offset: const Offset(0, 3),
         ),
       ];
-      imageColor = const Color.fromARGB(81, 117, 117, 117);
+      imageColor = const Color.fromARGB(255, 149, 149, 149).withOpacity(0.3);
       fontSize = screenWidth > 400 ? 13 : 11;
     }
 
@@ -696,7 +695,12 @@ class _SettingsPageState extends State<SettingsPage> {
     required VoidCallback onTap,
   }) {
     return Container(
-      margin: EdgeInsets.only(bottom: screenHeight * 0.02, left: 20, right: 20),
+      margin: EdgeInsets.only(
+        bottom: screenHeight * 0.02,
+        top: screenHeight * 0.0,
+        left: 20,
+        right: 20,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(16),
@@ -723,8 +727,8 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 // جایگزینی Icon با Image.asset
                 SizedBox(
-                  width: 32,
-                  height: 32,
+                  width: 28,
+                  height: 28,
                   child: Image.asset(
                     imagePath,
                     color: iconColor, // اعمال رنگ به عکس
@@ -812,7 +816,6 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  // تغییر تابع _buildSubItem برای دریافت context
   Widget _buildSubItem({
     required BuildContext context,
     IconData? icon,
@@ -882,12 +885,12 @@ class _SettingsPageState extends State<SettingsPage> {
         child: ExpansionTile(
           tilePadding: EdgeInsets.symmetric(
             horizontal: screenWidth * 0.05,
-            vertical: screenHeight * 0.008,
+            vertical: screenHeight * 0.002,
           ),
           leading: Image.asset(
             'assets/SVG/headphone.png',
-            width: 32,
-            height: 32,
+            width: 28,
+            height: 28,
             color: const Color(0xFF22A45D),
           ),
           title: const Text(
@@ -965,8 +968,8 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Image.asset(
                   'assets/SVG/logout.png', // مسیر عکس PNG
-                  width: 32, // عرض
-                  height: 32, // ارتفاع
+                  width: 28, // عرض
+                  height: 28, // ارتفاع
                   color: Colors.redAccent, // رنگ قرمز
                 ),
 

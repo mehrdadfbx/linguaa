@@ -780,7 +780,7 @@ class _CoursesGridState extends State<CoursesGrid> {
         children: List.generate(5, (index) {
           // ساخت 4 آیتم فیک
           return Padding(
-            padding: EdgeInsets.only(right: spacing),
+            padding: EdgeInsets.only(right: spacing * 0.1),
             child: SizedBox(
               width: containerWidth,
               child: Column(
@@ -805,7 +805,7 @@ class _CoursesGridState extends State<CoursesGrid> {
   // --- ویجت نمایش خطا (استاندارد) ---
   Widget _buildErrorView(String errorText) {
     return Center(
-      child: Column(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
@@ -813,20 +813,11 @@ class _CoursesGridState extends State<CoursesGrid> {
             size: 40,
             color: Colors.grey[400],
           ),
-          const SizedBox(height: 0),
-          Text(
-            "خطا در دریافت اطلاعات",
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Nunito',
-            ),
-          ),
+
           TextButton.icon(
             onPressed: _retryFetch,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text("تلاش مجدد"),
+            icon: const Icon(Icons.refresh, size: 22),
+            label: const Text("Try Again", style: TextStyle(fontSize: 10)),
             style: TextButton.styleFrom(
               foregroundColor: const Color.fromARGB(
                 255,
