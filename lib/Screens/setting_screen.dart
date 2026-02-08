@@ -70,15 +70,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 iconSize: iconSize,
                 title: 'Theme',
                 fontSize: fontSize,
-                trailing: Switch(
-                  value: isDark,
-                  onChanged: (v) => setState(() => isDark = v),
-                  inactiveThumbColor: Colors.white,
-                  inactiveTrackColor: const Color.fromARGB(255, 231, 231, 231),
-                  activeColor: Colors.white,
-                  activeTrackColor: Colors.orangeAccent,
-                  trackOutlineColor: MaterialStateProperty.all(
-                    Colors.transparent,
+                trailing: Transform.scale(
+                  scale: 0.85, // مقدار را بین 0.5 تا 1 تنظیم کنید
+                  child: Switch(
+                    value: isDark,
+                    onChanged: (v) => setState(() => isDark = v),
+                    inactiveThumbColor: Colors.white,
+                    inactiveTrackColor: const Color.fromARGB(
+                      255,
+                      231,
+                      231,
+                      231,
+                    ),
+                    activeColor: Colors.white,
+                    activeTrackColor: Colors.orangeAccent,
+                    trackOutlineColor: MaterialStateProperty.all(
+                      Colors.transparent,
+                    ),
                   ),
                 ),
               ),
@@ -93,15 +101,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 iconSize: iconSize,
                 title: 'Sounds effect',
                 fontSize: fontSize,
-                trailing: Switch(
-                  value: soundOn,
-                  onChanged: (v) => setState(() => soundOn = v),
-                  inactiveThumbColor: Colors.white,
-                  inactiveTrackColor: const Color.fromARGB(255, 231, 231, 231),
-                  activeColor: Colors.white,
-                  activeTrackColor: Colors.orangeAccent,
-                  trackOutlineColor: MaterialStateProperty.all(
-                    Colors.transparent,
+                trailing: Transform.scale(
+                  scale: 0.85, // مقدار را بین 0.5 تا 1 تنظیم کنید
+                  child: Switch(
+                    value: soundOn,
+                    onChanged: (v) => setState(() => soundOn = v),
+                    inactiveThumbColor: Colors.white,
+                    inactiveTrackColor: const Color.fromARGB(
+                      255,
+                      231,
+                      231,
+                      231,
+                    ),
+                    activeColor: Colors.white,
+                    activeTrackColor: Colors.orangeAccent,
+                    trackOutlineColor: MaterialStateProperty.all(
+                      Colors.transparent,
+                    ),
                   ),
                 ),
               ),
@@ -122,15 +138,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       'English',
                       style: TextStyle(
-                        color: Colors.grey,
+                        color: const Color.fromARGB(255, 118, 118, 118),
                         fontSize: isTablet ? 16.0 : 14.0,
                       ),
                     ),
                     SizedBox(width: isTablet ? 8.0 : 6.0),
                     Icon(
                       Icons.chevron_right,
-                      color: Colors.grey,
-                      size: isTablet ? 24.0 : 20.0,
+                      color: const Color.fromARGB(255, 106, 106, 106),
+                      size: isTablet ? 30.0 : 28.0,
                     ),
                   ],
                 ),
@@ -195,17 +211,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required double tilePaddingHorizontal,
     required double tilePaddingVertical,
     required double avatarRadius,
-    required String imagePath, // تغییر از IconData به String
+    required String imagePath,
     required double iconSize,
     required String title,
     required double fontSize,
     required Widget trailing,
   }) {
+    // برای اینکه آیکون‌ها واقعاً بزرگ به نظر برسند، ضریب را اینجا تنظیم کنید
+    // مثلاً 2.5 برابر سایز استاندارد
+    final double adjustedIconSize = iconSize * 1.5;
+
     return Container(
-      height: tileHeight,
+      height: tileHeight * 0.91,
+      margin: const EdgeInsets.only(bottom: 4), // کمی فاصله برای سایه زیرین
       padding: EdgeInsets.symmetric(
         horizontal: tilePaddingHorizontal,
-        vertical: tilePaddingVertical,
+        // پدینگ عمودی را کم می‌کنیم تا آیکون فضای رشد داشته باشد
+        vertical: tilePaddingVertical * 0.2,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -213,32 +235,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
-            spreadRadius: 0,
-            blurRadius: 0,
             offset: const Offset(0, 4),
+            blurRadius: 8,
           ),
         ],
       ),
       child: Row(
         children: [
+          // بخش آیکون
           SizedBox(
-            width: avatarRadius * 2,
-            height: avatarRadius * 2,
-
+            // عرض را کمی بیشتر از سایز آیکون می‌گیریم تا فضای تنفس داشته باشد
+            width: adjustedIconSize * 1,
+            height: double.infinity, // از تمام ارتفاع تایل استفاده کند
             child: Center(
               child: Image.asset(
                 imagePath,
-                width: iconSize * 1.4,
-                height: iconSize * 1.4,
+                width: adjustedIconSize,
+                height: adjustedIconSize,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
-                  // اگر تصویر پیدا نشد، آیکون پیش‌فرض نشان داده شود
                   return Icon(Icons.image_not_supported, size: iconSize);
                 },
               ),
             ),
           ),
-          SizedBox(width: screenWidth * 0.04),
+
+          SizedBox(width: screenWidth * 0.03), // فاصله بین آیکون و متن
+          // بخش متن
           Expanded(
             child: Text(
               title,
@@ -249,6 +272,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+
+          // بخش انتهایی (سوئیچ یا فلش)
           trailing,
         ],
       ),
@@ -273,10 +298,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         : [12.0, 14.0, 16.0, 18.0];
 
     return Container(
-      height: tileHeight, // ✅ حذف + screenHeight * 0.05
+      height: tileHeight,
       padding: EdgeInsets.symmetric(
         horizontal: tilePaddingHorizontal,
-        vertical: tilePaddingVertical,
+        // پدینگ عمودی را کمی کمتر می‌کنیم تا فضای مفید بیشتر شود
+        vertical: tilePaddingVertical * 0.5,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -291,15 +317,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // --- آیکون سمت چپ ---
           SizedBox(
             width: avatarRadius * 2,
             height: avatarRadius * 2,
             child: Center(
               child: Image.asset(
                 imagePath,
-                width: iconSize * 1.2, // ✅ کاهش از 1.4 به 1.2
-                height: iconSize * 1.2, // ✅ کاهش از 1.4 به 1.2
+                width: iconSize * 1.6,
+                height: iconSize * 1.6,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
                   return Icon(
@@ -312,23 +340,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           SizedBox(width: screenWidth * 0.04),
-          Expanded(
-            child: Text(
-              'Text Size',
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF333333),
-              ),
+
+          // --- عنوان Text Size ---
+          Text(
+            'Text Size',
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF333333),
             ),
           ),
-          // ✅ حذف Transform.translate و استفاده از Align
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: _textSizeSelector(
-              screenWidth: screenWidth,
-              sizes: sizes,
-              textSizes: textSizes,
+
+          const Spacer(),
+          Padding(
+            padding: EdgeInsets.only(top: isTablet ? 12.0 : 8.0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: _textSizeSelector(
+                screenWidth: screenWidth,
+                sizes: sizes,
+                textSizes: textSizes,
+              ),
             ),
           ),
         ],
@@ -341,9 +374,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required List<double> sizes,
     required List<double> textSizes,
   }) {
+    // ✅ تغییر مهم: عرض را از 0.3 به 0.45 افزایش دادیم تا فضای بیشتری داشته باشد
+    double containerWidth = screenWidth * 0.50;
+    if (containerWidth < 140) {
+      containerWidth = 140; // حداقل عرض برای جلوگیری از له شدن
+    }
+
     return SizedBox(
-      width: screenWidth * 0.35,
-      height: 50, // ← فضای کافی بده (یا 54)
+      width: containerWidth,
+      // ارتفاع را فیکس نمی‌کنیم تا Column خودش جا بگیرد
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -351,53 +390,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           // بخش دایره‌ها و خط
           SizedBox(
-            height: 26, // ← کمی بیشتر از قبل
+            height: 40, // کمی ارتفاع بیشتر برای دایره‌های بزرگتر
             child: Stack(
               alignment: Alignment.center,
               children: [
+                // خط پس‌زمینه
                 Positioned(
-                  left: 12,
-                  right: 12,
+                  left: 10,
+                  right: 10,
                   child: Container(
-                    height: 1.4,
+                    height: 2, // ضخامت خط کمی بیشتر
                     color: Colors.black.withOpacity(0.1),
                   ),
                 ),
+                // دایره‌ها
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: List.generate(sizes.length, (index) {
                     final selected = textScale == sizes[index];
                     return GestureDetector(
                       onTap: () => setState(() => textScale = sizes[index]),
-                      child: Stack(
+                      // ناحیه لمس را بزرگتر می‌کنیم
+                      behavior: HitTestBehavior.translucent,
+                      child: Container(
+                        width: 30, // فضای لمس
                         alignment: Alignment.center,
-                        children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: selected ? 20 : 16,
-                            height: selected ? 20 : 16,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: selected
-                                  ? Colors.orange
-                                  : Colors.grey[300],
-                              boxShadow: selected
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.orange.withOpacity(0.4),
-                                        blurRadius: 4,
-                                      ),
-                                    ]
-                                  : null,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              // ✅ سایز دایره‌ها را بزرگتر کردیم
+                              width: selected ? 25 : 22,
+                              height: selected ? 25 : 22,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: selected
+                                    ? Colors.orange
+                                    : Colors.grey[300],
+                                boxShadow: selected
+                                    ? [
+                                        BoxShadow(
+                                          color: Colors.orange.withOpacity(0.4),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
                             ),
-                          ),
-                          if (selected)
-                            const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 12,
-                            ),
-                        ],
+                            if (selected)
+                              const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 14, // سایز تیک
+                              ),
+                          ],
+                        ),
                       ),
                     );
                   }),
@@ -406,21 +455,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
-          // حرف‌های A - بدون Transform منفی سنگین
-          Padding(
-            padding: const EdgeInsets.only(top: 2), // به جای translate منفی
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(
-                textSizes.length,
-                (i) => Text(
+          const SizedBox(height: 0), // فاصله کم بین دایره و حروف A
+          // حروف A
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(
+              textSizes.length,
+              (i) => SizedBox(
+                width: 30, // عرض ثابت برای الاین شدن با دایره‌ها
+                child: Text(
                   'A',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: textSizes[i] * 0.85, // کمی کوچکتر کن اگر لازم بود
-                    fontWeight: FontWeight.bold,
+                    // فونت A ها را کمی درشت‌تر کردیم
+                    fontSize: textSizes[i] * 1,
+                    fontWeight: FontWeight.w900,
                     color: textScale == sizes[i]
-                        ? Colors.orange
-                        : Colors.grey[500],
+                        ? const Color.fromARGB(255, 0, 0, 0)
+                        : Colors.grey[400],
                   ),
                 ),
               ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lingua/Widget/RoadPainter.dart'; // مطمئن شو مسیر ایمپورت درسته
@@ -186,37 +188,43 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
         children: List.generate(tangents.length, (i) {
           final t = tangents[i];
           final pos = t.position;
-
           final double screenX = (screenWidth / 2) - (roadWidth / 2) + pos.dx;
           final double screenY = pos.dy;
 
-          // تشخیص اینکه این دکمه مربوط به کدام تاپیک است
           int topicIndex = (i / itemsPerUnit).floor();
-          // جلوگیری از ارور ایندکس
           if (topicIndex >= topics.length) topicIndex = topics.length - 1;
           String thisBtnTopic = topics[topicIndex];
 
-          // تشخیص شماره مرحله داخل اون تاپیک (مثلا مرحله 0، 1، 2 ...)
-          int levelIndexInTopic = i % itemsPerUnit;
+          int levelIndexInTopic = i % itemsPerUnit; // 0,1,2,3,4 داخل هر تاپیک
 
           final bool isStar = (i + 1) % itemsPerUnit == 0;
           final bool isStart = i == 0;
-          final bool isLocked = !isStart && i > 2;
+          final bool isLocked = !isStart && i > 2; // شرط قفل فعلی شما
+
+          // ─────────────────────── مهم ───────────────────────
+          // محاسبه شماره مرحله برای switch (فقط برای مراحل معمولی)
+          int displayLevel = 0; // پیش‌فرض
+
+          if (!isStart && !isStar && !isLocked) {
+            // می‌توانید از levelIndexInTopic + 1 استفاده کنید
+            // یا اگر می‌خواهید شماره جهانی داشته باشید: i + 1
+            displayLevel = levelIndexInTopic + 0; // → 1,2,3,4,5 داخل هر تاپیک
+            // اگر می‌خواهید شماره سراسری: displayLevel = i + 1;
+          }
 
           double iconWidth = 70.0;
           double iconHeight = 70.0;
-
           if (isStart) {
-            iconWidth = 120.0;
-            iconHeight = 120.0;
-          } else if (isStar) {
+            iconWidth = 95.0;
+            iconHeight = 95.0;
+          }
+          if (isStar) {
             iconWidth = 85.0;
             iconHeight = 85.0;
           }
 
           final double offsetX = iconWidth / 2;
           final double offsetY = iconHeight / 2;
-
           return Positioned(
             left: screenX - offsetX,
             top: screenY - offsetY,
@@ -256,6 +264,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                 isLocked,
                 iconWidth,
                 iconHeight,
+                displayLevel, // ← اینجا پاس داده می‌شود              ),
               ),
             ),
           );
@@ -271,36 +280,70 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     bool isLocked,
     double w,
     double h,
+    int level, // شماره مرحله (مثلاً 1،2،3،...)
   ) {
     String assetName;
 
     if (isStart) {
       assetName = 'assets/SVG/StartIcon.png';
     } else if (isStar) {
-      // اینجا عکس ستاره رو بذار. فعلا از جم استفاده کردم به عنوان مثال
-      // اگر عکس ستاره داری: 'assets/SVG/Star.png'
-      assetName = 'assets/SVG/star.png'; // فایل SVG یا PNG ستاره
-      // چون SVG هست باید جدا هندل بشه، اما اگر PNG داری خط پایین رو استفاده کن
-      // return Image.asset('assets/SVG/Star.png', width: w, height: h, fit: BoxFit.contain);
+      assetName = 'assets/SVG/star.png';
     } else if (isLocked) {
       assetName = 'assets/SVG/Lock.png';
     } else {
-      assetName = 'assets/SVG/BtnN.png';
-      // نکته: برای تغییر رنگ دکمه‌ها بر اساس index گروه، می‌تونی اینجا logic بزنی
-      // مثلا: if (unitIndex % 2 == 0) BtnRed else BtnBlue
+      // مراحل باز (غیر قفل)
+      switch (level) {
+        case 1:
+          assetName = 'assets/SVG/Btn1.png';
+          break;
+        case 2:
+          assetName = 'assets/SVG/Btn2.png';
+          break;
+        default:
+          assetName = 'assets/SVG/BtnN.png';
+      }
     }
 
-    // هندل کردن SVG vs PNG
-    if (assetName.endsWith('.svg')) {
-      return SvgPicture.asset(
-        assetName,
-        width: w,
-        height: h,
-        fit: BoxFit.contain,
-      );
+    Widget mainIcon = assetName.endsWith('.svg')
+        ? SvgPicture.asset(assetName, width: w, height: h, fit: BoxFit.contain)
+        : Image.asset(assetName, width: w, height: h, fit: BoxFit.contain);
+
+    // اضافه کردن ستاره‌ها فقط برای مراحل معمولی باز
+    if (!isStart && !isStar && !isLocked) {
+      // بعداً این مقدار را از ذخیره‌سازی (Hive/SharedPreferences/...) بخوانید
+      int earnedStars = 2; // ← فعلاً تست – بعداً واقعی کنید
+
+      List<Widget> stars = [];
+      for (int i = 0; i < 3; i++) {
+        // نام فایل‌ها را منطقی کردیم (می‌توانید تغییر دهید)
+        String starAsset = (i < earnedStars)
+            ? 'assets/SVG/state=on.png' // ستاره پر/رنگی/دریافت‌شده
+            : 'assets/SVG/state=off.png'; // ستاره خالی/خاکستری
+
+        double angle = (i - 1) * 0.9;
+        double radius = w * 0.6;
+        double starSize = 26.0;
+
+        double dx = radius * math.sin(angle);
+        double dy = -radius * math.cos(angle);
+        stars.add(
+          Positioned(
+            left: (w / 2) + dx - (starSize / 2),
+            top: (h / 2) + dy - (starSize / 2) - 14,
+            child: Image.asset(
+              starAsset,
+              width: starSize,
+              height: starSize,
+              fit: BoxFit.contain,
+            ),
+          ),
+        );
+      }
+
+      return Stack(clipBehavior: Clip.none, children: [mainIcon, ...stars]);
     }
 
-    return Image.asset(assetName, width: w, height: h, fit: BoxFit.contain);
+    return mainIcon;
   }
 
   Widget _buildHeader(double headerHeight) {

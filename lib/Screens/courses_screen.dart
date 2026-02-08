@@ -414,16 +414,15 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
         padding: const EdgeInsets.all(6.0),
         child: Column(
           children: [
-            // Header با آیکون بستن
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 20, 16, 16),
+              padding: const EdgeInsets.fromLTRB(20, 10, 16, 5),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     "Select Your Level",
                     style: TextStyle(
-                      fontSize: widget.screenWidth * 0.048,
+                      fontSize: widget.screenWidth * 0.043,
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF454545),
                     ),
@@ -458,7 +457,7 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
                     },
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
-                      padding: EdgeInsets.all(widget.screenWidth * 0.03),
+                      padding: EdgeInsets.all(widget.screenWidth * 0.025),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),

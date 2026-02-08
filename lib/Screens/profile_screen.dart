@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lingua/Screens/EditProfileScreen.dart';
 import 'package:lingua/Screens/setting_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -230,15 +231,25 @@ class _SettingsPageState extends State<SettingsPage> {
                         SizedBox(
                           width: iconSize,
                           height: iconSize,
-                          child: Image.asset(
-                            'assets/SVG/Ms.png',
-                            color: Colors.white,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
-                                Icons.verified,
-                                color: Colors.white,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => EditProfileScreen(),
+                                ),
                               );
                             },
+                            child: Image.asset(
+                              'assets/SVG/Ms.png',
+                              color: Colors.white,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.verified,
+                                  color: Colors.white,
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ],
