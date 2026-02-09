@@ -99,7 +99,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Make language learning feel like a game!',
+                        'Learning languages, made easier!',
                         style: TextStyle(
                           fontSize: screenWidth * 0.028,
                           color: Colors.grey.shade600,

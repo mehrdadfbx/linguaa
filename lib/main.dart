@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Courses_screen/ElementaryA2.dart';
+import 'package:lingua/Courses_screen/IntermediateB1.dart';
+import 'package:lingua/Courses_screen/Upper%20Intermediate%20B2.dart';
+import 'package:lingua/Courses_screen/courses_screen.dart';
+import 'package:lingua/Profile_screen/profile_screen.dart';
+import 'package:lingua/Screens/LevelMapScreen.dart';
+import 'package:lingua/Screens/home_screen.dart';
 import 'package:lingua/Screens/login_screen.dart';
 import 'package:lingua/Screens/main_navigator.dart';
 import 'package:lingua/Screens/SplashScreen.dart';
@@ -54,10 +61,15 @@ class MyApp extends StatelessWidget {
 
       initialRoute: '/',
       routes: {
-        '/': (context) => const SplashScreen(),
-        '/home': (context) => const MainNavigator(),
-
-        '/login': (context) => const LoginScreen(),
+        '/': (context) => const MainNavigator(),
+        '/home': (context) => const HomeScreen(),
+        '/courses': (context) => const CourseScreen(),
+        '/beginner-a1': (context) => const CourseScreen(),
+        '/elementary-a2': (context) => const ElementaryA2(),
+        '/intermediate-b1': (context) => const IntermediateB1(),
+        '/upper-intermediate-b2': (context) => const UpperIntermediateB2(),
+        '/level-map': (context) => const LevelMapScreen(),
+        '/profile': (context) => ProfilesPage(),
       },
 
       // فعال کردن performance overlay در حالت توسعه (اختیاری)

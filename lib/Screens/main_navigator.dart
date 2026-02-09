@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:lingua/Screens/courses_screen.dart';
+import 'package:lingua/Courses_screen/courses_screen.dart';
 import 'package:lingua/Screens/LevelMapScreen.dart';
 import 'package:lingua/Screens/home_screen.dart';
-import 'package:lingua/Screens/lingoue_screen.dart';
-import 'package:lingua/Screens/profile_screen.dart';
+import 'package:lingua/Profile_screen/profile_screen.dart';
 import 'package:lingua/Widget/custom_nav_bar.dart';
 
 class MainNavigator extends StatefulWidget {
@@ -22,7 +20,7 @@ class _MainNavigatorState extends State<MainNavigator> {
     const CourseScreen(),
     const CourseScreen(),
     const LevelMapScreen(),
-    SettingsPage(),
+    const ProfilesPage(),
   ];
 
   void _onItemTapped(int index) {
@@ -66,7 +64,7 @@ class _MainNavigatorState extends State<MainNavigator> {
           elevation: 0,
           shape: const CircleBorder(),
           onPressed: _onFabPressed,
-          child: SvgPicture.asset('assets/SVG/Home.svg', width: 32, height: 32),
+          child: Image.asset('assets/SVG/Home.png', width: 32, height: 32),
         ),
       ),
 

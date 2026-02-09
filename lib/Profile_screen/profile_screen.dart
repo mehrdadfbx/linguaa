@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lingua/Screens/EditProfileScreen.dart';
-import 'package:lingua/Screens/setting_screen.dart';
+import 'package:lingua/Profile_screen/EditProfileScreen.dart';
+import 'package:lingua/Profile_screen/setting_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
-class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+class ProfilesPage extends StatefulWidget {
+  const ProfilesPage({super.key});
 
   @override
-  State<SettingsPage> createState() => _SettingsPageState();
+  State<ProfilesPage> createState() => _ProfilesPageState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _ProfilesPageState extends State<ProfilesPage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   String userName = "sobhan Rahimi";
@@ -758,7 +758,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF333333),
                       fontFamily: 'Nunito',
@@ -907,7 +907,7 @@ class _SettingsPageState extends State<SettingsPage> {
           title: const Text(
             "Support",
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Color(0xFF333333),
               fontFamily: 'Nunito',
@@ -989,7 +989,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Text(
                     "Logout",
                     style: TextStyle(
-                      fontSize: 18, // مقدار ثابت مناسب
+                      fontSize: 16, // مقدار ثابت مناسب
                       fontWeight: FontWeight.bold,
                       color: Colors.redAccent,
                       fontFamily: 'Nunito',

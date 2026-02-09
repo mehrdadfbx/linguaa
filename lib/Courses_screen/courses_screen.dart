@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lingua/Courses_screen/LevelSelectionBottomSheet.dart';
+import 'package:lingua/Courses_screen/languageLevels.dart';
 import 'package:lingua/constants/app_colors.dart';
 
 class CourseScreen extends StatefulWidget {
@@ -21,14 +23,14 @@ class _CourseScreenState extends State<CourseScreen> {
     },
     {
       "title": "Enough and too",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.4,
       "icon": 'assets/SVG/Btn2b.png',
       "number": null,
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.7,
       "icon": 'assets/SVG/Btn3b.png',
       "number": null,
@@ -51,76 +53,38 @@ class _CourseScreenState extends State<CourseScreen> {
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.3,
       "icon": 'assets/SVG/Btn6b.png',
       "number": null,
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.5,
       "icon": 'assets/SVG/Btn7b.png',
       "number": null,
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.1,
       "icon": 'assets/SVG/Btn8b.png',
       "number": null,
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.7,
       "icon": 'assets/SVG/Btn9b.png',
       "number": null,
     },
     {
       "title": "Hobbies and Interests",
-      "isCompleted": false,
+      "isCompleted": true,
       "progress": 0.9,
       "icon": 'assets/SVG/Btn10b.png',
       "number": null,
-    },
-  ];
-  final List<Map<String, dynamic>> languageLevels = [
-    {
-      "title": "Beginner A1",
-      "icon": "assets/SVG/Ava1.png",
-      "isSelected": true,
-      "shadowColor": Colors.purple,
-    },
-    {
-      "title": "Elementary A2",
-      "icon": "assets/SVG/Ava2.png",
-      "isSelected": false,
-      "shadowColor": Colors.green,
-    },
-    {
-      "title": "Intermediate B1",
-      "icon": "assets/SVG/Ava3.png",
-      "isSelected": false,
-      "shadowColor": Colors.orange,
-    },
-    {
-      "title": "Upper Intermediate B2",
-      "icon": "assets/SVG/Ava4.png",
-      "isSelected": false,
-      "shadowColor": Colors.pink,
-    },
-    {
-      "title": "Advanced C1",
-      "icon": "assets/SVG/Ava5.png",
-      "isSelected": false,
-      "shadowColor": Colors.amber,
-    },
-    {
-      "title": "Proficiency C2",
-      "icon": "assets/SVG/Ava6.png",
-      "isSelected": false,
-      "shadowColor": Colors.blue,
     },
   ];
 
@@ -360,200 +324,6 @@ class _CourseScreenState extends State<CourseScreen> {
 }
 
 // کلاس جداگانه برای BottomSheet انتخاب سطح
-class LevelSelectionBottomSheet extends StatefulWidget {
-  final String currentLevel;
-  final String currentIcon;
-  final List<Map<String, dynamic>> languageLevels;
-  final double screenWidth;
-  final double screenHeight;
-
-  const LevelSelectionBottomSheet({
-    super.key,
-    required this.currentLevel,
-    required this.currentIcon,
-    required this.languageLevels,
-    required this.screenWidth,
-    required this.screenHeight,
-  });
-
-  @override
-  State<LevelSelectionBottomSheet> createState() =>
-      _LevelSelectionBottomSheetState();
-}
-
-class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
-  late String tempSelectedLevel;
-  late String tempSelectedIcon;
-
-  @override
-  void initState() {
-    super.initState();
-    tempSelectedLevel = widget.currentLevel;
-    tempSelectedIcon = widget.currentIcon;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: widget.screenHeight * 0.6,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F9),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(25),
-          topRight: Radius.circular(25),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 20,
-            spreadRadius: 5,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(6.0),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 16, 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Select Your Level",
-                    style: TextStyle(
-                      fontSize: widget.screenWidth * 0.043,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF454545),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // لیست آیتم‌ها
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: widget.languageLevels.length,
-                itemBuilder: (context, index) {
-                  final level = widget.languageLevels[index];
-                  final isSelected = tempSelectedLevel == level['title'];
-
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        tempSelectedLevel = level['title'] as String;
-                        tempSelectedIcon = level['icon'] as String;
-                      });
-
-                      // ارسال نتیجه به صفحه اصلی
-                      Future.delayed(const Duration(milliseconds: 300), () {
-                        Navigator.pop(context, {
-                          'title': tempSelectedLevel,
-                          'icon': tempSelectedIcon,
-                        });
-                      });
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: EdgeInsets.all(widget.screenWidth * 0.025),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: isSelected
-                                ? (level['shadowColor'] as Color).withOpacity(
-                                    0.9,
-                                  )
-                                : Colors.black.withOpacity(0.1),
-                            blurRadius: isSelected ? 0 : 0,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          // عکس PNG در گوشه سمت چپ
-                          Container(
-                            width: 40,
-                            height: 40,
-                            margin: EdgeInsets.only(
-                              right: widget.screenWidth * 0.04,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(9),
-                              child: Image.asset(
-                                level['icon'] as String,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    color: (level['shadowColor'] as Color)
-                                        .withOpacity(0.2),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-
-                          // متن‌ها
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  level['title'] as String,
-                                  style: TextStyle(
-                                    fontSize: widget.screenWidth * 0.033,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF454545),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // آیکون سمت راست - تیک خالی برای انتخاب شده
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isSelected
-                                  ? Colors.transparent
-                                  : Colors.transparent,
-                            ),
-                            child: Center(
-                              child: isSelected
-                                  ? const Icon(
-                                      Icons.check,
-                                      size: 24,
-                                      color: Colors.green,
-                                    )
-                                  : Icon(
-                                      Icons.arrow_forward_ios,
-                                      size: 20,
-                                      color: Colors.grey.shade600,
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class CoursesGrid extends StatelessWidget {
   const CoursesGrid({super.key, required double screenHeight});

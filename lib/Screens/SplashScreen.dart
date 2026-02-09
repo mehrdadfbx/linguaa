@@ -246,7 +246,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         child: const Text(
-                          'Make language learning feel like a game!',
+                          'Learning languages, made easier!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 16,
