@@ -6,9 +6,7 @@ import 'package:lingua/Courses_screen/courses_screen.dart';
 import 'package:lingua/Profile_screen/profile_screen.dart';
 import 'package:lingua/Screens/LevelMapScreen.dart';
 import 'package:lingua/Screens/home_screen.dart';
-import 'package:lingua/Screens/login_screen.dart';
 import 'package:lingua/Screens/main_navigator.dart';
-import 'package:lingua/Screens/SplashScreen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

@@ -1,10 +1,8 @@
 // Courses_screen/LevelSelectionBottomSheet.dart
 import 'package:flutter/material.dart';
-import 'package:lingua/Courses_screen/ElementaryA2.dart';
-import 'package:lingua/Courses_screen/IntermediateB1.dart';
-import 'package:lingua/Courses_screen/Upper%20Intermediate%20B2.dart';
-import 'package:lingua/Courses_screen/courses_screen.dart';
+
 import 'package:lingua/Courses_screen/languageLevels.dart';
+import 'package:lingua/Screens/main_navigator.dart';
 
 class LevelSelectionBottomSheet extends StatefulWidget {
   final String currentLevel;
@@ -75,12 +73,9 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
 
                   return GestureDetector(
                     onTap: () {
-                      // بستن BottomSheet
-                      Navigator.pop(context);
-
-                      // رفتن به صفحه مربوط به سطح انتخاب شده
                       _navigateToLevelPage(context, level['title'] as String);
                     },
+
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: EdgeInsets.all(widget.screenWidth * 0.025),
@@ -173,49 +168,15 @@ class _LevelSelectionBottomSheetState extends State<LevelSelectionBottomSheet> {
     );
   }
 
+  // در LevelSelectionBottomSheet.dart
   void _navigateToLevelPage(BuildContext context, String levelTitle) {
-    switch (levelTitle) {
-      case 'Beginner A1':
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const CourseScreen()),
-        );
-        break;
-      case 'Elementary A2':
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ElementaryA2()),
-        );
-        break;
-      case 'Intermediate B1':
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const IntermediateB1()),
-        );
-        break;
-      case 'Upper Intermediate B2':
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const UpperIntermediateB2()),
-        );
-        break;
-      case 'Advanced C1':
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ElementaryA2()),
-        );
-        break;
-      case 'Proficiency C2':
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ElementaryA2()),
-        );
-        break;
-      default:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ElementaryA2()),
-        );
-    }
+    Navigator.pop(context); // فقط این یکی
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MainNavigator.withLevel(levelTitle),
+      ),
+    );
   }
 }

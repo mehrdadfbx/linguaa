@@ -10,7 +10,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool isDark = false;
   bool soundOn = true;
-  double textScale = 1.0;
+  double textScale = 0.95;
 
   @override
   Widget build(BuildContext context) {
