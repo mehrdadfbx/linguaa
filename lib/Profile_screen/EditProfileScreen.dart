@@ -9,7 +9,6 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  // کنترلرها
   final TextEditingController _nameController = TextEditingController(
     text: "Sobhan Rahimi",
   );
@@ -40,79 +39,117 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void initState() {
     super.initState();
     _nameController.addListener(() {
-      setState(() {
-        displayedName = _nameController.text;
-      });
+      setState(() => displayedName = _nameController.text);
     });
   }
 
+  // Responsive helpers (reference: 375 x 667)
+  double _w(double width, double designWidth) => (designWidth / 375) * width;
+  double _h(double height, double designHeight) =>
+      (designHeight / 667) * height;
+  double _fs(double width, double designFontSize) =>
+      (designFontSize / 375) * width;
+
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final screenWidth = media.size.width;
+    final screenHeight = media.size.height;
+    final statusBarHeight = media.padding.top;
+
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      // استفاده از SingleChildScrollView برای اسکرول کل صفحه
-      // یا اگر CustomScrollView می‌خواهید، ساختار پایین را داخل SliverToBoxAdapter بگذارید
       body: SingleChildScrollView(
         child: Stack(
           children: [
-            // لایه ۱: تصویر پس‌زمینه (ثابت در بالا)
+            // Background header (edge‑to‑edge)
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: _buildBackgroundHeader(),
+              child: _buildBackgroundHeader(screenWidth, screenHeight),
             ),
-
-            // لایه ۲: محتوای اصلی (کارت + فیلدها)
+            // Main content
             Column(
               children: [
-                // این باکس فاصله ایجاد می‌کند تا کارت پایین‌تر بیاید و روی عکس بیفتد
-                // با کم و زیاد کردن ارتفاع این باکس، محل قرارگیری کارت تنظیم می‌شود
-                const SizedBox(height: 80),
+                // Push content below status bar + proportional spacing
+                SizedBox(height: _h(screenHeight, 5) + statusBarHeight),
+                Positioned(
+                  child: Row(
+                    children: [
+                      SizedBox(width: _h(screenHeight, 10)),
 
-                // کارت آواتار
-                _buildAvatarCard(),
+                      IconButton(
+                        iconSize: 20,
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: Color.fromARGB(255, 0, 0, 0),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      SizedBox(width: _h(screenHeight, 70)),
 
-                const SizedBox(height: 80), // فاصله طبیعی بین کارت و فیلدها
-                // بخش فیلدهای فرم
+                      Text(
+                        "Edit Profile",
+                        style: TextStyle(
+                          color: const Color.fromARGB(255, 0, 0, 0),
+                          fontSize: _fs(screenWidth, 18),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: _h(screenHeight, 0) + statusBarHeight),
+
+                _buildAvatarCard(screenWidth, screenHeight),
+                SizedBox(height: _h(screenHeight, 45)),
+
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _w(screenWidth, 20),
+                  ),
                   child: Column(
                     children: [
                       CustomTextField(
                         label: "Name",
                         controller: _nameController,
                         hint: "Your name",
+                        screenWidth: screenWidth,
+                        screenHeight: screenHeight,
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: _h(screenHeight, 8)),
                       CustomTextField(
                         label: "Username",
                         controller: _usernameController,
                         hint: "Username",
+                        screenWidth: screenWidth,
+                        screenHeight: screenHeight,
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: _h(screenHeight, 8)),
                       CustomTextField(
                         label: "Email",
                         controller: _emailController,
                         hint: "Email address",
                         isEmail: true,
+                        screenWidth: screenWidth,
+                        screenHeight: screenHeight,
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: _h(screenHeight, 8)),
                       CustomTextField(
                         label: "Phone",
                         controller: _phoneController,
                         hint: "Phone number",
                         isPhone: true,
+                        screenWidth: screenWidth,
+                        screenHeight: screenHeight,
                       ),
                     ],
                   ),
                 ),
-
-                const SizedBox(height: 35),
-
-                _buildDeleteButton(),
-
-                const SizedBox(height: 40),
+                SizedBox(height: _h(screenHeight, 25)),
+                _buildDeleteButton(screenWidth, screenHeight),
+                SizedBox(height: _h(screenHeight, 40)),
               ],
             ),
           ],
@@ -121,11 +158,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildBackgroundHeader() {
+  Widget _buildBackgroundHeader(double w, double h) {
     return ClipPath(
       clipper: BottomInwardCurveClipper(),
       child: Container(
-        height: 450, // ارتفاع عکس پس‌زمینه
+        height: _h(h, 355),
         decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/SVG/Banner.png'),
@@ -145,102 +182,83 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildAvatarCard() {
+  Widget _buildAvatarCard(double w, double h) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(16),
+      margin: EdgeInsets.symmetric(horizontal: _w(w, 16)),
+      padding: EdgeInsets.all(_w(w, 10)),
       decoration: BoxDecoration(
         color: AppColors.neutral0,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(_w(w, 24)),
       ),
       child: Column(
         children: [
-          // آواتار بزرگ انتخاب شده با دایره خاکستری در پشت
+          // --- آواتار اصلی و نام ---
           Stack(
             alignment: Alignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(shape: BoxShape.circle),
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundImage: AssetImage(avatars[mainAvatarIndex]),
-                ),
+              CircleAvatar(
+                radius: _w(w, 35),
+                backgroundImage: AssetImage(avatars[mainAvatarIndex]),
               ),
             ],
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: _h(h, 2)),
           Text(
             displayedName.isEmpty ? "No Name" : displayedName,
-            style: const TextStyle(
-              fontSize: 18,
+            style: TextStyle(
+              fontSize: _fs(w, 18),
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),
           ),
-          const SizedBox(height: 5),
-          SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: avatars.length,
-              itemBuilder: (context, index) {
+          SizedBox(height: _h(h, 10)),
+
+          // --- ردیف آواتارهای قابل انتخاب (بدون اسکرول، با فاصله مساوی) ---
+          Container(
+            width: double.infinity, // تمام عرض کارت
+            padding: EdgeInsets.symmetric(horizontal: _w(w, 8)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(avatars.length, (index) {
                 final isSelected = index == selectedListIndex;
                 return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedListIndex = index;
-                    });
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Column(
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            255,
-                            23,
-                            23,
+                  onTap: () => setState(() => selectedListIndex = index),
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        radius: _w(w, 20),
+                        backgroundColor: const Color.fromARGB(255, 255, 23, 23),
+                        backgroundImage: AssetImage(avatars[index]),
+                      ),
+                      SizedBox(height: _h(h, 2)),
+                      if (isSelected)
+                        Container(
+                          height: _h(h, 3),
+                          width: _w(w, 10),
+                          decoration: BoxDecoration(
+                            color: Colors.orange,
+                            borderRadius: BorderRadius.circular(_w(w, 4)),
                           ),
-                          backgroundImage: AssetImage(avatars[index]),
                         ),
-                        const SizedBox(height: 4),
-                        if (isSelected)
-                          Container(
-                            height: 3,
-                            width: 20,
-                            decoration: BoxDecoration(
-                              color: Colors.orange,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
                 );
-              },
+              }),
             ),
           ),
-          const SizedBox(height: 10),
-          // دکمه تغییر آواتار با افکت فشار
+          SizedBox(height: _h(h, 8)),
+
+          // --- دکمه تغییر آواتار ---
           InkWell(
             onTap: () {
-              setState(() {
-                mainAvatarIndex = selectedListIndex;
-              });
+              setState(() => mainAvatarIndex = selectedListIndex);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Avatar Updated Successfully!")),
               );
             },
-            borderRadius: BorderRadius.circular(30),
             child: Container(
-              width: 200,
-              height: 45,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-              ),
+              width: _w(w, 165),
+              height: _h(h, 29),
               child: Image.asset(
                 'assets/SVG/Change_Avatar.png',
                 fit: BoxFit.contain,
@@ -252,18 +270,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildDeleteButton() {
+  Widget _buildDeleteButton(double w, double h) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      height: 50,
+      margin: EdgeInsets.symmetric(horizontal: _w(w, 24)),
+      height: _h(h, 35),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_w(w, 16)),
         boxShadow: [
           BoxShadow(
             color: Colors.red.withOpacity(1),
             blurRadius: 0,
-            offset: const Offset(0, 4),
+            offset: Offset(0, _h(h, 3)),
             spreadRadius: 0,
           ),
         ],
@@ -273,15 +291,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFFFEBEE),
           foregroundColor: Colors.red,
-          elevation: 0, // 👈 خیلی مهم
-          shadowColor: Colors.transparent, // برای اطمینان
+          elevation: 0,
+          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(_w(w, 16)),
           ),
         ),
-        child: const Text(
+        child: Text(
           "DELETE ACCOUNT",
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: _fs(w, 13)),
         ),
       ),
     );
@@ -289,7 +307,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 }
 
 // ----------------------------------------------------------------
-// کامپوننت فیلد ورودی (بدون تغییر)
+// Responsive CustomTextField
 // ----------------------------------------------------------------
 class CustomTextField extends StatefulWidget {
   final String label;
@@ -297,6 +315,8 @@ class CustomTextField extends StatefulWidget {
   final TextEditingController controller;
   final bool isEmail;
   final bool isPhone;
+  final double screenWidth;
+  final double screenHeight;
 
   const CustomTextField({
     super.key,
@@ -305,6 +325,8 @@ class CustomTextField extends StatefulWidget {
     required this.hint,
     this.isEmail = false,
     this.isPhone = false,
+    required this.screenWidth,
+    required this.screenHeight,
   });
 
   @override
@@ -323,21 +345,21 @@ class _CustomTextFieldState extends State<CustomTextField> {
   }
 
   void _checkValidation() {
-    // چک کردن اینکه ویجت هنوز در درخت ویجت‌ها هست یا نه برای جلوگیری از خطا
     if (mounted) {
-      setState(() {
-        isValid = widget.controller.text.isNotEmpty;
-      });
+      setState(() => isValid = widget.controller.text.isNotEmpty);
     }
   }
 
+  double _w(double designWidth) => (designWidth / 350) * widget.screenWidth;
+  double _h(double designHeight) => (designHeight / 990) * widget.screenHeight;
+  double _fs(double designFontSize) =>
+      (designFontSize / 450) * widget.screenWidth;
+
   @override
   Widget build(BuildContext context) {
-    final shadowColor = hasFocus
+    final shadowColor = hasFocus || isValid
         ? const Color(0xFF4CAF50).withOpacity(0.9)
-        : isValid
-        ? const Color(0xFF4CAF50).withOpacity(0.9)
-        : Colors.redAccent.withOpacity(0.2);
+        : Colors.redAccent.withOpacity(0.9);
 
     final icon = isValid ? Icons.check : Icons.close;
     final iconColor = isValid ? const Color(0xFF4CAF50) : Colors.redAccent;
@@ -349,36 +371,32 @@ class _CustomTextFieldState extends State<CustomTextField> {
           children: [
             Icon(
               _getIconForLabel(widget.label),
-              size: 18,
+              size: _w(16),
               color: Colors.grey[600],
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: _w(8)),
             Text(
               widget.label,
               style: TextStyle(
                 color: Colors.grey[600],
                 fontWeight: FontWeight.w600,
-                fontSize: 14,
+                fontSize: _fs(14),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: _h(8)),
         Focus(
-          onFocusChange: (focus) {
-            setState(() {
-              hasFocus = focus;
-            });
-          },
+          onFocusChange: (focus) => setState(() => hasFocus = focus),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(_w(16)),
               boxShadow: [
                 BoxShadow(
                   color: shadowColor,
                   blurRadius: 0,
-                  offset: const Offset(0, 3),
+                  offset: Offset(0, _h(3)),
                   spreadRadius: 0,
                 ),
               ],
@@ -387,11 +405,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
               controller: widget.controller,
               keyboardType: widget.isPhone
                   ? TextInputType.phone
-                  : (widget.isEmail
-                        ? TextInputType.emailAddress
-                        : TextInputType.text),
-              style: const TextStyle(
-                fontSize: 16,
+                  : widget.isEmail
+                  ? TextInputType.emailAddress
+                  : TextInputType.text,
+              style: TextStyle(
+                fontSize: _fs(16),
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
@@ -400,13 +418,14 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 hintStyle: TextStyle(
                   color: Colors.grey[400],
                   fontWeight: FontWeight.normal,
+                  fontSize: _fs(16),
                 ),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: _w(20),
+                  vertical: _h(16),
                 ),
-                suffixIcon: Icon(icon, color: iconColor, size: 20),
+                suffixIcon: Icon(icon, color: iconColor, size: _w(15)),
               ),
             ),
           ),
@@ -420,17 +439,18 @@ class _CustomTextFieldState extends State<CustomTextField> {
       case 'name':
         return Icons.person_outline;
       case 'username':
-        return Icons.alternate_email;
+        return Icons.person_2_outlined;
       case 'email':
-        return Icons.email_outlined;
+        return Icons.alternate_email;
       case 'phone':
-        return Icons.phone_outlined;
+        return Icons.phone_in_talk_outlined;
       default:
         return Icons.edit;
     }
   }
 }
 
+// No changes needed in the clipper – it works with the container’s size.
 class BottomInwardCurveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
