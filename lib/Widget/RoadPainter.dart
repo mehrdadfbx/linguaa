@@ -65,7 +65,9 @@ class WavyRoadPainter extends CustomPainter {
 
     // طول کل مسیر
     double totalLength = 0;
-    for (final m in metrics) totalLength += m.length;
+    for (final m in metrics) {
+      totalLength += m.length;
+    }
     if (totalLength <= 0) return [];
 
     final List<Tangent> tangents = [];
