@@ -1,11 +1,9 @@
 // file: courses_grid.dart
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
-import 'package:connectivity_plus/connectivity_plus.dart';
 
 const String baseUrl =
     'https://linguaaio.com/api'; // <-- اگر محلیه، توضیح پایین رو ببین
@@ -43,20 +41,6 @@ class _CoursesGridState extends State<CoursesGrid1> {
   void initState() {
     super.initState();
     _fetchData();
-  }
-
-  Future<bool> _checkConnectivity() async {
-    final conn = await Connectivity().checkConnectivity();
-    if (conn == ConnectivityResult.none) return false;
-    // اختیاری: می‌تونیم یک درخواست ساده به google.com بزنیم تا قطعیت بیشتر باشه
-    try {
-      final result = await InternetAddress.lookup(
-        'example.com',
-      ).timeout(const Duration(seconds: 5));
-      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
-    } catch (_) {
-      return false;
-    }
   }
 
   Future<void> _fetchData() async {

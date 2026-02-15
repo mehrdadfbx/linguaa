@@ -9,6 +9,7 @@ class AppColors {
   static const Color primary700 = Color(0xFF19C472);
   static const Color primary200 = Color(0xFFDFFBEC);
   static const Color primary100 = Color(0xFFEBFCF6);
+  static const Color blueIcon = Color(0xFF1CB0F6);
 
   // ===========================
   // 🟠 Secondary Colors
@@ -37,6 +38,12 @@ class AppColors {
   // ===========================
   static const Color danger500 = Color(0xFFFF4E40);
   static const Color danger100 = Color(0xFFFFF3F2);
+  static const Color textMain = Color(0xFF4B4B4B);
+  static const Color redMain = Color(0xFFFF4B4B);
+  static const Color redDark = Color(0xFFEA2B2B);
+  static const Color greenMain = Color(0xFF58CC02);
+  static const Color greenDark = Color(0xFF46A302); // سایه دکمه سبز
+  static const Color greenLightBg = Color(0xFFD7FFB8); // پس زمینه باتم شیت
 
   // ===========================
   // 🧩 Support Colors

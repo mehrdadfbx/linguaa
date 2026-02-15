@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/Screens/main_navigator.dart';
 import 'package:lingua/constants/app_colors.dart';
-import 'package:lingua/services/api_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,8 +17,6 @@ class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   final TextEditingController _phoneController = TextEditingController();
   bool _hasInput = false;
-
-  final ApiService _apiService = ApiService();
 
   late AnimationController _animController;
   Animation<double> _headerFade = AlwaysStoppedAnimation(1.0);

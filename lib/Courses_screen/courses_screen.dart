@@ -4,6 +4,9 @@ import 'package:lingua/Courses_screen/LevelSelectionBottomSheet.dart';
 import 'package:lingua/Courses_screen/languageLevels.dart';
 import 'package:lingua/constants/app_colors.dart';
 
+// فرض می‌کنیم این صفحه از قبل وجود داره
+import 'package:lingua/courses_step/had_better.dart'; // ← این import رو اضافه کن (مسیر درست رو بده)
+
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key});
 
@@ -462,6 +465,8 @@ class StepWidget extends StatelessWidget {
               circleSize: circleSize,
               iconSize: iconSize,
               containerWidth: containerWidth,
+              context: context, // اضافه شده برای Navigator
+              index: index, // برای تشخیص Had better
             );
           },
         );
@@ -480,6 +485,8 @@ class StepWidget extends StatelessWidget {
     required double circleSize,
     required double iconSize,
     required double containerWidth,
+    required BuildContext context, // اضافه شد
+    required int index, // اضافه شد
   }) {
     // پالت رنگی
     final Color orange = Colors.orange;
@@ -570,41 +577,57 @@ class StepWidget extends StatelessWidget {
           ),
 
           SizedBox(width: containerWidth * 0.04), // فاصله بین دایره و کارت
-          // کارت عنوان
+          // کارت عنوان ← اینجا GestureDetector اضافه شده
           Expanded(
-            child: Container(
-              margin: EdgeInsets.only(bottom: circleSize * 0.6),
-              padding: EdgeInsets.all(containerWidth * 0.055),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(15),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 0,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: containerWidth * 0.04,
-                        color: const Color(0xFF454545),
-                        fontWeight: FontWeight.w500,
+            child: GestureDetector(
+              onTap: isLocked
+                  ? null
+                  : () {
+                      // اگر عنوان "Had better" بود → برو به VocabLearnPage
+                      if (title == "Had better") {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const VocabLearnPage(),
+                          ),
+                        );
+                      }
+                      // بعداً می‌تونی برای بقیه مراحل هم شرط بذاری
+                    },
+              child: Container(
+                margin: EdgeInsets.only(bottom: circleSize * 0.6),
+                padding: EdgeInsets.all(containerWidth * 0.055),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(15),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 0,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: containerWidth * 0.04,
+                          color: const Color(0xFF454545),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: containerWidth * 0.02),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    size: containerWidth * 0.04,
-                    color: const Color.fromARGB(255, 0, 0, 0),
-                  ),
-                ],
+                    SizedBox(width: containerWidth * 0.02),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: containerWidth * 0.04,
+                      color: const Color.fromARGB(255, 0, 0, 0),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

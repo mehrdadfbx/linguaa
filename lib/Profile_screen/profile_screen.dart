@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, avoid_print
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingua/Profile_screen/EditProfileScreen.dart';
@@ -632,10 +634,7 @@ class _ProfilesPageState extends State<ProfilesPage> {
           SizedBox(height: finalContainerHeight * 0.05),
           imageColor != null
               ? ColorFiltered(
-                  colorFilter: ColorFilter.mode(
-                    imageColor!,
-                    BlendMode.modulate,
-                  ),
+                  colorFilter: ColorFilter.mode(imageColor, BlendMode.modulate),
                   child: Image.asset(
                     'assets/SVG/Streak.png',
                     width: finalContainerWidth * 0.6,

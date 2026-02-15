@@ -48,12 +48,6 @@ class _MainNavigatorState extends State<MainNavigator> {
   ];
 
   // تابع برای تغییر سطح از طریق callback
-  void _changeLevel(String level) {
-    setState(() {
-      _selectedLevel = level;
-      _selectedIndex = 1; // برو به صفحه Courses
-    });
-  }
 
   // تابع برای دریافت صفحه فعلی با توجه به سطح انتخاب شده
   Widget _getCurrentPage() {
@@ -69,9 +63,9 @@ class _MainNavigatorState extends State<MainNavigator> {
         case 'Upper Intermediate B2':
           return const UpperIntermediateB2();
         case 'Advanced C1':
-          return const ElementaryA2(); // TODO: تغییر به صفحه مناسب
+          return const ElementaryA2();
         case 'Proficiency C2':
-          return const ElementaryA2(); // TODO: تغییر به صفحه مناسب
+          return const ElementaryA2();
         default:
           return const CourseScreen();
       }
