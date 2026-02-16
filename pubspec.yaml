@@ -46,6 +46,7 @@ dependencies:
   awesome_snackbar_content: ^0.1.8
   string_similarity: ^2.1.1
   speech_to_text: ^7.3.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

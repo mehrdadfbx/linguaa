@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 class VocabLearnPageApple extends StatefulWidget {
   const VocabLearnPageApple({super.key});
@@ -9,6 +10,9 @@ class VocabLearnPageApple extends StatefulWidget {
 }
 
 class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
+  late FlutterTts flutterTts;
+  bool isSpeaking = false;
+
   // وضعیت بازی
   String? selectedOption;
   bool isCorrect = false;
@@ -16,8 +20,33 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
 
   final String correctAnswer = "Apples";
 
+  Future<void> speakWord(String word) async {
+    if (isSpeaking) return;
+
+    setState(() {
+      isSpeaking = true;
+    });
+
+    await flutterTts.speak(word);
+  }
+
   // لیست گزینه‌ها
   final List<String> options = ["Apple", "Apples", "Orange", "Coconut"];
+
+  @override
+  void initState() {
+    super.initState();
+
+    flutterTts = FlutterTts();
+    flutterTts.setLanguage("en-US");
+    flutterTts.setSpeechRate(0.5);
+
+    flutterTts.setCompletionHandler(() {
+      setState(() {
+        isSpeaking = false;
+      });
+    });
+  }
 
   // تابع بررسی جواب
   void checkAnswer(String answer) {
@@ -109,7 +138,7 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
               curve: Curves.easeOutBack,
               bottom: showBottomSheet
                   ? 0
-                  : -200, // اگر فعال بود بیاید بالا، وگرنه پایین مخفی شود
+                  : -300, // اگر فعال بود بیاید بالا، وگرنه پایین مخفی شود
               left: 0,
               right: 0,
               child: _buildSuccessSheet(),
@@ -161,7 +190,7 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           // مقدار درصد پیشرفت (بین 0.0 تا 1.0)
-                          const progress = 0.25;
+                          const progress = 0.5;
                           final fillWidth = constraints.maxWidth * progress;
                           return Stack(
                             children: [
@@ -293,23 +322,27 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
           Positioned(
             bottom: size.height * 0.025,
             right: size.width * 0.16,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.volume_up_rounded,
-                color: AppColors.blueIcon,
-                size: 32,
+            child: GestureDetector(
+              onTap: () => speakWord("Apples"),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isSpeaking ? AppColors.blueIcon : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  Icons.volume_up_rounded,
+                  color: isSpeaking ? Colors.white : AppColors.blueIcon,
+                  size: 32,
+                ),
               ),
             ),
           ),
@@ -320,63 +353,44 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
 
   // ویجت دکمه گزینه‌ها (اصل کاری)
   Widget _buildOptionButton(String text) {
-    // تعیین وضعیت دکمه
     bool isSelected = selectedOption == text;
     bool isThisCorrect = text == correctAnswer;
 
-    // تعیین رنگ‌ها بر اساس وضعیت
     Color bgColor = Colors.white;
-    Color borderColor = AppColors.neutral200; // رنگ سایه پایین
+    Color borderColor = AppColors.neutral200;
     Color textColor = AppColors.textMain;
+
     double borderWidth = 2.0;
-    double bottomWidth = 4.0; // ضخامت حاشیه پایین برای افکت سه بعدی
+    double bottomWidth = 4.0; // حالت عادی سه‌بعدی
 
     if (isSelected) {
       if (isThisCorrect) {
-        // حالت انتخاب شده و درست
-        bgColor = AppColors.greenMain;
-        borderColor = AppColors.greenDark;
+        bgColor = Color.fromARGB(255, 70, 175, 123);
+        borderColor = Color.fromARGB(255, 42, 114, 78);
         textColor = Colors.white;
-        bottomWidth = 0; // دکمه فشار داده شده
+
+        bottomWidth = 6.0; // 🔥 وقتی درست بود پایین ضخیم‌تر
       } else {
-        // حالت انتخاب شده و غلط
         bgColor = AppColors.redMain;
         borderColor = AppColors.redDark;
         textColor = Colors.white;
       }
-    } else if (isCorrect && isThisCorrect) {
-      // وقتی جواب درست پیدا شده، سایر گزینه‌ها غیرفعال ولی جواب درست سبز بماند (اختیاری)
-      // اینجا فعلا ساده نگه می‌داریم
     }
 
     return GestureDetector(
       onTap: () => checkAnswer(text),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
-        margin: EdgeInsets.only(
-          top: isSelected && isThisCorrect ? 4 : 0,
-        ), // حرکت دکمه به پایین
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(16),
           border: Border(
-            top: BorderSide(
-              color: isSelected ? borderColor : AppColors.neutral200,
-              width: borderWidth,
-            ),
-            left: BorderSide(
-              color: isSelected ? borderColor : AppColors.neutral200,
-              width: borderWidth,
-            ),
-            right: BorderSide(
-              color: isSelected ? borderColor : AppColors.neutral200,
-              width: borderWidth,
-            ),
-            // حاشیه پایین ضخیم‌تر است برای افکت سه بعدی
-            bottom: BorderSide(
-              color: borderColor,
-              width: isSelected && isThisCorrect ? borderWidth : bottomWidth,
-            ),
+            // top: BorderSide(color: borderColor, width: borderWidth),
+            // left: BorderSide(color: borderColor, width: borderWidth),
+            // right: BorderSide(color: borderColor, width: borderWidth),
+
+            // 🔥 فقط پایین متغیر است
+            bottom: BorderSide(color: borderColor, width: bottomWidth),
           ),
         ),
         alignment: Alignment.center,
@@ -392,72 +406,63 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
     );
   }
 
-  // ویجت باتم شیت موفقیت
   Widget _buildSuccessSheet() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        color: AppColors.greenLightBg,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.check_circle, color: AppColors.greenMain, size: 30),
-              SizedBox(width: 10),
-              Text(
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // --- باکس سبز ---
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 24),
+          // 🔴 بالا 60 دادیم که جا برای آواتار باز شود
+          decoration: const BoxDecoration(
+            color: AppColors.greenLightBg,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
                 "Excellent!",
                 style: TextStyle(
-                  color: AppColors.greenMain,
+                  color: Color.fromARGB(255, 88, 202, 145),
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
                 ),
               ),
+              const SizedBox(height: 8),
+              const Text(
+                "You're correct!",
+                style: TextStyle(
+                  color: Color.fromARGB(255, 88, 202, 145),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              GestureDetector(
+                onTap: onContinue,
+                child: Image.asset(
+                  'assets/images/Buttonontinue.png',
+                  width: 500,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
-          const Text(
-            "You're correct!",
-            style: TextStyle(
-              color: AppColors.greenMain,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 24),
-          // دکمه Continue
-          GestureDetector(
-            onTap: onContinue,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              decoration: BoxDecoration(
-                color: AppColors.greenMain,
-                borderRadius: BorderRadius.circular(16),
-                border: const Border(
-                  bottom: BorderSide(color: AppColors.greenDark, width: 4),
-                ),
-              ),
-              child: const Text(
-                "CONTINUE",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+
+        // --- آواتار (بیرون زده از بالا سمت چپ) ---
+        Positioned(
+          top: -35, // 🔴 این باعث بیرون زدن می‌شود
+          left: 24,
+          child: Image.asset('assets/images/avatar.png', width: 70, height: 70),
+        ),
+      ],
     );
   }
 }
