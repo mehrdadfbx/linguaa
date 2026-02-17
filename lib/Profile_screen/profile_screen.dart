@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingua/Profile_screen/EditProfileScreen.dart';
+import 'package:lingua/Profile_screen/Streak%20Calendar.dart';
 import 'package:lingua/Profile_screen/setting_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -439,9 +440,8 @@ class _ProfilesPageState extends State<ProfilesPage> {
         );
       },
     );
-  }
+  } // کارت استریک نارنجی
 
-  // کارت استریک نارنجی
   Widget _buildStreakCard(BuildContext context) {
     // گرفتن ابعاد صفحه
     final Size size = MediaQuery.of(context).size;
@@ -487,62 +487,71 @@ class _ProfilesPageState extends State<ProfilesPage> {
     final double dayHeight =
         dayWidth * 1.5; // ارتفاع 1.5 برابر عرض برای تناسب بهتر
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: cardMargin),
-      padding: EdgeInsets.all(cardPadding),
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF8B2D),
-            blurRadius: 0,
-            spreadRadius: 0,
-            offset: const Offset(0, 5),
-          ),
-        ],
-        color: const Color(0xFFFFAA20),
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "100-Day streak",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Nunito',
-                  fontSize: titleFontSize,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios,
-                color: Colors.white,
-                size: titleFontSize * 1.1,
-              ),
-            ],
-          ),
-          SizedBox(height: screenWidth * 0.025), // فاصله پویا
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: weekDays
-                .asMap()
-                .entries
-                .map(
-                  (entry) => _buildDayStreak(
-                    day: entry.value,
-                    isCompleted: entry.key < currentDayIndex, // روزهای گذشته
-                    isToday: entry.key == currentDayIndex, // امروز
-                    isFuture: entry.key > currentDayIndex, // روزهای آینده
-                    containerWidth: dayWidth,
-                    containerHeight: dayHeight,
-                    screenWidth: screenWidth,
+    return GestureDetector(
+      onTap: () {
+        // هدایت به صفحه StreakCalendar
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => StreakCalendarPage()),
+        );
+      },
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: cardMargin),
+        padding: EdgeInsets.all(cardPadding),
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFFF8B2D),
+              blurRadius: 0,
+              spreadRadius: 0,
+              offset: const Offset(0, 5),
+            ),
+          ],
+          color: const Color(0xFFFFAA20),
+          borderRadius: BorderRadius.circular(borderRadius),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "100-Day streak",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Nunito',
+                    fontSize: titleFontSize,
+                    fontWeight: FontWeight.w800,
                   ),
-                )
-                .toList(),
-          ),
-        ],
+                ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.white,
+                  size: titleFontSize * 1.1,
+                ),
+              ],
+            ),
+            SizedBox(height: screenWidth * 0.025), // فاصله پویا
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: weekDays
+                  .asMap()
+                  .entries
+                  .map(
+                    (entry) => _buildDayStreak(
+                      day: entry.value,
+                      isCompleted: entry.key < currentDayIndex, // روزهای گذشته
+                      isToday: entry.key == currentDayIndex, // امروز
+                      isFuture: entry.key > currentDayIndex, // روزهای آینده
+                      containerWidth: dayWidth,
+                      containerHeight: dayHeight,
+                      screenWidth: screenWidth,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -757,8 +766,8 @@ class _ProfilesPageState extends State<ProfilesPage> {
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                       color: Color(0xFF333333),
                       fontFamily: 'Nunito',
                     ),
@@ -855,8 +864,8 @@ class _ProfilesPageState extends State<ProfilesPage> {
       title: Text(
         text,
         style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontSize: 14,
+          fontWeight: FontWeight.w300,
           color: const Color.fromARGB(255, 7, 7, 7),
         ),
       ),
@@ -906,8 +915,8 @@ class _ProfilesPageState extends State<ProfilesPage> {
           title: const Text(
             "Support",
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
               color: Color(0xFF333333),
               fontFamily: 'Nunito',
             ),
@@ -988,8 +997,8 @@ class _ProfilesPageState extends State<ProfilesPage> {
                   child: Text(
                     "Logout",
                     style: TextStyle(
-                      fontSize: 16, // مقدار ثابت مناسب
-                      fontWeight: FontWeight.bold,
+                      fontSize: 14, // مقدار ثابت مناسب
+                      fontWeight: FontWeight.w500,
                       color: Colors.redAccent,
                       fontFamily: 'Nunito',
                     ),

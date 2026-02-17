@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Screens/SplashScreen.dart';
+import 'package:provider/provider.dart';
 import 'package:lingua/Courses_screen/ElementaryA2.dart';
 import 'package:lingua/Courses_screen/IntermediateB1.dart';
 import 'package:lingua/Courses_screen/Upper%20Intermediate%20B2.dart';
 import 'package:lingua/Courses_screen/courses_screen.dart';
+import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Profile_screen/profile_screen.dart';
 import 'package:lingua/Screens/LevelMapScreen.dart';
 import 'package:lingua/Screens/home_screen.dart';
@@ -10,8 +13,12 @@ import 'package:lingua/Screens/main_navigator.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => AvatarProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -22,20 +29,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Lingua',
-
-      // بهینه‌سازی‌های ThemeData
       theme: ThemeData(
         fontFamily: 'Nunito',
-
-        // کاهش انیمیشن‌های پیش‌فرض برای کارایی بهتر
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {
             TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
             TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
           },
         ),
-
-        // استفاده از رنگ‌های ثابت برای کاهش محاسبات
         primarySwatch: Colors.green,
         scaffoldBackgroundColor: const Color(0xFFF3F6F4),
         appBarTheme: const AppBarTheme(
@@ -43,8 +44,6 @@ class MyApp extends StatelessWidget {
           elevation: 0,
           centerTitle: false,
         ),
-
-        // بهینه‌سازی تایپوگرافی
         textTheme: const TextTheme(
           displayLarge: TextStyle(fontFamily: 'Nunito'),
           displayMedium: TextStyle(fontFamily: 'Nunito'),
@@ -56,9 +55,9 @@ class MyApp extends StatelessWidget {
           bodyMedium: TextStyle(fontFamily: 'Nunito'),
         ),
       ),
-
-      initialRoute: '/',
+      initialRoute: '/splash',
       routes: {
+        '/splash': (context) => const SplashScreen(),
         '/': (context) => const MainNavigator(),
         '/home': (context) => const HomeScreen(),
         '/courses': (context) => const CourseScreen(),
@@ -69,17 +68,6 @@ class MyApp extends StatelessWidget {
         '/level-map': (context) => const LevelMapScreen(),
         '/profile': (context) => ProfilesPage(),
       },
-
-      // فعال کردن performance overlay در حالت توسعه (اختیاری)
-      // builder: (context, child) {
-      //   return MediaQuery(
-      //     data: MediaQuery.of(context).copyWith(
-      //       // جلوگیری از تغییر سایز فونت با تنظیمات سیستم
-      //       textScaleFactor: 1.0,
-      //     ),
-      //     child: child ?? const SizedBox(),
-      //   );
-      // },
     );
   }
 }

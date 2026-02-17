@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:provider/provider.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -41,6 +43,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _nameController.addListener(() {
       setState(() => displayedName = _nameController.text);
     });
+    final provider = Provider.of<AvatarProvider>(context, listen: false);
+    selectedListIndex = provider.mainAvatarIndex;
   }
 
   // Responsive helpers (reference: 375 x 667)
@@ -74,36 +78,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: [
                 // Push content below status bar + proportional spacing
                 SizedBox(height: _h(screenHeight, 5) + statusBarHeight),
-                Positioned(
-                  child: Row(
-                    children: [
-                      SizedBox(width: _h(screenHeight, 10)),
+                Row(
+                  children: [
+                    SizedBox(width: _h(screenHeight, 10)),
 
-                      IconButton(
-                        iconSize: 20,
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: Color.fromARGB(255, 0, 0, 0),
-                        ),
-                        onPressed: () => Navigator.pop(context),
+                    IconButton(
+                      iconSize: 20,
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: Color.fromARGB(255, 0, 0, 0),
                       ),
-                      SizedBox(width: _h(screenHeight, 70)),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    SizedBox(width: _h(screenHeight, 70)),
 
-                      Text(
-                        "Edit Profile",
-                        style: TextStyle(
-                          color: const Color.fromARGB(255, 0, 0, 0),
-                          fontSize: _fs(screenWidth, 18),
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      "Edit Profile",
+                      style: TextStyle(
+                        color: const Color.fromARGB(255, 0, 0, 0),
+                        fontSize: _fs(screenWidth, 18),
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 SizedBox(height: _h(screenHeight, 0) + statusBarHeight),
 
                 _buildAvatarCard(screenWidth, screenHeight),
-                SizedBox(height: _h(screenHeight, 45)),
+                SizedBox(height: _h(screenHeight, 60)),
 
                 Padding(
                   padding: EdgeInsets.symmetric(
@@ -182,10 +184,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  // این ویجت باید داخل یک StatefulWidget باشد (یا می‌توانید آن را به Stateful تبدیل کنید)
   Widget _buildAvatarCard(double w, double h) {
+    // اگر داخل StatefulWidget هستید، selectedListIndex را در State تعریف کنید
+    // اما برای سادگی، فرض می‌کنیم که این ویجت داخل یک StatefulWidget با متغیر selectedListIndex است.
+    // (می‌توانید از ValueNotifier هم استفاده کنید)
+
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: _w(w, 16)),
-      padding: EdgeInsets.all(_w(w, 10)),
+      margin: EdgeInsets.symmetric(horizontal: _w(w, 20)),
+      padding: EdgeInsets.symmetric(horizontal: _w(w, 0), vertical: _w(w, 7)),
       decoration: BoxDecoration(
         color: AppColors.neutral0,
         borderRadius: BorderRadius.circular(_w(w, 24)),
@@ -193,57 +202,122 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(
         children: [
           // --- آواتار اصلی و نام ---
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              CircleAvatar(
-                radius: _w(w, 35),
-                backgroundImage: AssetImage(avatars[mainAvatarIndex]),
-              ),
-            ],
-          ),
-          SizedBox(height: _h(h, 2)),
-          Text(
-            displayedName.isEmpty ? "No Name" : displayedName,
-            style: TextStyle(
-              fontSize: _fs(w, 18),
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
+          Consumer<AvatarProvider>(
+            builder: (context, avatarProvider, child) {
+              return Column(
+                children: [
+                  CircleAvatar(
+                    radius: _w(w, 35),
+                    backgroundImage: AssetImage(
+                      avatars[avatarProvider.mainAvatarIndex],
+                    ),
+                  ),
+                  SizedBox(height: _h(h, 2)),
+                  Text(
+                    displayedName.isEmpty ? "No Name" : displayedName,
+                    style: TextStyle(
+                      fontSize: _fs(w, 18),
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           SizedBox(height: _h(h, 10)),
 
-          // --- ردیف آواتارهای قابل انتخاب (بدون اسکرول، با فاصله مساوی) ---
+          // --- ردیف آواتارها با نشان‌گر متحرک و انیمیشن‌های پیشرفته ---
           Container(
-            width: double.infinity, // تمام عرض کارت
-            padding: EdgeInsets.symmetric(horizontal: _w(w, 8)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(avatars.length, (index) {
-                final isSelected = index == selectedListIndex;
-                return GestureDetector(
-                  onTap: () => setState(() => selectedListIndex = index),
-                  child: Column(
-                    children: [
-                      CircleAvatar(
-                        radius: _w(w, 20),
-                        backgroundColor: const Color.fromARGB(255, 255, 23, 23),
-                        backgroundImage: AssetImage(avatars[index]),
+            width: double.infinity,
+            height: (screenHeight * 0.06).clamp(50.0, 80.0),
+            padding: EdgeInsets.symmetric(horizontal: _w(w, 15)),
+            color: Colors.grey.shade100,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final double totalWidth = constraints.maxWidth;
+                final int count = avatars.length;
+                final double avatarRadius = _w(w, 18);
+                final double avatarDiameter = 2 * avatarRadius;
+                final double indicatorWidth = _w(w, 10);
+                final double indicatorHeight = _h(h, 3);
+
+                final double spacing =
+                    (totalWidth - count * avatarDiameter) / (count + 1);
+
+                final double selectedCenter =
+                    spacing +
+                    selectedListIndex * (avatarDiameter + spacing) +
+                    avatarRadius;
+                final double selectedLeft = selectedCenter - indicatorWidth / 2;
+
+                return Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: List.generate(avatars.length, (index) {
+                          final isSelected = index == selectedListIndex;
+
+                          return InkWell(
+                            onTap: () {
+                              setState(() {
+                                selectedListIndex = index;
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(
+                              avatarRadius + 4,
+                            ),
+                            splashColor: Colors.orange.withOpacity(0.3),
+                            highlightColor: Colors.transparent,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AnimatedScale(
+                                  scale: isSelected ? 1.15 : 1.0,
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.elasticOut,
+                                  child: CircleAvatar(
+                                    radius: avatarRadius,
+                                    backgroundColor: const Color.fromARGB(
+                                      255,
+                                      255,
+                                      23,
+                                      23,
+                                    ),
+                                    backgroundImage: AssetImage(avatars[index]),
+                                  ),
+                                ),
+                                SizedBox(height: _h(h, 2)),
+                              ],
+                            ),
+                          );
+                        }),
                       ),
-                      SizedBox(height: _h(h, 2)),
-                      if (isSelected)
-                        Container(
-                          height: _h(h, 3),
-                          width: _w(w, 10),
+                    ),
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                      left: selectedLeft,
+                      top:
+                          (constraints.maxHeight / 2) + avatarRadius + _h(h, 2),
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        opacity: 1.0,
+                        child: Container(
+                          width: indicatorWidth,
+                          height: indicatorHeight,
                           decoration: BoxDecoration(
                             color: Colors.orange,
                             borderRadius: BorderRadius.circular(_w(w, 4)),
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 );
-              }),
+              },
             ),
           ),
           SizedBox(height: _h(h, 8)),
@@ -251,12 +325,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           // --- دکمه تغییر آواتار ---
           InkWell(
             onTap: () {
-              setState(() => mainAvatarIndex = selectedListIndex);
+              // دریافت provider و اعمال تغییر سراسری
+              final avatarProvider = Provider.of<AvatarProvider>(
+                context,
+                listen: false,
+              );
+              avatarProvider.changeAvatar(selectedListIndex);
+
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Avatar Updated Successfully!")),
               );
             },
-            child: Container(
+            child: SizedBox(
               width: _w(w, 165),
               height: _h(h, 29),
               child: Image.asset(

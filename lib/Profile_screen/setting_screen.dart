@@ -34,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         : screenHeight * 0.03; // ✅ افزایش از 0.02 به 0.03
 
     final double iconSize = isTablet ? 28.0 : 22.0;
-    final double fontSize = isTablet ? 18.0 : 16.0;
+    final double fontSize = isTablet ? 16.0 : 14.0;
     final double avatarRadius = isTablet ? 22.0 : 18.0;
 
     return Scaffold(
@@ -267,7 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title,
               style: TextStyle(
                 fontSize: fontSize,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 color: const Color(0xFF333333),
               ),
             ),
@@ -346,7 +346,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             'Text Size',
             style: TextStyle(
               fontSize: fontSize,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               color: const Color(0xFF333333),
             ),
           ),
