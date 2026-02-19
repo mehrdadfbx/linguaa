@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingua/Profile_screen/EditProfileScreen.dart';
 import 'package:lingua/Profile_screen/Streak%20Calendar.dart';
+import 'package:lingua/Profile_screen/UserProvider%20.dart';
+import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Profile_screen/setting_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
@@ -19,8 +22,14 @@ class ProfilesPage extends StatefulWidget {
 class _ProfilesPageState extends State<ProfilesPage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  String userName = "sobhan Rahimi";
-
+  static const List<String> avatars = [
+    'assets/SVG/Ava1.png',
+    'assets/SVG/Ava6.png',
+    'assets/SVG/Ava2.png',
+    'assets/SVG/Ava3.png',
+    'assets/SVG/Ava4.png',
+    'assets/SVG/Ava5.png',
+  ];
   // داده‌های فرضی برای ۳ کارت بالایی
   final List<String> titles = [
     "This is a title 1",
@@ -183,30 +192,35 @@ class _ProfilesPageState extends State<ProfilesPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // آواتار
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: CircleAvatar(
-                  radius: avatarRadius,
-                  backgroundColor: Colors.transparent,
-                  child: ClipOval(
-                    child: Image.asset(
-                      "assets/SVG/Ava2.png",
-                      width: avatarRadius * 2,
-                      height: avatarRadius * 2,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: Colors.white,
-                          child: const Icon(
-                            Icons.person,
-                            color: Color(0xFF19C472),
-                            size: 30,
-                          ),
-                        );
-                      },
+              Consumer<AvatarProvider>(
+                builder: (context, avatarProvider, child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: CircleAvatar(
+                      radius: avatarRadius,
+                      backgroundColor: Colors.transparent,
+                      child: ClipOval(
+                        child: Image.asset(
+                          avatars[avatarProvider
+                              .mainAvatarIndex], // مسیر صحیح آواتار
+                          width: avatarRadius * 2,
+                          height: avatarRadius * 2,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.white,
+                              child: const Icon(
+                                Icons.person,
+                                color: Color(0xFF19C472),
+                                size: 30,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
               SizedBox(width: screenWidth * 0.02),
 
@@ -219,15 +233,21 @@ class _ProfilesPageState extends State<ProfilesPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            userName,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: fontSizeTitle,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          child: Consumer<UserProvider>(
+                            builder: (context, userProvider, child) {
+                              return Text(
+                                userProvider.name.isNotEmpty
+                                    ? userProvider.name
+                                    : 'No name',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: fontSizeTitle,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              );
+                            },
                           ),
                         ),
                         SizedBox(width: screenWidth * 0.02),

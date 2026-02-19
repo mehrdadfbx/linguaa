@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Widget/RoadPainter.dart'; // مطمئن شو مسیر ایمپورت درسته
-import 'package:lingua/constants/app_colors.dart'; // مطمئن شو مسیر ایمپورت درسته
+import 'package:lingua/constants/app_colors.dart';
+import 'package:provider/provider.dart'; // مطمئن شو مسیر ایمپورت درسته
 
 class LevelMapScreen extends StatefulWidget {
   const LevelMapScreen({super.key});
@@ -372,11 +374,16 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                'assets/SVG/Profile.png',
-                width: 50,
-                height: 50,
-                fit: BoxFit.cover,
+              Consumer<AvatarProvider>(
+                builder: (context, avatarProvider, child) {
+                  return Image.asset(
+                    avatarProvider
+                        .currentAvatar, // یا مستقیماً AvatarProvider.avatars[avatarProvider.mainAvatarIndex]
+                    width: 50,
+                    height: 50,
+                    fit: BoxFit.cover,
+                  );
+                },
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -561,7 +568,6 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
 }
 
 // ... Painter Classes (HeaderCurveClipper, HeaderCurveBorderPainter) ...
-// همان کدهای قبلی خودت
 class HeaderCurveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Profile_screen/UserProvider%20.dart';
 import 'package:lingua/Screens/SplashScreen.dart';
 import 'package:provider/provider.dart';
 import 'package:lingua/Courses_screen/ElementaryA2.dart';
@@ -14,8 +15,12 @@ import 'package:lingua/Screens/main_navigator.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => AvatarProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => AvatarProvider()),
+        ChangeNotifierProvider(create: (context) => UserProvider()),
+        // اگر providerهای دیگری دارید، اینجا اضافه کنید
+      ],
       child: const MyApp(),
     ),
   );

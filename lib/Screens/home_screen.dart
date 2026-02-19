@@ -6,9 +6,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
+import 'package:lingua/Profile_screen/UserProvider%20.dart';
+import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Screens/lingoue_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 // تغییر HomeScreen به StatefulWidget برای مدیریت انیمیشن
@@ -272,16 +275,16 @@ class _HomeScreenState extends State<HomeScreen>
                       const SizedBox(width: 1), // ⭐️ استفاده از const
                       Row(
                         children: [
-                          Container(
-                            padding: EdgeInsets.all(
-                              screenWidth * 0.0001, // ⭐️ استفاده از screenWidth
-                            ),
-
-                            child: Image.asset(
-                              'assets/SVG/AvaUser.png',
-                              width: 60,
-                              height: 60,
-                            ),
+                          Consumer<AvatarProvider>(
+                            builder: (context, provider, child) {
+                              return CircleAvatar(
+                                radius: 30, // adjust as needed
+                                backgroundImage: AssetImage(
+                                  AvatarProvider.avatars[provider
+                                      .mainAvatarIndex],
+                                ),
+                              );
+                            },
                           ),
                           SizedBox(
                             width:
@@ -295,23 +298,24 @@ class _HomeScreenState extends State<HomeScreen>
                                 'Good morning.',
                                 style: TextStyle(
                                   fontFamily: 'Nunito',
-
-                                  fontSize:
-                                      screenWidth *
-                                      0.032, // ⭐️ استفاده از screenWidth
+                                  fontSize: screenWidth * 0.032,
                                   color: AppColors.neutral500,
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
-                              Text(
-                                'Hey sobhan !',
-                                style: TextStyle(
-                                  fontSize:
-                                      screenWidth *
-                                      0.042, // ⭐️ استفاده از screenWidth
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.overlay,
-                                ),
+                              // استفاده از Consumer برای گوش دادن به تغییرات نام
+                              Consumer<UserProvider>(
+                                builder: (context, userProvider, child) {
+                                  final name = userProvider.name;
+                                  return Text(
+                                    'Hey ${name.isNotEmpty ? name : 'there'} !',
+                                    style: TextStyle(
+                                      fontSize: screenWidth * 0.042,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.overlay,
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),

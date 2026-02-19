@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Profile_screen/avatar_provider.dart';
+import 'package:provider/provider.dart';
 
 class CustomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -12,8 +14,7 @@ class CustomNavBar extends StatelessWidget {
 
   Widget _buildNav(String svgAssetName, int index) {
     bool isActive = index == currentIndex;
-    bool isProfile =
-        index == 4; // چک کردن اینکه آیا این آیکون پروفایل است یا نه
+    bool isProfile = index == 4;
 
     return GestureDetector(
       onTap: () => onTap(index),
@@ -24,7 +25,6 @@ class CustomNavBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // بخش آیکون
               TweenAnimationBuilder<double>(
                 tween: Tween(end: isActive ? 1.0 : 0.0),
                 duration: const Duration(milliseconds: 300),
@@ -32,23 +32,28 @@ class CustomNavBar extends StatelessWidget {
                 builder: (context, value, child) {
                   return Transform.translate(
                     offset: Offset(0, -3 * value),
-                    child: Image.asset(
-                      'assets/SVG/$svgAssetName.png',
-                      width: 32,
-                      height: 32,
-                      // برای آیکون پروفایل همیشه رنگ null (رنگ اصلی)
-                      // برای بقیه آیکون‌ها: اگر فعال باشند سیاه، اگر نه خاکستری
-                      color: isProfile
-                          ? null // رنگ اصلی (بدون تغییر)
-                          : (isActive ? Colors.black : Colors.grey),
-                    ),
+                    child: isProfile
+                        ? Consumer<AvatarProvider>(
+                            builder: (context, provider, _) {
+                              return CircleAvatar(
+                                radius: 16,
+                                backgroundImage: AssetImage(
+                                  AvatarProvider.avatars[provider
+                                      .mainAvatarIndex],
+                                ),
+                              );
+                            },
+                          )
+                        : Image.asset(
+                            'assets/SVG/$svgAssetName.png',
+                            width: 32,
+                            height: 32,
+                            color: isActive ? Colors.black : Colors.grey,
+                          ),
                   );
                 },
               ),
-
               const SizedBox(height: 4),
-
-              // نشانگر نارنجی - برای همه آیکون‌ها نمایش داده شود
               AnimatedScale(
                 scale: isActive ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 400),

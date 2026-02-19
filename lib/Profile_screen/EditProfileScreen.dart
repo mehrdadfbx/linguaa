@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Profile_screen/UserProvider%20.dart';
 import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:provider/provider.dart';
@@ -23,28 +24,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final TextEditingController _phoneController = TextEditingController(
     text: "09199779889",
   );
-
-  final List<String> avatars = [
-    'assets/SVG/Ava1.png',
-    'assets/SVG/Ava6.png',
-    'assets/SVG/Ava2.png',
-    'assets/SVG/Ava3.png',
-    'assets/SVG/Ava4.png',
-    'assets/SVG/Ava5.png',
-  ];
-
-  int mainAvatarIndex = 2;
-  int selectedListIndex = 2;
-  String displayedName = "Sobhan Rahimi";
+  int _previewAvatarIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    // مقدار اولیه نام را از UserProvider می‌گیریم
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    _nameController.text = userProvider.name;
+
+    // هر تغییری در فیلد نام، UserProvider را به‌روز می‌کند
     _nameController.addListener(() {
-      setState(() => displayedName = _nameController.text);
+      userProvider.updateName(_nameController.text);
     });
-    final provider = Provider.of<AvatarProvider>(context, listen: false);
-    selectedListIndex = provider.mainAvatarIndex;
+
+    // مقدار اولیه آواتار از AvatarProvider
+    final avatarProvider = Provider.of<AvatarProvider>(context, listen: false);
+    _previewAvatarIndex = avatarProvider.mainAvatarIndex;
   }
 
   // Responsive helpers (reference: 375 x 667)
@@ -119,6 +115,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         hint: "Your name",
                         screenWidth: screenWidth,
                         screenHeight: screenHeight,
+                        editable: true, // optional, true by default
                       ),
                       SizedBox(height: _h(screenHeight, 8)),
                       CustomTextField(
@@ -127,6 +124,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         hint: "Username",
                         screenWidth: screenWidth,
                         screenHeight: screenHeight,
+                        editable: false, // not editable
                       ),
                       SizedBox(height: _h(screenHeight, 8)),
                       CustomTextField(
@@ -136,6 +134,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         isEmail: true,
                         screenWidth: screenWidth,
                         screenHeight: screenHeight,
+                        editable: false,
                       ),
                       SizedBox(height: _h(screenHeight, 8)),
                       CustomTextField(
@@ -145,6 +144,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         isPhone: true,
                         screenWidth: screenWidth,
                         screenHeight: screenHeight,
+                        editable: false,
                       ),
                     ],
                   ),
@@ -184,14 +184,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  // این ویجت باید داخل یک StatefulWidget باشد (یا می‌توانید آن را به Stateful تبدیل کنید)
   Widget _buildAvatarCard(double w, double h) {
-    // اگر داخل StatefulWidget هستید، selectedListIndex را در State تعریف کنید
-    // اما برای سادگی، فرض می‌کنیم که این ویجت داخل یک StatefulWidget با متغیر selectedListIndex است.
-    // (می‌توانید از ValueNotifier هم استفاده کنید)
-
     final screenHeight = MediaQuery.of(context).size.height;
-
+    final avatarProvider = Provider.of<AvatarProvider>(context, listen: false);
+    final userName = Provider.of<UserProvider>(context).name;
     return Container(
       margin: EdgeInsets.symmetric(horizontal: _w(w, 20)),
       padding: EdgeInsets.symmetric(horizontal: _w(w, 0), vertical: _w(w, 7)),
@@ -201,33 +197,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       child: Column(
         children: [
-          // --- آواتار اصلی و نام ---
-          Consumer<AvatarProvider>(
-            builder: (context, avatarProvider, child) {
-              return Column(
-                children: [
-                  CircleAvatar(
-                    radius: _w(w, 35),
-                    backgroundImage: AssetImage(
-                      avatars[avatarProvider.mainAvatarIndex],
-                    ),
-                  ),
-                  SizedBox(height: _h(h, 2)),
-                  Text(
-                    displayedName.isEmpty ? "No Name" : displayedName,
-                    style: TextStyle(
-                      fontSize: _fs(w, 18),
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
-              );
-            },
+          // --- آواتار اصلی (پیش‌نمایش) و نام ---
+          Column(
+            children: [
+              CircleAvatar(
+                radius: _w(w, 35),
+                backgroundImage: AssetImage(
+                  AvatarProvider.avatars[_previewAvatarIndex],
+                ),
+              ),
+              SizedBox(height: _h(h, 2)),
+              Text(
+                userName.isEmpty ? "No Name" : userName,
+                style: TextStyle(
+                  fontSize: _fs(w, 18),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+            ],
           ),
           SizedBox(height: _h(h, 10)),
 
-          // --- ردیف آواتارها با نشان‌گر متحرک و انیمیشن‌های پیشرفته ---
+          // --- ردیف آواتارها با نشان‌گر متحرک بر اساس پیش‌نمایش ---
           Container(
             width: double.infinity,
             height: (screenHeight * 0.06).clamp(50.0, 80.0),
@@ -236,18 +228,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final double totalWidth = constraints.maxWidth;
-                final int count = avatars.length;
+                final int count = AvatarProvider.avatars.length;
                 final double avatarRadius = _w(w, 18);
                 final double avatarDiameter = 2 * avatarRadius;
                 final double indicatorWidth = _w(w, 10);
                 final double indicatorHeight = _h(h, 3);
-
                 final double spacing =
                     (totalWidth - count * avatarDiameter) / (count + 1);
 
                 final double selectedCenter =
                     spacing +
-                    selectedListIndex * (avatarDiameter + spacing) +
+                    _previewAvatarIndex * (avatarDiameter + spacing) +
                     avatarRadius;
                 final double selectedLeft = selectedCenter - indicatorWidth / 2;
 
@@ -257,13 +248,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: List.generate(avatars.length, (index) {
-                          final isSelected = index == selectedListIndex;
+                        children: List.generate(AvatarProvider.avatars.length, (
+                          index,
+                        ) {
+                          final isSelected = index == _previewAvatarIndex;
 
                           return InkWell(
                             onTap: () {
+                              // فقط پیش‌نمایش را تغییر بده، provider هنوز تغییر نکند
                               setState(() {
-                                selectedListIndex = index;
+                                _previewAvatarIndex = index;
                               });
                             },
                             borderRadius: BorderRadius.circular(
@@ -286,7 +280,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       23,
                                       23,
                                     ),
-                                    backgroundImage: AssetImage(avatars[index]),
+                                    backgroundImage: AssetImage(
+                                      AvatarProvider.avatars[index],
+                                    ),
                                   ),
                                 ),
                                 SizedBox(height: _h(h, 2)),
@@ -322,18 +318,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           SizedBox(height: _h(h, 8)),
 
-          // --- دکمه تغییر آواتار ---
+          // --- دکمه تغییر آواتار (اعمال تغییر نهایی) ---
           InkWell(
             onTap: () {
-              // دریافت provider و اعمال تغییر سراسری
-              final avatarProvider = Provider.of<AvatarProvider>(
-                context,
-                listen: false,
-              );
-              avatarProvider.changeAvatar(selectedListIndex);
-
+              // حالا که کاربر رضایت دارد، آواتار اصلی را عوض کن
+              avatarProvider.changeAvatar(_previewAvatarIndex);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Avatar Updated Successfully!")),
+                const SnackBar(content: Text("Avatar updated successfully!")),
               );
             },
             child: SizedBox(
@@ -367,7 +358,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ],
       ),
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: () {
+          // پاک کردن تمام فیلدها
+          _nameController.clear();
+          _usernameController.clear();
+          _emailController.clear();
+          _phoneController.clear();
+
+          // به‌روزرسانی UserProvider تا نام خالی شود
+          Provider.of<UserProvider>(context, listen: false).updateName('');
+
+          // نمایش اسنک‌بار تأیید
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Account deleted')));
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFFFEBEE),
           foregroundColor: Colors.red,
@@ -397,6 +402,7 @@ class CustomTextField extends StatefulWidget {
   final bool isPhone;
   final double screenWidth;
   final double screenHeight;
+  final bool editable; // new parameter
 
   const CustomTextField({
     super.key,
@@ -407,6 +413,7 @@ class CustomTextField extends StatefulWidget {
     this.isPhone = false,
     required this.screenWidth,
     required this.screenHeight,
+    this.editable = true, // default to true
   });
 
   @override
@@ -421,7 +428,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
   void initState() {
     super.initState();
     _checkValidation();
-    widget.controller.addListener(_checkValidation);
+    if (widget.editable) {
+      widget.controller.addListener(_checkValidation);
+    }
   }
 
   void _checkValidation() {
@@ -437,13 +446,25 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final shadowColor = hasFocus || isValid
-        ? const Color(0xFF4CAF50).withOpacity(0.9)
-        : Colors.redAccent.withOpacity(0.9);
-
-    final icon = isValid ? Icons.check : Icons.close;
-    final iconColor = isValid ? const Color(0xFF4CAF50) : Colors.redAccent;
-
+    // Determine shadow color based on editability and validity
+    final Color shadowColor;
+    final IconData icon;
+    final Color iconColor;
+    if (widget.editable) {
+      // اگر فیلد خالی است => قرمز، اگر پر است => سبز (بدون توجه به فوکوس)
+      shadowColor = isValid
+          ? const Color(0xFF4CAF50).withOpacity(0.9) // سبز
+          : Colors.redAccent.withOpacity(0.9); // قرمز
+      icon = isValid ? Icons.check : Icons.close;
+      iconColor = isValid ? const Color(0xFF4CAF50) : Colors.redAccent;
+    } else {
+      // غیرقابل ویرایش: اگر خالی نباشد سبز، وگرنه خاکستری کمرنگ
+      shadowColor = isValid
+          ? const Color(0xFF4CAF50).withOpacity(0.9)
+          : Colors.grey.withOpacity(0.5);
+      icon = isValid ? Icons.check : Icons.close;
+      iconColor = isValid ? const Color(0xFF4CAF50) : Colors.grey;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -466,51 +487,59 @@ class _CustomTextFieldState extends State<CustomTextField> {
           ],
         ),
         SizedBox(height: _h(8)),
-        Focus(
-          onFocusChange: (focus) => setState(() => hasFocus = focus),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(_w(16)),
-              boxShadow: [
-                BoxShadow(
-                  color: shadowColor,
-                  blurRadius: 0,
-                  offset: Offset(0, _h(3)),
-                  spreadRadius: 0,
-                ),
-              ],
-            ),
-            child: TextField(
-              controller: widget.controller,
-              keyboardType: widget.isPhone
-                  ? TextInputType.phone
-                  : widget.isEmail
-                  ? TextInputType.emailAddress
-                  : TextInputType.text,
-              style: TextStyle(
-                fontSize: _fs(16),
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-              decoration: InputDecoration(
-                hintText: widget.hint,
-                hintStyle: TextStyle(
-                  color: Colors.grey[400],
-                  fontWeight: FontWeight.normal,
-                  fontSize: _fs(16),
-                ),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: _w(20),
-                  vertical: _h(16),
-                ),
-                suffixIcon: Icon(icon, color: iconColor, size: _w(15)),
-              ),
-            ),
-          ),
-        ),
+        // Only wrap with Focus if editable
+        widget.editable
+            ? Focus(
+                onFocusChange: (focus) => setState(() => hasFocus = focus),
+                child: _buildTextField(shadowColor, icon, iconColor),
+              )
+            : _buildTextField(shadowColor, icon, iconColor),
       ],
+    );
+  }
+
+  Widget _buildTextField(Color shadowColor, IconData icon, Color iconColor) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(_w(16)),
+        boxShadow: [
+          BoxShadow(
+            color: shadowColor,
+            blurRadius: 0,
+            offset: Offset(0, _h(3)),
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: widget.controller,
+        readOnly: !widget.editable, // make non‑editable fields read‑only
+        keyboardType: widget.isPhone
+            ? TextInputType.phone
+            : widget.isEmail
+            ? TextInputType.emailAddress
+            : TextInputType.text,
+        style: TextStyle(
+          fontSize: _fs(16),
+          fontWeight: FontWeight.bold,
+          color: widget.editable ? Colors.black87 : Colors.grey[700],
+        ),
+        decoration: InputDecoration(
+          hintText: widget.hint,
+          hintStyle: TextStyle(
+            color: Colors.grey[400],
+            fontWeight: FontWeight.normal,
+            fontSize: _fs(16),
+          ),
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: _w(20),
+            vertical: _h(16),
+          ),
+          suffixIcon: Icon(icon, color: iconColor, size: _w(15)),
+        ),
+      ),
     );
   }
 
