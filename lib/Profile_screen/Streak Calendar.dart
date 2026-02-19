@@ -1,299 +1,498 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/constants/app_colors.dart';
 
-class StreakCalendarPage extends StatefulWidget {
+class StreakCalendarPage extends StatelessWidget {
   const StreakCalendarPage({super.key});
 
   @override
-  State<StreakCalendarPage> createState() => _StreakCalendarPageState();
-}
-
-class _StreakCalendarPageState extends State<StreakCalendarPage> {
-  // Sample data for streaks - adjust as needed
-  final int currentStreak = 122;
-  final List<int> highlightedDays = [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21,
-  ]; // Days with streaks up to 21
-
-  @override
   Widget build(BuildContext context) {
-    // Get screen dimensions for responsiveness
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double screenHeight = MediaQuery.of(context).size.height;
-    final double baseFontSize = screenWidth * 0.04; // Scale font based on width
-    final double paddingScale = screenWidth * 0.05; // Responsive padding
-    final double cardHeight = screenHeight * 0.25; // Responsive card height
-    final double calendarCellSize = screenWidth / 8; // For 7 days + margin
+    final double width = MediaQuery.of(context).size.width;
+    final double padding = width * 0.05; // 5% عرض صفحه
 
     return Scaffold(
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          onPressed: () {}, // Add navigation logic if needed
-        ),
-        title: Text(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const Icon(Icons.arrow_back, color: Color(0xFF4A4A4A)),
+        title: const Text(
           'Streak Calendar',
           style: TextStyle(
-            color: Colors.black,
-            fontSize: baseFontSize * 1.2,
+            color: Color(0xFF4A4A4A),
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
-        elevation: 0,
+        centerTitle: true,
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(paddingScale),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Streak Card
-              Container(
-                height: cardHeight,
-                decoration: BoxDecoration(
-                  color: Colors.yellow[300],
-                  borderRadius: BorderRadius.circular(16),
+        child: Column(
+          children: [
+            // کارت بالای صفحه
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: padding),
+              child: _buildTopCard(width),
+            ),
+            SizedBox(height: width * 0.04),
+
+            // هشدار فریز
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: padding),
+              child: _buildFreezeAlert(width),
+            ),
+            SizedBox(height: width * 0.06),
+
+            // تقویم (بدون Expanded)
+            StreakCalendarWithSelector(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // بخش کارت بالای صفحه
+  Widget _buildTopCard(double width) {
+    return Container(
+      width: double.infinity,
+      height: width * 0.6, // 60% عرض صفحه
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage('assets/SVG/Bannerb.png'),
+          fit: BoxFit.cover,
+        ),
+        borderRadius: BorderRadius.circular(width * 0.06), // 6% عرض صفحه
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(width * 0.05), // 5% عرض صفحه
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: width * 0.05), // 5% عرض صفحه
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.015, //.5% عرض صفحه
+                    vertical: width * 0.008, // 1% عرض صفحه
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF5252),
+                    borderRadius: BorderRadius.circular(width * 0.025), // 2.5%
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.circle,
+                        size: width * 0.02,
+                        color: Colors.white,
+                      ), // 2%
+                      SizedBox(width: width * 0.015), // 1.5%
+                      Text(
+                        'Streak',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: width * 0.038, // 4.5% عرض صفحه (~18 در 400)
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Stack(
-                  children: [
-                    // Background rays or pattern - simulate with gradient or image if needed
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            colors: [Colors.yellow[200]!, Colors.yellow[400]!],
-                            center: Alignment.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Content
-                    Padding(
-                      padding: EdgeInsets.all(paddingScale * 0.5),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.whatshot,
-                                    color: Colors.red,
-                                    size: baseFontSize * 1.5,
-                                  ),
-                                  SizedBox(width: paddingScale * 0.2),
-                                  Text(
-                                    'Streak',
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: baseFontSize * 1.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                '$currentStreak Streak',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: baseFontSize * 2,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                'Streak Days',
-                                style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: baseFontSize,
-                                ),
-                              ),
-                            ],
-                          ),
-                          // Purple monster image - replace with your asset
-                          Image.network(
-                            'https://via.placeholder.com/100x100/9932CC/FFFFFF?text=Monster', // Replace with actual asset or URL
-                            width: screenWidth * 0.25,
-                            height: screenWidth * 0.25,
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Watch button
-                    Positioned(
-                      bottom: paddingScale * 0.5,
-                      left: paddingScale * 0.5,
-                      child: ElevatedButton.icon(
-                        onPressed: () {}, // Add video watch logic
-                        icon: const Icon(Icons.play_arrow, color: Colors.white),
-                        label: const Text(
-                          'Watch',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                SizedBox(height: width * 0.02), // 2%
+                Text(
+                  '122 Streak',
+                  style: TextStyle(
+                    fontSize: width * 0.07, // 7% عرض صفحه (~28 در 400)
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF424242),
+                  ),
+                ),
+                Text(
+                  'Streak Days',
+                  style: TextStyle(
+                    color: const Color(0xFF757575),
+                    fontSize: width * 0.04, // 4% عرض صفحه (~16 در 400)
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: width * 0.075), // 7.5%
+                GestureDetector(
+                  onTap: () {},
+                  child: Image.asset(
+                    'assets/SVG/Buttonw.png',
+                    height: width * 0.1, // 10% عرض صفحه
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // بخش هشدار فریز
+  Widget _buildFreezeAlert(double width) {
+    return Container(
+      padding: EdgeInsets.all(width * 0.03), // 4% عرض صفحه
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: const Color.fromARGB(255, 233, 233, 233),
+            blurRadius: 0,
+            spreadRadius: 0,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        borderRadius: BorderRadius.circular(width * 0.05), // 5% عرض صفحه
+      ),
+      child: Row(
+        children: [
+          Image.asset(
+            'assets/SVG/Dry-Ice.png',
+            width: width * 0.125, // 12.5% عرض صفحه (~50 در 400)
+            height: width * 0.125,
+          ),
+          SizedBox(width: width * 0.03), // 3%
+          Expanded(
+            child: Text(
+              "You're out of Streak \n Freezes !",
+              style: TextStyle(
+                fontSize: width * 0.0425, // 4.25% عرض صفحه (~17 در 400)
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF4A4A4A),
+              ),
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios,
+            size: width * 0.04, // 4% عرض صفحه
+            color: Colors.grey,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class StreakCalendarWithSelector extends StatefulWidget {
+  const StreakCalendarWithSelector({super.key});
+
+  @override
+  State<StreakCalendarWithSelector> createState() =>
+      _StreakCalendarWithSelectorState();
+}
+
+class _StreakCalendarWithSelectorState
+    extends State<StreakCalendarWithSelector> {
+  late DateTime _focusedMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
+  }
+
+  void _previousMonth() {
+    setState(() {
+      _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month - 1, 1);
+    });
+  }
+
+  void _nextMonth() {
+    setState(() {
+      _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 1);
+    });
+  }
+
+  String _getMonthName() {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[_focusedMonth.month - 1];
+  }
+
+  Set<DateTime> _getStreakDates(DateTime month) {
+    final lastDay = DateTime(month.year, month.month + 1, 0).day;
+    final Set<DateTime> streaks = {};
+    for (int i = 1; i <= 14; i++) {
+      streaks.add(DateTime(month.year, month.month, i));
+    }
+    for (int i = 26; i <= lastDay; i++) {
+      streaks.add(DateTime(month.year, month.month, i));
+    }
+    return streaks;
+  }
+
+  List<DateTime> _getGridDays(DateTime month) {
+    final firstDay = month;
+    int offset;
+    switch (firstDay.weekday) {
+      case 6:
+        offset = 0;
+        break; // Sat
+      case 7:
+        offset = 1;
+        break; // Sun
+      case 1:
+        offset = 2;
+        break; // Mon
+      case 2:
+        offset = 3;
+        break; // Tue
+      case 3:
+        offset = 4;
+        break; // Wed
+      case 4:
+        offset = 5;
+        break; // Thu
+      case 5:
+        offset = 6;
+        break; // Fri
+      default:
+        offset = 0;
+    }
+    final startDate = firstDay.subtract(Duration(days: offset));
+    return List.generate(42, (index) => startDate.add(Duration(days: index)));
+  }
+
+  bool _isActiveDate(DateTime date, Set<DateTime> activeDates) {
+    return activeDates.any(
+      (d) => d.year == date.year && d.month == date.month && d.day == date.day,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width;
+    final activeDates = _getStreakDates(_focusedMonth);
+    final gridDays = _getGridDays(_focusedMonth);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(
+              top: width * 0.04,
+              left: width * 0.04,
+              right: width * 0.04,
+            ),
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                'Streak Calendar',
+                style: TextStyle(
+                  fontSize: width * 0.07, // 7% عرض صفحه (~28 در 400)
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF2D3142),
                 ),
               ),
-              SizedBox(height: paddingScale * 0.5),
-              // Streak Freezes message
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: paddingScale * 0.5,
-                  vertical: paddingScale * 0.3,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(width * 0.04), // 4% عرض صفحه
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: _previousMonth,
+                  child: Icon(
+                    Icons.chevron_left,
+                    color: Colors.grey,
+                    size: width * 0.07,
+                  ), // 7%
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.blue[50],
-                  borderRadius: BorderRadius.circular(12),
+                SizedBox(width: width * 0.04), // 4%
+                Text(
+                  _getMonthName(),
+                  style: TextStyle(
+                    fontSize: width * 0.045, // 4.5% (~18 در 400)
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF4A4A4A),
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.ac_unit,
-                          color: Colors.blue,
-                          size: baseFontSize * 1.2,
-                        ),
-                        SizedBox(width: paddingScale * 0.2),
-                        Text(
-                          "You're out of Streak Freezes!",
-                          style: TextStyle(
-                            fontSize: baseFontSize,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Icon(Icons.chevron_right, color: Colors.black),
-                  ],
+                SizedBox(width: width * 0.04), // 4%
+                GestureDetector(
+                  onTap: _nextMonth,
+                  child: Icon(
+                    Icons.chevron_right,
+                    color: Colors.grey,
+                    size: width * 0.07,
+                  ),
                 ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.04), // 4%
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildWeekday('Sat', width),
+                _buildWeekday('Sun', width),
+                _buildWeekday('Mon', width),
+                _buildWeekday('Tue', width),
+                _buildWeekday('Wed', width),
+                _buildWeekday('Thu', width),
+                _buildWeekday('Fri', width),
+              ],
+            ),
+          ),
+          SizedBox(height: width * 0.04), // 4%
+          Padding(
+            padding: EdgeInsets.all(width * 0.04),
+            child: GridView.builder(
+              shrinkWrap: true, // ارتفاع بر اساس محتوا
+              physics:
+                  const NeverScrollableScrollPhysics(), // بدون اسکرول داخلی
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                mainAxisSpacing: width * 0.03,
+                crossAxisSpacing: 0,
+                childAspectRatio: 1.8,
               ),
-              SizedBox(height: paddingScale),
-              // Calendar Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Streak Calendar',
+              itemCount: gridDays.length,
+              itemBuilder: (context, index) {
+                final date = gridDays[index];
+                final isCurrentMonth = date.month == _focusedMonth.month;
+                final isActive = _isActiveDate(date, activeDates);
+                final isInactiveInMonth = !isActive && isCurrentMonth;
+
+                BorderRadius? borderRadius;
+                Border? customBorder;
+
+                if (isActive) {
+                  final leftActive =
+                      index % 7 != 0 &&
+                      _isActiveDate(gridDays[index - 1], activeDates);
+                  final rightActive =
+                      index % 7 != 6 &&
+                      index < gridDays.length - 1 &&
+                      _isActiveDate(gridDays[index + 1], activeDates);
+
+                  if (!leftActive && !rightActive) {
+                    borderRadius = BorderRadius.circular(width * 0.05); // 5%
+                  } else if (!leftActive) {
+                    borderRadius = BorderRadius.horizontal(
+                      left: Radius.circular(width * 0.05),
+                    );
+                  } else if (!rightActive) {
+                    borderRadius = BorderRadius.horizontal(
+                      right: Radius.circular(width * 0.05),
+                    );
+                  } else {
+                    borderRadius = BorderRadius.zero;
+                  }
+
+                  customBorder = Border(
+                    left: leftActive
+                        ? BorderSide.none
+                        : const BorderSide(color: Color(0xFF424242), width: 1),
+                    right: rightActive
+                        ? BorderSide.none
+                        : const BorderSide(color: Color(0xFF424242), width: 1),
+                    top: const BorderSide(color: Color(0xFF424242), width: 1),
+                    bottom: const BorderSide(
+                      color: Color(0xFF424242),
+                      width: 1,
+                    ),
+                  );
+                } else if (isInactiveInMonth) {
+                  final leftInactive =
+                      index % 7 != 0 &&
+                      !_isActiveDate(gridDays[index - 1], activeDates) &&
+                      gridDays[index - 1].month == _focusedMonth.month;
+                  final rightInactive =
+                      index % 7 != 6 &&
+                      index < gridDays.length - 1 &&
+                      !_isActiveDate(gridDays[index + 1], activeDates) &&
+                      gridDays[index + 1].month == _focusedMonth.month;
+
+                  if (!leftInactive && !rightInactive) {
+                    borderRadius = BorderRadius.circular(width * 0.05); // 5%
+                  } else if (!leftInactive) {
+                    borderRadius = BorderRadius.horizontal(
+                      left: Radius.circular(width * 0.05),
+                    );
+                  } else if (!rightInactive) {
+                    borderRadius = BorderRadius.horizontal(
+                      right: Radius.circular(width * 0.05),
+                    );
+                  } else {
+                    borderRadius = BorderRadius.zero;
+                  }
+                  customBorder = null;
+                } else {
+                  borderRadius = BorderRadius.zero;
+                  customBorder = null;
+                }
+
+                Color backgroundColor;
+                if (isActive) {
+                  backgroundColor = const Color(0xFFFFB74D);
+                } else if (isInactiveInMonth) {
+                  backgroundColor = const Color.fromARGB(255, 247, 240, 211);
+                } else {
+                  backgroundColor = Colors.transparent;
+                }
+
+                return Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: borderRadius,
+                    border: customBorder,
+                  ),
+                  child: Text(
+                    date.day.toString(),
                     style: TextStyle(
-                      fontSize: baseFontSize * 1.2,
+                      fontSize: width * 0.04, // 4% (~16 در 400)
+                      color: isCurrentMonth
+                          ? const Color(0xFF424242)
+                          : Colors.grey,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Row(
-                    children: [
-                      Text(
-                        'November',
-                        style: TextStyle(fontSize: baseFontSize),
-                      ),
-                      const Icon(Icons.expand_more),
-                    ],
-                  ),
-                ],
-              ),
-              SizedBox(height: paddingScale * 0.5),
-              // Weekday headers
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']
-                    .map(
-                      (day) => SizedBox(
-                        width: calendarCellSize,
-                        child: Center(
-                          child: Text(
-                            day,
-                            style: TextStyle(
-                              fontSize: baseFontSize * 0.8,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-              // Calendar Grid - 5 rows as in the image
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  childAspectRatio: 1,
-                  mainAxisSpacing: paddingScale * 0.1,
-                  crossAxisSpacing: paddingScale * 0.1,
-                ),
-                itemCount: 35, // 5 weeks x 7 days
-                itemBuilder: (context, index) {
-                  // Calculate day number - starting from 1
-                  int day = index + 1;
-                  bool isHighlighted = highlightedDays.contains(day);
-                  bool isFuture = day > 21; // Assuming current up to 21
-                  Color bgColor = isHighlighted
-                      ? Colors.yellow[100]!
-                      : Colors.transparent;
-                  Color textColor = isFuture ? Colors.grey : Colors.black;
-
-                  // For days beyond November (31+), show next month's days
-                  if (day > 31) {
-                    day = day - 31;
-                  }
-
-                  return GestureDetector(
-                    onTap: () {}, // Add interaction if needed
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: bgColor,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '$day',
-                          style: TextStyle(
-                            fontSize: baseFontSize,
-                            color: textColor,
-                            fontWeight: isHighlighted
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                );
+              },
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeekday(String text, double width) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: Colors.grey,
+        fontSize: width * 0.035, // 3.5% (~14 در 400)
+        fontWeight: FontWeight.w500,
       ),
     );
   }
