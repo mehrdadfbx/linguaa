@@ -360,7 +360,6 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
     Color borderColor = AppColors.neutral200;
     Color textColor = AppColors.textMain;
 
-    double borderWidth = 2.0;
     double bottomWidth = 4.0; // حالت عادی سه‌بعدی
 
     if (isSelected) {
