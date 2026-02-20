@@ -1081,8 +1081,7 @@ class OverlapBannerCard extends StatelessWidget {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) =>
-                                            const VocabLearnPage(),
+                                        builder: (context) => VocabLearnPage(),
                                       ),
                                     );
                                   },

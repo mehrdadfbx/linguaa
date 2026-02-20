@@ -17,6 +17,7 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
   final stt.SpeechToText _speech = stt.SpeechToText();
   final FlutterTts _tts = FlutterTts();
 
+  bool _isWrong = false;
   bool _speechInitialized = false;
   bool _isListening = false;
   String _recognizedWords = '';
@@ -57,6 +58,7 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
     setState(() {
       _recognizedWords = '';
       _isListening = true;
+      _isWrong = false;
     });
 
     // شروع ضبط
@@ -102,6 +104,9 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
     if (sim >= 0.70) {
       _showResultSheet(_buildSuccessSheet());
     } else {
+      setState(() {
+        _isWrong = true;
+      });
       _showResultSheet(_buildErrorSheet());
     }
   }
@@ -544,12 +549,14 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
                       padding: const EdgeInsets.all(12),
                       child: _isListening
                           ? Image.asset(
-                              'assets/images/ButtonVoiceCorrect.png', // عکس حالت ضبط (قرمز یا انیمیشن)
+                              'assets/images/ButtonVoiceCorrect.png',
                               fit: BoxFit.cover,
                             )
-                          : Image.asset(
-                              'assets/images/ButtonVoice1.png',
-                            ), // عکس حالت عادی
+                          : _isWrong
+                          ? Image.asset(
+                              'assets/images/ButtonVoiceWrong.png', // عکس قرمز مخصوص خطا
+                            )
+                          : Image.asset('assets/images/ButtonVoice1.png'),
                     ),
                   ),
 

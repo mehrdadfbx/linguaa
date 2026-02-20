@@ -1,9 +1,6 @@
-import 'dart:async'; // برای استفاده از تایمر
+// برای استفاده از تایمر
 import 'package:flutter/material.dart';
 import 'package:lingua/constants/app_colors.dart';
-import 'package:lingua/courses_step/ApplePage.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
-import 'package:string_similarity/string_similarity.dart';
 
 class TestAntPage extends StatefulWidget {
   const TestAntPage({super.key});
