@@ -4,6 +4,7 @@ import 'package:lingua/constants/app_colors.dart';
 import 'package:lingua/courses_step/ApplePage.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:string_similarity/string_similarity.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 class VocabLearnPage extends StatefulWidget {
   const VocabLearnPage({super.key});
@@ -14,6 +15,7 @@ class VocabLearnPage extends StatefulWidget {
 
 class _VocabLearnPageState extends State<VocabLearnPage> {
   final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _tts = FlutterTts();
 
   bool _speechInitialized = false;
   bool _isListening = false;
@@ -26,6 +28,18 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
   void initState() {
     super.initState();
     _initSpeech();
+    _initTts();
+  }
+
+  Future<void> _initTts() async {
+    await _tts.setLanguage("en-US");
+    await _tts.setSpeechRate(0.5); // سرعت طبیعی
+    await _tts.setPitch(1.0); // تن صدا
+  }
+
+  Future<void> _speakWord() async {
+    await _tts.stop(); // اگر در حال پخش بود، قطع شود
+    await _tts.speak(_correctWord);
   }
 
   Future<void> _initSpeech() async {
@@ -67,17 +81,15 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
   }
 
   Future<void> _stopAndCheck() async {
+    _showResultSheet(_buildnotLessenSheet());
+
     await _speech.stop();
     if (!mounted) return;
 
     setState(() => _isListening = false);
 
     if (_recognizedWords.trim().isEmpty) {
-      _showSnackBar(
-        message: "صدایی شنیده نشد، دوباره تلاش کنید",
-        color: Colors.grey,
-        isSuccess: false,
-      );
+      _buildnotLessenSheet();
       return;
     }
 
@@ -88,66 +100,217 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
 
     // اگر شباهت بالای ۷۰ درصد بود
     if (sim >= 0.70) {
-      _showSnackBar(
-        message: "عالی بود! تلفظ درست ✓",
-        color: Colors.green,
-        isSuccess: true, // فلگ موفقیت برای نمایش دکمه ادامه
-      );
+      _showResultSheet(_buildSuccessSheet());
     } else {
-      _showSnackBar(
-        message: "نیاز به تمرین: شنیده شد '$_recognizedWords'",
-        color: Colors.redAccent,
-        isSuccess: false,
-      );
+      _showResultSheet(_buildErrorSheet());
     }
   }
 
-  // اسنک‌بار پیشرفته با قابلیت دکمه "ادامه"
-  void _showSnackBar({
-    required String message,
-    required Color color,
-    required bool isSuccess,
-  }) {
-    // پاک کردن اسنک‌بارهای قبلی تا سریع‌ پیام جدید بیاید
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  void _showResultSheet(Widget child) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => child,
+    );
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(fontFamily: 'Nunito', fontSize: 16),
-                textAlign: TextAlign.right,
-              ),
+  void onContinue() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const VocabLearnPageApple()),
+    );
+    // اینجا می‌توانید به صفحه بعد بروید
+    setState(() {});
+  }
+
+  Widget _buildnotLessenSheet() {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: const BoxDecoration(
+            color: Color.fromARGB(255, 58, 71, 65),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
             ),
-          ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Perfect!",
+                style: TextStyle(
+                  color: Color.fromARGB(255, 77, 77, 77),
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Your pronunciation is correct.",
+                style: TextStyle(
+                  color: Color.fromARGB(255, 77, 77, 77),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              GestureDetector(
+                onTap: onContinue,
+                child: Image.asset(
+                  'assets/images/Buttonontinue.png',
+                  // fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Row(mainAxisAlignment: MainAxisAlignment.center),
+                ),
+              ),
+            ],
+          ),
         ),
-        backgroundColor: color,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-        duration: isSuccess
-            ? const Duration(seconds: 6)
-            : const Duration(seconds: 3), // اگر موفق بود بیشتر بماند
-        action: isSuccess
-            ? SnackBarAction(
-                label: 'ادامه >',
-                textColor: Colors.white,
-                backgroundColor: Colors.white.withOpacity(0.3),
-                onPressed: () {
-                  // نویگیشن به صفحه بعد
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const VocabLearnPageApple(),
-                    ),
-                  );
-                },
-              )
-            : null,
-      ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // اسنک‌بار پیشرفته با قابلیت دکمه "ادامه"
+  Widget _buildSuccessSheet() {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: const BoxDecoration(
+            color: Color(0xFFE8F9F1),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Perfect!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Your pronunciation is correct.",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              GestureDetector(
+                onTap: onContinue,
+                child: Image.asset(
+                  'assets/images/Buttonontinue.png',
+                  // fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Row(mainAxisAlignment: MainAxisAlignment.center),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildErrorSheet() {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: const BoxDecoration(
+            color: Color(0xFFFFF0F0), // رنگ صورتی ملایم پس‌زمینه
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Almost!",
+                style: TextStyle(
+                  color: Color(0xFFEE544A),
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Please try again.",
+                style: TextStyle(
+                  color: Color(0xFFEE544A),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              // دکمه Continue قرمز
+              GestureDetector(
+                onTap: onContinue,
+                child: Image.asset(
+                  'assets/images/ButtonontinueRed.png',
+                  // fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Row(mainAxisAlignment: MainAxisAlignment.center),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
+          ),
+        ),
+      ],
     );
   }
 
@@ -160,9 +323,6 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // const SizedBox(height: 16),
-            // --- Header: Close Button + Progress Bar ---
-            // (بدون تغییر نسبت به کد شما)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 0),
               child: Container(
@@ -412,7 +572,13 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
                         ),
                       ),
                       const SizedBox(width: 20),
-                      Image.asset('assets/images/btn_speak.png', height: 65),
+                      GestureDetector(
+                        onTap: _speakWord,
+                        child: Image.asset(
+                          'assets/images/btn_speak.png',
+                          height: 65,
+                        ),
+                      ),
                       const SizedBox(width: 20),
                       Image.asset('assets/images/btn_slow.png', height: 65),
                     ],
@@ -429,6 +595,7 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
   @override
   void dispose() {
     _speech.cancel(); // متوقف کردن لیسنر هنگام خروج
+    _tts.stop();
     super.dispose();
   }
 }
