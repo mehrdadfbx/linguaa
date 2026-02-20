@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/courses_step/testAntPage.dart';
 import '../constants/app_colors.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
@@ -60,6 +61,10 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
   }
 
   void onContinue() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const TestAntPage()),
+    );
     // اینجا می‌توانید به صفحه بعد بروید
     setState(() {
       selectedOption = null;
@@ -308,8 +313,10 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
 
   Widget _buildHeader(Size size) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      height: size.height * 0.07,
+      padding: EdgeInsets.only(left: 16, right: 16),
+      width: MediaQuery.of(context).size.width,
+      height: MediaQuery.of(context).size.height * 0.07,
+      color: AppColors.neutral0,
       child: Row(
         children: [
           // دکمه بستن
