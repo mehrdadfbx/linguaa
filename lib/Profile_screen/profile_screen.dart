@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lingua/Profile_screen/EditProfileScreen.dart';
 import 'package:lingua/Profile_screen/Streak%20Calendar.dart';
+import 'package:lingua/Profile_screen/Subscription.dart';
 import 'package:lingua/Profile_screen/UserProvider%20.dart';
 import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Profile_screen/setting_screen.dart';
@@ -167,7 +168,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
     final double fontSizeTitle = screenWidth > 400 ? 18 : 16;
     final double fontSizeId = screenWidth > 400 ? 14 : 12;
     final double iconSize = screenWidth > 400 ? 34 : 32;
-    final double progressHeight = screenWidth > 400 ? 8 : 6;
     final double borderRadius = screenWidth > 400 ? 24 : 24;
 
     return Container(
@@ -311,71 +311,55 @@ class _ProfilesPageState extends State<ProfilesPage> {
           SizedBox(height: screenHeight * 0.01),
 
           // ردیف اشتراک و progress bar
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // آیکون و متن اشتراک
-                  Expanded(
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: iconSize,
-                          height: iconSize,
-                          child: Image.asset(
-                            'assets/SVG/medalstar.png',
-                            color: Colors.white,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
-                                Icons.star,
-                                color: Colors.white,
-                              );
-                            },
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.02),
-                        Expanded(
-                          child: Text(
-                            "Subscription (12 Days)",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontFamily: 'Nunito',
-                              fontWeight: FontWeight.w700,
-                              fontSize: screenWidth > 400 ? 16 : 14,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: screenWidth * 0.02),
-                  const Icon(
-                    Icons.arrow_forward,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ],
-              ),
-
-              SizedBox(height: screenHeight * 0.01),
-
-              // Progress bar
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  value: 0.5,
-                  backgroundColor: Colors.white.withOpacity(0.3),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color.fromARGB(255, 240, 216, 0),
-                  ),
-                  minHeight: progressHeight,
+          // بعد از Divider و SizedBox(height: screenHeight * 0.01)
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SubscriptionScreen(), // صفحه مقصد
                 ),
-              ),
-            ],
+              );
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // محتوای سمت چپ (آیکون + متن اشتراک)
+                Expanded(
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: iconSize,
+                        height: iconSize,
+                        child: Image.asset(
+                          'assets/SVG/medalstar.png',
+                          color: Colors.white,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(Icons.star, color: Colors.white);
+                          },
+                        ),
+                      ),
+                      SizedBox(width: screenWidth * 0.02),
+                      Expanded(
+                        child: Text(
+                          "Subscription (12 Days)",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'Nunito',
+                            fontWeight: FontWeight.w700,
+                            fontSize: screenWidth > 400 ? 16 : 14,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: screenWidth * 0.02),
+                const Icon(Icons.arrow_forward, color: Colors.white, size: 24),
+              ],
+            ),
           ),
         ],
       ),

@@ -12,9 +12,7 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  final TextEditingController _nameController = TextEditingController(
-    text: "Sobhan Rahimi",
-  );
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController(
     text: "34356789",
   );
@@ -25,22 +23,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     text: "09199779889",
   );
   int _previewAvatarIndex = 0;
+  late String _previewName;
 
   @override
   void initState() {
     super.initState();
-    // مقدار اولیه نام را از UserProvider می‌گیریم
     final userProvider = Provider.of<UserProvider>(context, listen: false);
-    _nameController.text = userProvider.name;
+    _previewName = userProvider.name; // مقدار اولیه از Provider
+    _nameController.text = _previewName;
 
-    // هر تغییری در فیلد نام، UserProvider را به‌روز می‌کند
+    // listener برای به‌روزرسانی _previewName هنگام تایپ
     _nameController.addListener(() {
-      userProvider.updateName(_nameController.text);
+      setState(() {
+        _previewName = _nameController.text;
+      });
     });
 
-    // مقدار اولیه آواتار از AvatarProvider
     final avatarProvider = Provider.of<AvatarProvider>(context, listen: false);
     _previewAvatarIndex = avatarProvider.mainAvatarIndex;
+  }
+
+  @override
+  void dispose() {
+    _nameController
+        .dispose(); // پاکسازی کنترلر (listenerها به طور خودکار حذف می‌شوند)
+    super.dispose();
   }
 
   // Responsive helpers (reference: 375 x 667)
@@ -187,7 +194,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildAvatarCard(double w, double h) {
     final screenHeight = MediaQuery.of(context).size.height;
     final avatarProvider = Provider.of<AvatarProvider>(context, listen: false);
-    final userName = Provider.of<UserProvider>(context).name;
+    final userName = _previewName;
     return Container(
       margin: EdgeInsets.symmetric(horizontal: _w(w, 20)),
       padding: EdgeInsets.symmetric(horizontal: _w(w, 0), vertical: _w(w, 7)),
@@ -321,8 +328,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           // --- دکمه تغییر آواتار (اعمال تغییر نهایی) ---
           InkWell(
             onTap: () {
-              // حالا که کاربر رضایت دارد، آواتار اصلی را عوض کن
               avatarProvider.changeAvatar(_previewAvatarIndex);
+              // ۲. تغییر نام در UserProvider
+              context.read<UserProvider>().updateName(_previewName);
+
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Avatar updated successfully!")),
               );

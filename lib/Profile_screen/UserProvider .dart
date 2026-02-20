@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 class UserProvider extends ChangeNotifier {
-  String _name =
-      'danyal'; // initial value – could be loaded from SharedPreferences etc.
+  String _name = 'danyal';
 
   String get name => _name;
 

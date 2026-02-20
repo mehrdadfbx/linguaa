@@ -352,7 +352,7 @@ class _StreakCalendarWithSelectorState
           ),
           SizedBox(height: width * 0.04),
           // Swipeable calendar pages
-          Container(
+          SizedBox(
             height: totalHeight,
             child: PageView.builder(
               controller: _pageController,
