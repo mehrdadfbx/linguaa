@@ -1,6 +1,7 @@
 // برای استفاده از تایمر
 import 'package:flutter/material.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:lingua/courses_step/LessonPage.dart';
 
 class TestAntPage extends StatefulWidget {
   const TestAntPage({super.key});
@@ -51,7 +52,10 @@ class _TestAntPageState extends State<TestAntPage> {
   }
 
   void onContinue() {
-    // اینجا می‌توانید به صفحه بعد بروید
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const LessonScreen()),
+    );
     setState(() {
       selectedOption = null;
       isCorrect = false;

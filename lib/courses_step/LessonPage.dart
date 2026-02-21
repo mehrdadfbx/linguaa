@@ -1,0 +1,448 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lingua/constants/app_colors.dart';
+
+class LessonScreen extends StatefulWidget {
+  const LessonScreen({Key? key}) : super(key: key);
+
+  @override
+  State<LessonScreen> createState() => _LessonScreenState();
+}
+
+class _LessonScreenState extends State<LessonScreen> {
+  final FlutterTts flutterTts = FlutterTts();
+
+  final String lessonText =
+      "Present Continuous Tense. "
+      "We use Present Continuous to talk about actions happening right now. "
+      "Example: It is raining at the moment. "
+      "We can also use it for temporary actions. "
+      "Example: I am living in Dubai these days.";
+
+  int get totalLength => lessonText.length;
+
+  bool isPlaying = false;
+  bool isPaused = false;
+  bool _isMuted = false;
+  double progress = 0.0;
+  int currentCharIndex = 0;
+  double playbackSpeed = 1.0;
+  final List<double> availableSpeeds = [0.5, 1.0, 1.5, 2.0];
+  bool _isManualStop = false;
+
+  List<String> words = [];
+  List<int> wordStartIndices = [];
+  int currentWordIndex = 0;
+  int _spokenFrom = 0;
+
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _splitIntoWords();
+    initTts();
+  }
+
+  void _splitIntoWords() {
+    words.clear();
+    wordStartIndices.clear();
+    final regex = RegExp(r"\b[\w']+\b");
+    for (final match in regex.allMatches(lessonText)) {
+      words.add(match.group(0)!);
+      wordStartIndices.add(match.start);
+    }
+  }
+
+  int _findCurrentWordIndex(int position) {
+    if (position <= 0 || wordStartIndices.isEmpty) return 0;
+    for (int i = wordStartIndices.length - 1; i >= 0; i--) {
+      if (wordStartIndices[i] <= position) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  void initTts() async {
+    await flutterTts.setLanguage("en-US");
+    await flutterTts.setPitch(1.0);
+    await flutterTts.setSpeechRate(0.5);
+    await flutterTts.setVolume(1.0);
+
+    flutterTts.setStartHandler(() {
+      setState(() {
+        isPlaying = true;
+        isPaused = false;
+      });
+    });
+
+    flutterTts.setCompletionHandler(() {
+      if (!_isManualStop) {
+        setState(() {
+          isPlaying = false;
+          isPaused = false;
+          progress = 1.0;
+          currentCharIndex = totalLength;
+          currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
+          _scrollToCurrentWord();
+        });
+      }
+    });
+
+    flutterTts.setProgressHandler((text, start, end, word) {
+      setState(() {
+        int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
+        progress = absoluteEnd / totalLength;
+        currentCharIndex = absoluteEnd;
+        currentWordIndex = _findCurrentWordIndex(absoluteEnd);
+        _scrollToCurrentWord();
+      });
+    });
+
+    flutterTts.setErrorHandler((msg) {
+      if (!_isManualStop) {
+        setState(() {
+          isPlaying = false;
+          isPaused = false;
+        });
+      }
+    });
+  }
+
+  void _scrollToCurrentWord() {
+    if (_scrollController.hasClients &&
+        currentWordIndex < wordStartIndices.length) {
+      // Approximate position: divide by totalLength to get relative offset
+      double position =
+          (wordStartIndices[currentWordIndex] / totalLength) *
+          _scrollController.position.maxScrollExtent;
+      _scrollController.animateTo(
+        position,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    flutterTts.stop();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _play() async {
+    if (currentCharIndex >= totalLength) {
+      currentCharIndex = 0;
+      progress = 0.0;
+      currentWordIndex = 0;
+    }
+    _spokenFrom = currentCharIndex;
+    String textToSpeak = lessonText.substring(currentCharIndex);
+    await flutterTts.speak(textToSpeak);
+  }
+
+  Future<void> _pause() async {
+    await flutterTts.pause();
+    setState(() {
+      isPlaying = false;
+      isPaused = true;
+    });
+  }
+
+  Future<void> _seekTo(double value) async {
+    int newIndex = (totalLength * value).round().clamp(0, totalLength);
+    bool wasPlaying = isPlaying || isPaused;
+    if (isPlaying || isPaused) {
+      _isManualStop = true;
+      await flutterTts.stop();
+      await Future.delayed(const Duration(milliseconds: 50));
+      _isManualStop = false;
+    }
+    setState(() {
+      progress = value;
+      currentCharIndex = newIndex;
+      currentWordIndex = _findCurrentWordIndex(newIndex);
+      isPlaying = false;
+      isPaused = false;
+    });
+    _scrollToCurrentWord();
+    if (wasPlaying) {
+      await Future.delayed(const Duration(milliseconds: 100));
+      await _play();
+    }
+  }
+
+  void _toggleSpeed() async {
+    int currentIndex = availableSpeeds.indexOf(playbackSpeed);
+    int nextIndex = (currentIndex + 1) % availableSpeeds.length;
+    double newSpeed = availableSpeeds[nextIndex];
+    double ttsRate = newSpeed * 0.4;
+    await flutterTts.setSpeechRate(ttsRate);
+    setState(() {
+      playbackSpeed = newSpeed;
+    });
+  }
+
+  Future<void> _toggleMute() async {
+    setState(() {
+      _isMuted = !_isMuted;
+    });
+    await flutterTts.setVolume(_isMuted ? 0.0 : 1.0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: const Color(0xFFF7F9FA),
+      extendBody: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const Icon(Icons.arrow_back, color: Colors.black87),
+        title: const Text(
+          'Present Continuous Tense',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  0,
+                  20,
+                  MediaQuery.of(context).padding.bottom + 150,
+                ),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    _buildHeaderCard(),
+                    const SizedBox(height: 50),
+                    _buildTextContent(),
+                    const SizedBox(height: 10), // fix 2px overflow issue
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: _buildFab(),
+      bottomNavigationBar: _buildTtsPlayer(),
+    );
+  }
+
+  Widget _buildHeaderCard() {
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          height: 200,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            image: const DecorationImage(
+              image: AssetImage('assets/images/StracktuerPage.png'),
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -25,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 15),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: const [
+                BoxShadow(color: Colors.black12, blurRadius: 10),
+              ],
+            ),
+            child: const Text(
+              'Structure : "to be" + verb + "ing"',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                fontFamily: 'Nunito',
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTextContent() {
+    return _buildHighlightedText();
+  }
+
+  Widget _buildHighlightedText() {
+    if (words.isEmpty) {
+      return const Text("Loading text...");
+    }
+
+    List<TextSpan> spans = [];
+    int lastEnd = 0;
+
+    for (int i = 0; i < words.length; i++) {
+      int start = wordStartIndices[i];
+
+      if (start > lastEnd) {
+        spans.add(
+          TextSpan(
+            text: lessonText.substring(lastEnd, start),
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.black87,
+              height: 1.4,
+              fontFamily: 'Nunito',
+            ),
+          ),
+        );
+      }
+
+      bool isCurrent = (i == currentWordIndex);
+      spans.add(
+        TextSpan(
+          text: words[i],
+          style: TextStyle(
+            fontSize: 16,
+            color: isCurrent ? Colors.orange : Colors.black87,
+            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+            height: 1.4,
+            fontFamily: 'Nunito',
+          ),
+        ),
+      );
+
+      lastEnd = start + words[i].length;
+    }
+
+    if (lastEnd < lessonText.length) {
+      spans.add(
+        TextSpan(
+          text: lessonText.substring(lastEnd),
+          style: const TextStyle(
+            fontSize: 16,
+            color: Colors.black87,
+            height: 1.4,
+            fontFamily: 'Nunito',
+          ),
+        ),
+      );
+    }
+
+    return RichText(text: TextSpan(children: spans));
+  }
+
+  Widget _buildTtsPlayer() {
+    return BottomAppBar(
+      shape: const CircularNotchedRectangle(),
+      notchMargin: 6,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          height: 74,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                height: 28,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: Icon(
+                        _isMuted ? Icons.volume_off : Icons.volume_up,
+                        color: Colors.grey[700],
+                        size: 22,
+                      ),
+                      onPressed: _toggleMute,
+                    ),
+                    GestureDetector(
+                      onTap: _toggleSpeed,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.orange, width: 1.5),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          "${playbackSpeed}x",
+                          style: const TextStyle(
+                            color: Colors.orange,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                height: 26,
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 3,
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                    ),
+                  ),
+                  child: Slider(
+                    value: progress,
+                    min: 0,
+                    max: 1,
+                    activeColor: Colors.orange,
+                    inactiveColor: Colors.orange.withOpacity(0.25),
+                    onChanged: _seekTo,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFab() {
+    return FloatingActionButton(
+      backgroundColor: Colors.white,
+      elevation: 6,
+      shape: const CircleBorder(),
+      onPressed: () {
+        if (isPlaying) {
+          _pause();
+        } else {
+          _play();
+        }
+      },
+      child: Icon(
+        isPlaying ? Icons.pause : Icons.play_arrow,
+        color: Colors.green,
+        size: 32,
+      ),
+    );
+  }
+}
