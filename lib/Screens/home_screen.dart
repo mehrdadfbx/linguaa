@@ -6,12 +6,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
+import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Screens/Daily%20magazine.dart';
 import 'package:lingua/Screens/Notifications.dart';
 import 'package:lingua/Screens/lingoue_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:lingua/courses_step/had_better.dart';
+import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 // تغییر HomeScreen به StatefulWidget برای مدیریت انیمیشن
@@ -26,8 +28,18 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   final List<Animation<double>> _itemAnimations = [];
-  final int _totalItems = 5; // تعداد آیتم‌های اصلی
+  final int _totalItems = 5;
   bool _isAnimationCompleted = false;
+
+  static const List<String> avatars = [
+    'assets/SVG/Ava1.png',
+    'assets/SVG/Ava6.png',
+    'assets/SVG/Ava2.png',
+    'assets/SVG/Ava3.png',
+    'assets/SVG/Ava4.png',
+    'assets/SVG/Ava5.png',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -35,25 +47,19 @@ class _HomeScreenState extends State<HomeScreen>
       duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
-    // ⭐️⭐️ کد کامل ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
-    // در بخش initState
+
     for (int i = 0; i < _totalItems; i++) {
       _itemAnimations.add(
         CurvedAnimation(
           parent: _animationController,
-          // ایجاد تأخیر پله‌ای (Staggered Animation)
           curve: Interval(
-            (i * 0.1).clamp(0.0, 1.0), // شروع هر آیتم با ۱۰ درصد فاصله
-            ((i * 0.1) + 0.5).clamp(
-              0.0,
-              1.0,
-            ), // طول انیمیشن هر آیتم ۵۰ درصد زمان کل
-            curve: Curves.easeOutCubic, // روان‌ترین منحنی برای حرکت ورودی
+            (i * 0.1).clamp(0.0, 1.0),
+            ((i * 0.1) + 0.5).clamp(0.0, 1.0),
+            curve: Curves.easeOutCubic,
           ),
         ),
       );
     }
-    // ⭐️⭐️ پایان کد ایجاد انیمیشن‌های آیتم‌ها ⭐️⭐️
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _animationController.forward().then((value) {
         if (mounted) {
@@ -275,16 +281,31 @@ class _HomeScreenState extends State<HomeScreen>
                       const SizedBox(width: 1), // ⭐️ استفاده از const
                       Row(
                         children: [
-                          Container(
-                            padding: EdgeInsets.all(
-                              screenWidth * 0.0001, // ⭐️ استفاده از screenWidth
-                            ),
-
-                            child: Image.asset(
-                              'assets/SVG/AvaUser.png',
-                              width: 60,
-                              height: 60,
-                            ),
+                          Consumer<AvatarProvider>(
+                            builder: (context, avatarProvider, child) {
+                              return Container(
+                                padding: EdgeInsets.all(
+                                  screenWidth *
+                                      0.0001, // ⭐️ استفاده از screenWidth
+                                ),
+                                child: Image.asset(
+                                  avatars[avatarProvider
+                                      .mainAvatarIndex], // مسیر آواتار از پروایدر
+                                  width: 60,
+                                  height: 60,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      color: Colors.white,
+                                      child: const Icon(
+                                        Icons.person,
+                                        color: Color(0xFF19C472),
+                                        size: 30,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              );
+                            },
                           ),
                           SizedBox(
                             width:

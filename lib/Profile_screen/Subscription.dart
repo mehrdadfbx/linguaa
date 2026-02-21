@@ -81,7 +81,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     double s(double size) => size * scale;
 
     // Height for the PageView so it exactly fits the 5 plan items
-    double pageViewHeight = plans.length * s(80) + s(40);
+    double pageViewHeight = plans.length * s(80) + s(41);
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F6F5),

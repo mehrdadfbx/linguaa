@@ -361,6 +361,22 @@ class _ProfilesPageState extends State<ProfilesPage> {
               ],
             ),
           ),
+          SizedBox(height: screenHeight * 0.02),
+
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              height: screenHeight * 0.008,
+              width: double.infinity, // یا مقدار دلخواه مثل 200
+              child: LinearProgressIndicator(
+                value: 0.5,
+                backgroundColor: Colors.white.withOpacity(0.3),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  Color.fromARGB(255, 243, 218, 0),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
