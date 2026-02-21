@@ -225,7 +225,6 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 10),
             _buildHeader(size),
             Expanded(
               child: SingleChildScrollView(
