@@ -10,7 +10,7 @@ class SubscriptionScreen extends StatefulWidget {
 }
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
-  int selectedDuration = 12; // 1 or 12 months – 1 → index 0, 12 → index 1
+  int selectedDuration = 12;
   int selectedPlanIndex = 0;
   late PageController _pageController;
 
@@ -62,7 +62,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     super.initState();
     _pageController = PageController(
       initialPage: selectedDuration == 12 ? 1 : 0,
-      viewportFraction: 0.9, // مقدار دلخواه (کمتر از ۱)
+      viewportFraction: 1, // مقدار دلخواه (کمتر از ۱)
     );
   }
 
