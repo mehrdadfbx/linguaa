@@ -6,6 +6,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
+import 'package:lingua/Screens/Daily%20magazine.dart';
+import 'package:lingua/Screens/Notifications.dart';
 import 'package:lingua/Screens/lingoue_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:intl/intl.dart';
@@ -319,10 +321,22 @@ class _HomeScreenState extends State<HomeScreen>
                         ],
                       ),
                       const Spacer(), // ⭐️ استفاده از const
-                      Icon(
-                        Icons.notifications_none,
-                        color: AppColors.overlay,
-                        size: screenWidth * 0.065, // ⭐️ استفاده از screenWidth
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const NotificationScreen(),
+                            ),
+                          );
+                          // اگر از مسیرهای نام‌گذاری شده استفاده می‌کنید:
+                          // Navigator.pushNamed(context, '/notification');
+                        },
+                        child: Icon(
+                          Icons.notifications_none,
+                          color: AppColors.overlay,
+                          size: screenWidth * 0.065, // همان اندازه قبلی
+                        ),
                       ),
                     ],
                   ),
@@ -1179,10 +1193,13 @@ class _DailyMagazineCard extends StatelessWidget {
                         ),
                         recognizer: TapGestureRecognizer()
                           ..onTap = () {
-                            // عملیاتی که می‌خواهید هنگام کلیک انجام شود
-                            print('Read more clicked');
-                            // یا navigation به صفحه دیگر
-                            // Navigator.push(...);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    TeaDayScreen(), // صفحه مقصد
+                              ),
+                            );
                           },
                       ),
                     ],

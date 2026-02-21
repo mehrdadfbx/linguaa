@@ -42,7 +42,7 @@ class _CreditOptionWidgetState extends State<CreditOptionWidget> {
       child: Container(
         padding: EdgeInsets.symmetric(
           vertical: widget.scale(12),
-          horizontal: widget.scale(8),
+          horizontal: widget.scale(10),
         ),
         decoration: BoxDecoration(
           color: widget.isSelected ? AppColors.primary100 : AppColors.bg,
@@ -85,8 +85,8 @@ class _CreditOptionWidgetState extends State<CreditOptionWidget> {
             Text(
               widget.freeLabel,
               style: TextStyle(
-                fontSize: widget.scale(12),
-                color: Colors.green.shade700,
+                fontSize: widget.scale(10),
+                color: Colors.grey.shade600,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -94,8 +94,8 @@ class _CreditOptionWidgetState extends State<CreditOptionWidget> {
             Text(
               widget.freeAmount,
               style: TextStyle(
-                fontSize: widget.scale(12),
-                color: Colors.green.shade700,
+                fontSize: widget.scale(10),
+                color: Colors.grey.shade600,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -208,7 +208,7 @@ class _BuyAICreditsPageState extends State<BuyAICreditsPage> {
                               Padding(
                                 padding: EdgeInsets.only(
                                   left: s(
-                                    28,
+                                    25,
                                   ), // فاصله از چپ (فضای کافی برای تصویر)
                                   top: s(0),
                                   bottom: s(0),
@@ -218,8 +218,8 @@ class _BuyAICreditsPageState extends State<BuyAICreditsPage> {
                                   'VIP',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: s(15),
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: s(13),
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -227,7 +227,7 @@ class _BuyAICreditsPageState extends State<BuyAICreditsPage> {
                               Positioned(
                                 left: -s(9), // بیرون‌زدگی از لبه چپ
                                 top: -s(8), // بیرون‌زدگی از بالا
-                                bottom: -s(7), // بیرون‌زدگی از پایین
+                                bottom: -s(6), // بیرون‌زدگی از پایین
                                 child: Image.asset(
                                   'assets/SVG/taj1.png', // مسیر تصویر خود را ثابت نگه دارید
                                   width: s(32),
