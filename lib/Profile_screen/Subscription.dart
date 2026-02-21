@@ -10,10 +10,10 @@ class SubscriptionScreen extends StatefulWidget {
 }
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
-  int selectedDuration = 12; // 1 or 12 months
+  int selectedDuration = 12; // 1 or 12 months – 1 → index 0, 12 → index 1
   int selectedPlanIndex = 0;
+  late PageController _pageController;
 
-  // Updated plans with image paths instead of icons
   final List<Map<String, dynamic>> plans = [
     {
       "title": "General English",
@@ -58,12 +58,30 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(
+      initialPage: selectedDuration == 12 ? 1 : 0,
+      viewportFraction: 0.9, // مقدار دلخواه (کمتر از ۱)
+    );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final width = mq.size.width;
     final baseWidth = 390.0;
     final scale = width / baseWidth;
     double s(double size) => size * scale;
+
+    // Height for the PageView so it exactly fits the 5 plan items
+    double pageViewHeight = plans.length * s(80) + s(40);
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F6F5),
@@ -99,7 +117,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ),
               SizedBox(height: s(15)),
 
-              // Duration Toggle
+              // Duration Toggle (pill shape, animated)
               Container(
                 margin: EdgeInsets.symmetric(horizontal: s(20)),
                 padding: EdgeInsets.all(s(6)),
@@ -138,52 +156,59 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ),
               SizedBox(height: s(10)),
 
-              // Choose Plan Container
+              // Swipeable plan list (PageView)
               Container(
                 margin: EdgeInsets.symmetric(horizontal: s(20)),
-                padding: EdgeInsets.all(s(18)),
+                padding: EdgeInsets.all(
+                  s(12),
+                ), // کاهش padding برای جا دادن حاشیهٔ صفحات
                 decoration: BoxDecoration(
                   color: AppColors.primary200,
                   borderRadius: BorderRadius.circular(s(20)),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Choose your plan :",
-                      style: TextStyle(
-                        fontSize: s(15),
-                        fontWeight: FontWeight.w700,
+                child: SizedBox(
+                  height: pageViewHeight,
+                  child: PageView(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() {
+                        selectedDuration = index == 0 ? 1 : 12;
+                      });
+                    },
+                    clipBehavior:
+                        Clip.hardEdge, // Change this to fix the lingering issue
+                    children: [
+                      Container(
+                        margin: EdgeInsets.symmetric(
+                          horizontal: s(8),
+                        ), // حاشیه برای فاصله
+                        child: _buildPlanColumn(false, s),
                       ),
-                    ),
-                    SizedBox(height: s(16)),
-                    ...List.generate(plans.length, (index) {
-                      return _planItem(index, s);
-                    }),
-                  ],
+                      Container(
+                        margin: EdgeInsets.symmetric(horizontal: s(8)),
+                        child: _buildPlanColumn(true, s),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               SizedBox(height: s(15)),
-              // Premium Card
+
+              // Premium Card (unchanged)
               GestureDetector(
                 onTap: () {
-                  // فرض کنید BuyAICreditsPage یک ویجت است و context در دسترس است
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => BuyAICreditsPage()),
                   );
-                  // یا اگر از named routes استفاده می‌کنید:
-                  // Navigator.pushNamed(context, '/buyAICredits');
                 },
                 child: Container(
                   margin: EdgeInsets.symmetric(horizontal: s(20)),
-                  constraints: BoxConstraints(
-                    minHeight: s(190), // ارتفاع منطقی کارت
-                  ),
+                  constraints: BoxConstraints(minHeight: s(190)),
                   decoration: BoxDecoration(
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0xff21D07A).withOpacity(0.6),
+                        color: const Color(0xff21D07A).withOpacity(0.6),
                         blurRadius: s(18),
                         offset: Offset(0, s(5)),
                       ),
@@ -196,7 +221,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   clipBehavior: Clip.hardEdge,
                   child: Stack(
                     children: [
-                      // محتوای اصلی
                       Padding(
                         padding: EdgeInsets.all(s(12)),
                         child: Column(
@@ -205,7 +229,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             Text(
                               "Upgrade to AI\nTutor Premium",
                               style: TextStyle(
-                                fontSize: s(18),
+                                fontSize: s(16),
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
@@ -218,7 +242,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             Text(
                               "\$39.99",
                               style: TextStyle(
-                                fontSize: s(20),
+                                fontSize: s(18),
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
@@ -226,7 +250,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ],
                         ),
                       ),
-                      // تصاویر در گوشه پایین راست
                       Positioned(
                         bottom: -s(20),
                         right: 0,
@@ -266,8 +289,17 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   Widget _toggleButton(String title, int value, double Function(double) s) {
     return Expanded(
       child: GestureDetector(
-        behavior: HitTestBehavior.opaque, // اضافه کردن برای پوشش کل ناحیه بیضی
-        onTap: () => setState(() => selectedDuration = value),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          setState(() {
+            selectedDuration = value;
+          });
+          _pageController.animateToPage(
+            value == 1 ? 0 : 1,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+          );
+        },
         child: Container(
           height: s(45),
           alignment: Alignment.center,
@@ -286,22 +318,36 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     );
   }
 
-  Widget _planItem(int index, double Function(double) s) {
+  // Builds the whole column of plans for a given duration (monthly or yearly)
+  Widget _buildPlanColumn(bool isYearly, double Function(double) s) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Choose your plan :",
+          style: TextStyle(fontSize: s(15), fontWeight: FontWeight.w700),
+        ),
+        SizedBox(height: s(16)),
+        ...List.generate(plans.length, (index) {
+          return _planItem(index, isYearly, s);
+        }),
+      ],
+    );
+  }
+
+  Widget _planItem(int index, bool isYearly, double Function(double) s) {
     final isSelected = selectedPlanIndex == index;
     final plan = plans[index];
     final hasDiscount = plan["hasDiscount"] as bool;
     final discountPercent = plan["discountPercent"] as int?;
 
-    // Safely convert prices to double
     final price1 = (plan["price1Month"] as num).toDouble();
     final price12 = (plan["price12Month"] as num).toDouble();
 
-    final bool isYearly = selectedDuration == 12;
     final double mainPrice = isYearly ? price12 : price1;
     final double? strikethroughPrice = isYearly && hasDiscount ? price1 : null;
     final bool showBadge = isYearly && hasDiscount && discountPercent != null;
 
-    // Safe handling of imagePath (may be null)
     final String? imagePath = plan["imagePath"] as String?;
 
     Color shadowColor;
@@ -332,7 +378,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           children: [
             Row(
               children: [
-                // Image or fallback icon
                 if (imagePath != null && imagePath.isNotEmpty)
                   Image.asset(
                     imagePath,
@@ -420,7 +465,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           SizedBox(width: s(8)),
           Text(
             text,
-            style: TextStyle(fontSize: s(13), color: Colors.white),
+            style: TextStyle(fontSize: s(10), color: Colors.white),
           ),
         ],
       ),
