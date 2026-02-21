@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:lingua/constants/app_colors.dart';
+// import 'package:lingua/constants/app_colors.dart'; // در صورت نیاز از کامنت خارج کنید
 
 class LessonScreen extends StatefulWidget {
   const LessonScreen({Key? key}) : super(key: key);
@@ -12,12 +12,12 @@ class LessonScreen extends StatefulWidget {
 class _LessonScreenState extends State<LessonScreen> {
   final FlutterTts flutterTts = FlutterTts();
 
+  // متن دقیقاً مطابق با فاصله‌گذاری‌ها و خطوط درون عکس تنظیم شده است
   final String lessonText =
-      "Present Continuous Tense. "
-      "We use Present Continuous to talk about actions happening right now. "
-      "Example: It is raining at the moment. "
-      "We can also use it for temporary actions. "
-      "Example: I am living in Dubai these days.";
+      "We use Present Continuous to talk about actions happening right now.\n"
+      "    Example : It is raining at the moment\n\n"
+      "We can also use it for temporary actions:\n"
+      "    Example :I am living in Dubai these days.";
 
   int get totalLength => lessonText.length;
 
@@ -71,14 +71,16 @@ class _LessonScreenState extends State<LessonScreen> {
     await flutterTts.setVolume(1.0);
 
     flutterTts.setStartHandler(() {
-      setState(() {
-        isPlaying = true;
-        isPaused = false;
-      });
+      if (mounted) {
+        setState(() {
+          isPlaying = true;
+          isPaused = false;
+        });
+      }
     });
 
     flutterTts.setCompletionHandler(() {
-      if (!_isManualStop) {
+      if (!_isManualStop && mounted) {
         setState(() {
           isPlaying = false;
           isPaused = false;
@@ -91,17 +93,19 @@ class _LessonScreenState extends State<LessonScreen> {
     });
 
     flutterTts.setProgressHandler((text, start, end, word) {
-      setState(() {
-        int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
-        progress = absoluteEnd / totalLength;
-        currentCharIndex = absoluteEnd;
-        currentWordIndex = _findCurrentWordIndex(absoluteEnd);
-        _scrollToCurrentWord();
-      });
+      if (mounted) {
+        setState(() {
+          int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
+          progress = absoluteEnd / totalLength;
+          currentCharIndex = absoluteEnd;
+          currentWordIndex = _findCurrentWordIndex(absoluteEnd);
+          _scrollToCurrentWord();
+        });
+      }
     });
 
     flutterTts.setErrorHandler((msg) {
-      if (!_isManualStop) {
+      if (!_isManualStop && mounted) {
         setState(() {
           isPlaying = false;
           isPaused = false;
@@ -113,7 +117,6 @@ class _LessonScreenState extends State<LessonScreen> {
   void _scrollToCurrentWord() {
     if (_scrollController.hasClients &&
         currentWordIndex < wordStartIndices.length) {
-      // Approximate position: divide by totalLength to get relative offset
       double position =
           (wordStartIndices[currentWordIndex] / totalLength) *
           _scrollController.position.maxScrollExtent;
@@ -138,7 +141,14 @@ class _LessonScreenState extends State<LessonScreen> {
       progress = 0.0;
       currentWordIndex = 0;
     }
+
     _spokenFrom = currentCharIndex;
+
+    setState(() {
+      isPlaying = true;
+      isPaused = false;
+    });
+
     String textToSpeak = lessonText.substring(currentCharIndex);
     await flutterTts.speak(textToSpeak);
   }
@@ -231,7 +241,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     _buildHeaderCard(),
                     const SizedBox(height: 50),
                     _buildTextContent(),
-                    const SizedBox(height: 10), // fix 2px overflow issue
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
@@ -297,6 +307,30 @@ class _LessonScreenState extends State<LessonScreen> {
     List<TextSpan> spans = [];
     int lastEnd = 0;
 
+    // تابع کمکی برای تشخیص رنگ بر اساس خط فعلی
+    Color getTextColor(int index, {bool isCurrent = false}) {
+      if (isCurrent) return Colors.green; // رنگ هایلایت هنگام خواندن
+
+      int searchIndex = index;
+      if (searchIndex < lessonText.length && lessonText[searchIndex] == '\n') {
+        if (searchIndex > 0) searchIndex--;
+      }
+
+      int lineStartFinal = lessonText.lastIndexOf('\n', searchIndex);
+      lineStartFinal = lineStartFinal == -1 ? 0 : lineStartFinal + 1;
+
+      int lineEndFinal = lessonText.indexOf('\n', searchIndex);
+      if (lineEndFinal == -1) lineEndFinal = lessonText.length;
+
+      String currentLine = lessonText.substring(lineStartFinal, lineEndFinal);
+
+      // اگر خط با کلمه Example شروع شود، رنگ آن نارنجی خواهد بود
+      if (currentLine.trim().startsWith("Example")) {
+        return const Color(0xFFFF9800);
+      }
+      return const Color(0xFF2C3E50); // رنگ متن معمولی
+    }
+
     for (int i = 0; i < words.length; i++) {
       int start = wordStartIndices[i];
 
@@ -304,10 +338,10 @@ class _LessonScreenState extends State<LessonScreen> {
         spans.add(
           TextSpan(
             text: lessonText.substring(lastEnd, start),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
-              color: Colors.black87,
-              height: 1.4,
+              color: getTextColor(lastEnd),
+              height: 1.5,
               fontFamily: 'Nunito',
             ),
           ),
@@ -320,9 +354,9 @@ class _LessonScreenState extends State<LessonScreen> {
           text: words[i],
           style: TextStyle(
             fontSize: 16,
-            color: isCurrent ? Colors.orange : Colors.black87,
-            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-            height: 1.4,
+            color: getTextColor(start, isCurrent: isCurrent),
+            fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+            height: 1.5,
             fontFamily: 'Nunito',
           ),
         ),
@@ -335,21 +369,30 @@ class _LessonScreenState extends State<LessonScreen> {
       spans.add(
         TextSpan(
           text: lessonText.substring(lastEnd),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            height: 1.4,
+            color: getTextColor(lastEnd),
+            height: 1.5,
             fontFamily: 'Nunito',
           ),
         ),
       );
     }
 
-    return RichText(text: TextSpan(children: spans));
+    return SizedBox(
+      width: double.infinity,
+      child: RichText(
+        textAlign: TextAlign.left,
+        text: TextSpan(children: spans),
+      ),
+    );
   }
 
   Widget _buildTtsPlayer() {
     return BottomAppBar(
+      height: 85,
+      color: Colors.white,
+      elevation: 8,
       shape: const CircularNotchedRectangle(),
       notchMargin: 6,
       child: SafeArea(
@@ -358,6 +401,7 @@ class _LessonScreenState extends State<LessonScreen> {
           height: 74,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
