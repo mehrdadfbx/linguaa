@@ -12,7 +12,6 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> {
   final FlutterTts flutterTts = FlutterTts();
-  bool _showNextArrow = false;
 
   // متن دقیقاً مطابق با فاصله‌گذاری‌ها و خطوط درون عکس تنظیم شده است
   final String lessonText =
@@ -44,6 +43,26 @@ class _LessonScreenState extends State<LessonScreen> {
     super.initState();
     _splitIntoWords();
     initTts();
+  }
+
+  void _continueAndNavigate(BuildContext sheetContext) {
+    Navigator.pop(sheetContext); // بستن شیت
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SpeakingLearnPage()),
+    );
+  }
+
+  void _showSuccessBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return _buildSuccessSheet(sheetContext);
+      },
+    );
   }
 
   void _splitIntoWords() {
@@ -90,8 +109,9 @@ class _LessonScreenState extends State<LessonScreen> {
           currentCharIndex = totalLength;
           currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
           _scrollToCurrentWord();
-          _showNextArrow = true; // 👈 این خط اضافه شد
         });
+
+        _showSuccessBottomSheet(); // 👈 اینو اضافه کن
       }
     });
 
@@ -224,21 +244,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
         ),
         centerTitle: true,
-        actions: [
-          if (_showNextArrow)
-            IconButton(
-              icon: const Icon(Icons.arrow_forward, color: Colors.green),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const SpeakingLearnPage(), // 👈 صفحه بعد
-                  ),
-                );
-              },
-            ),
-        ],
+        actions: [],
       ),
       body: SafeArea(
         bottom: false,
@@ -505,6 +511,68 @@ class _LessonScreenState extends State<LessonScreen> {
         color: Colors.green,
         size: 32,
       ),
+    );
+  }
+
+  Widget _buildSuccessSheet(BuildContext sheetContext) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: const BoxDecoration(
+            color: Color(0xFFE8F9F1),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Excellent!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "You've finished this lesson!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              GestureDetector(
+                onTap: () => _continueAndNavigate(sheetContext),
+                child: Image.asset(
+                  'assets/images/Buttonontinue.png',
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
+          ),
+        ),
+      ],
     );
   }
 }
