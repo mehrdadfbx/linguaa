@@ -102,28 +102,63 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
   }
 
   Future<void> _setVoice(bool isFemale) async {
+    // ۱. تغییر زیر و بمی صدا (Pitch) به عنوان راهکار تضمینی
+    // صدای خانم‌ها کمی زیرتر (1.2) و آقایان بم‌تر (0.7)
+    await flutterTts.setPitch(isFemale ? 1.2 : 0.7);
+
+    // ۲. تلاش برای پیدا کردن صدای مناسب در سیستم‌عامل
     var voices = await flutterTts.getVoices;
     if (voices is List) {
+      List<Map<String, String>> enVoices = [];
+
+      // اول تمام صداهای انگلیسی را جدا می‌کنیم
       for (var voice in voices) {
         if (voice is Map) {
           final v = Map<String, String>.from(
             voice.map((k, v) => MapEntry(k.toString(), v.toString())),
           );
-
-          if (v['locale'] == 'en-US') {
-            final name = (v['name'] ?? '').toLowerCase();
-
-            if (isFemale && name.contains('female')) {
-              await flutterTts.setVoice(v);
-              break;
-            }
-
-            if (!isFemale && name.contains('male')) {
-              await flutterTts.setVoice(v);
-              break;
-            }
+          if (v['locale'] != null && v['locale']!.startsWith('en')) {
+            enVoices.add(v);
           }
         }
+      }
+
+      // کلمات کلیدی معروف برای موتورهای اندروید و iOS
+      List<String> femaleKeywords = [
+        'female',
+        'samantha',
+        'karen',
+        'victoria',
+        'moira',
+        'tessa',
+      ];
+      List<String> maleKeywords = [
+        'male',
+        'alex',
+        'aaron',
+        'arthur',
+        'daniel',
+        'fred',
+        'bruce',
+      ];
+
+      Map<String, String>? selectedVoice;
+
+      for (var v in enVoices) {
+        final name = (v['name'] ?? '').toLowerCase();
+
+        if (isFemale && femaleKeywords.any((kw) => name.contains(kw))) {
+          selectedVoice = v;
+          break;
+        } else if (!isFemale && maleKeywords.any((kw) => name.contains(kw))) {
+          selectedVoice = v;
+          break;
+        }
+      }
+
+      // اگر صدای دقیقی با اسم‌ها پیدا کردیم، آن را ست می‌کنیم
+      if (selectedVoice != null) {
+        await flutterTts.setVoice(selectedVoice);
       }
     }
   }
