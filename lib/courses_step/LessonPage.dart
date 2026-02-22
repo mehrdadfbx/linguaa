@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lingua/courses_step/coversationPage.dart';
 // import 'package:lingua/constants/app_colors.dart'; // در صورت نیاز از کامنت خارج کنید
 
 class LessonScreen extends StatefulWidget {
@@ -37,11 +38,37 @@ class _LessonScreenState extends State<LessonScreen> {
 
   final ScrollController _scrollController = ScrollController();
 
+  bool _hasShownSuccess = false; // ← اضافه شد برای جلوگیری از نمایش چندباره
+
   @override
   void initState() {
     super.initState();
+    _hasShownSuccess = false;
     _splitIntoWords();
     initTts();
+  }
+
+  void _continueAndNavigate(BuildContext sheetContext) async {
+    await flutterTts.stop();
+    // Navigator.pop(sheetContext);
+
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (BuildContext context) => SpeakingLearnPage()),
+    );
+  }
+
+  void _showSuccessBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return _buildSuccessSheet(sheetContext);
+      },
+    );
   }
 
   void _splitIntoWords() {
@@ -80,27 +107,49 @@ class _LessonScreenState extends State<LessonScreen> {
     });
 
     flutterTts.setCompletionHandler(() {
-      if (!_isManualStop && mounted) {
-        setState(() {
-          isPlaying = false;
-          isPaused = false;
-          progress = 1.0;
-          currentCharIndex = totalLength;
-          currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
+      if (!_isManualStop && mounted && !_hasShownSuccess) {
+        _hasShownSuccess = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+
+          setState(() {
+            isPlaying = false;
+            isPaused = false;
+            progress = 1.0;
+            currentCharIndex = totalLength;
+            currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
+          });
+
           _scrollToCurrentWord();
+
+          Future.delayed(const Duration(milliseconds: 200), () {
+            if (mounted) {
+              _showSuccessBottomSheet();
+            }
+          });
         });
       }
     });
 
     flutterTts.setProgressHandler((text, start, end, word) {
       if (mounted) {
+        int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
         setState(() {
-          int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
           progress = absoluteEnd / totalLength;
           currentCharIndex = absoluteEnd;
           currentWordIndex = _findCurrentWordIndex(absoluteEnd);
-          _scrollToCurrentWord();
         });
+        _scrollToCurrentWord();
+
+        // ← فیکس اصلی: وقتی به آخر متن رسید BottomSheet نمایش داده شود
+        if (absoluteEnd >= totalLength - 5 && !_hasShownSuccess) {
+          _hasShownSuccess = true;
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (mounted) {
+              _showSuccessBottomSheet();
+            }
+          });
+        }
       }
     });
 
@@ -140,6 +189,7 @@ class _LessonScreenState extends State<LessonScreen> {
       currentCharIndex = 0;
       progress = 0.0;
       currentWordIndex = 0;
+      _hasShownSuccess = false; // ← ریست شد
     }
 
     _spokenFrom = currentCharIndex;
@@ -176,6 +226,7 @@ class _LessonScreenState extends State<LessonScreen> {
       currentWordIndex = _findCurrentWordIndex(newIndex);
       isPlaying = false;
       isPaused = false;
+      _hasShownSuccess = false; // ← ریست شد
     });
     _scrollToCurrentWord();
     if (wasPlaying) {
@@ -221,6 +272,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [],
       ),
       body: SafeArea(
         bottom: false,
@@ -487,6 +539,68 @@ class _LessonScreenState extends State<LessonScreen> {
         color: Colors.green,
         size: 32,
       ),
+    );
+  }
+
+  Widget _buildSuccessSheet(BuildContext sheetContext) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: const BoxDecoration(
+            color: Color(0xFFE8F9F1),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Excellent!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "You've finished this lesson!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              GestureDetector(
+                onTap: () => _continueAndNavigate(sheetContext),
+                child: Image.asset(
+                  'assets/images/Buttonontinue.png',
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
+          ),
+        ),
+      ],
     );
   }
 }

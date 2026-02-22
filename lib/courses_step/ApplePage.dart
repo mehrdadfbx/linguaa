@@ -24,6 +24,7 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
   @override
   void initState() {
     super.initState();
+
     flutterTts = FlutterTts();
     flutterTts.setLanguage("en-US");
     flutterTts.setSpeechRate(0.5);
@@ -31,6 +32,13 @@ class _VocabLearnPageAppleState extends State<VocabLearnPageApple> {
     flutterTts.setCompletionHandler(() {
       setState(() {
         isSpeaking = false;
+      });
+    });
+
+    // 👇 اجرای اتوماتیک بعد از ورود به صفحه
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        speakWord("Apples");
       });
     });
   }
