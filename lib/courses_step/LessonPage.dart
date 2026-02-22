@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lingua/courses_step/coversationPage.dart';
 // import 'package:lingua/constants/app_colors.dart'; // در صورت نیاز از کامنت خارج کنید
 
 class LessonScreen extends StatefulWidget {
@@ -11,6 +12,7 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> {
   final FlutterTts flutterTts = FlutterTts();
+  bool _showNextArrow = false;
 
   // متن دقیقاً مطابق با فاصله‌گذاری‌ها و خطوط درون عکس تنظیم شده است
   final String lessonText =
@@ -88,6 +90,7 @@ class _LessonScreenState extends State<LessonScreen> {
           currentCharIndex = totalLength;
           currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
           _scrollToCurrentWord();
+          _showNextArrow = true; // 👈 این خط اضافه شد
         });
       }
     });
@@ -221,6 +224,20 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          if (_showNextArrow)
+            IconButton(
+              icon: const Icon(Icons.arrow_forward, color: Colors.green),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SpeakingLearnPage(), // 👈 صفحه بعد
+                  ),
+                );
+              },
+            ),
+        ],
       ),
       body: SafeArea(
         bottom: false,
