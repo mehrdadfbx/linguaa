@@ -38,19 +38,25 @@ class _LessonScreenState extends State<LessonScreen> {
 
   final ScrollController _scrollController = ScrollController();
 
+  bool _hasShownSuccess = false; // ← اضافه شد برای جلوگیری از نمایش چندباره
+
   @override
   void initState() {
     super.initState();
+    _hasShownSuccess = false;
     _splitIntoWords();
     initTts();
   }
 
-  void _continueAndNavigate(BuildContext sheetContext) {
-    Navigator.pop(sheetContext); // بستن شیت
+  void _continueAndNavigate(BuildContext sheetContext) async {
+    await flutterTts.stop();
+    // Navigator.pop(sheetContext);
+
+    if (!mounted) return;
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const SpeakingLearnPage()),
+      MaterialPageRoute(builder: (BuildContext context) => SpeakingLearnPage()),
     );
   }
 
@@ -101,29 +107,49 @@ class _LessonScreenState extends State<LessonScreen> {
     });
 
     flutterTts.setCompletionHandler(() {
-      if (!_isManualStop && mounted) {
-        setState(() {
-          isPlaying = false;
-          isPaused = false;
-          progress = 1.0;
-          currentCharIndex = totalLength;
-          currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
-          _scrollToCurrentWord();
-        });
+      if (!_isManualStop && mounted && !_hasShownSuccess) {
+        _hasShownSuccess = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
 
-        _showSuccessBottomSheet(); // 👈 اینو اضافه کن
+          setState(() {
+            isPlaying = false;
+            isPaused = false;
+            progress = 1.0;
+            currentCharIndex = totalLength;
+            currentWordIndex = words.isNotEmpty ? words.length - 1 : 0;
+          });
+
+          _scrollToCurrentWord();
+
+          Future.delayed(const Duration(milliseconds: 200), () {
+            if (mounted) {
+              _showSuccessBottomSheet();
+            }
+          });
+        });
       }
     });
 
     flutterTts.setProgressHandler((text, start, end, word) {
       if (mounted) {
+        int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
         setState(() {
-          int absoluteEnd = (_spokenFrom + end).clamp(0, totalLength);
           progress = absoluteEnd / totalLength;
           currentCharIndex = absoluteEnd;
           currentWordIndex = _findCurrentWordIndex(absoluteEnd);
-          _scrollToCurrentWord();
         });
+        _scrollToCurrentWord();
+
+        // ← فیکس اصلی: وقتی به آخر متن رسید BottomSheet نمایش داده شود
+        if (absoluteEnd >= totalLength - 5 && !_hasShownSuccess) {
+          _hasShownSuccess = true;
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (mounted) {
+              _showSuccessBottomSheet();
+            }
+          });
+        }
       }
     });
 
@@ -163,6 +189,7 @@ class _LessonScreenState extends State<LessonScreen> {
       currentCharIndex = 0;
       progress = 0.0;
       currentWordIndex = 0;
+      _hasShownSuccess = false; // ← ریست شد
     }
 
     _spokenFrom = currentCharIndex;
@@ -199,6 +226,7 @@ class _LessonScreenState extends State<LessonScreen> {
       currentWordIndex = _findCurrentWordIndex(newIndex);
       isPlaying = false;
       isPaused = false;
+      _hasShownSuccess = false; // ← ریست شد
     });
     _scrollToCurrentWord();
     if (wasPlaying) {
