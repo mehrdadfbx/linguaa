@@ -232,7 +232,8 @@ class _LessonScreenState extends State<LessonScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const SpeakingLearnPage(), // 👈 صفحه بعد
+                    builder: (context) =>
+                        const SpeakingLearnPage(), // 👈 صفحه بعد
                   ),
                 );
               },
