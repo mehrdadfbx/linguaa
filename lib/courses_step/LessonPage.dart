@@ -3,7 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 // import 'package:lingua/constants/app_colors.dart'; // در صورت نیاز از کامنت خارج کنید
 
 class LessonScreen extends StatefulWidget {
-  const LessonScreen({Key? key}) : super(key: key);
+  const LessonScreen({super.key});
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();

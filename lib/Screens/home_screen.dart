@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
+import 'package:lingua/Profile_screen/Streak%20Calendar.dart';
 import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Screens/Daily%20magazine.dart';
 import 'package:lingua/Screens/Notifications.dart';
@@ -307,10 +308,7 @@ class _HomeScreenState extends State<HomeScreen>
                               );
                             },
                           ),
-                          SizedBox(
-                            width:
-                                screenWidth * 0.01, // ⭐️ استفاده از screenWidth
-                          ),
+                          SizedBox(width: screenWidth * 0.01),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -440,7 +438,8 @@ class _DailyStreakRow extends StatelessWidget {
       border = null;
     }
 
-    return Container(
+    // ساخت ویجت اصلی روز
+    Widget dayWidget = Container(
       width: 43,
       margin: const EdgeInsets.symmetric(horizontal: 3),
       child: Column(
@@ -481,7 +480,7 @@ class _DailyStreakRow extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 9),
+                      const SizedBox(height: 9),
                       // فقط عدد روز نمایش داده شود (بدون کلاه)
                       Text(
                         day, // نام روز (مثلاً Thu)
@@ -550,6 +549,21 @@ class _DailyStreakRow extends StatelessWidget {
         ],
       ),
     );
+
+    // اگر روز جایزه‌دار است، آن را در یک GestureDetector مصرف‌کننده بپیچید
+    if (isRewardDay) {
+      dayWidget = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          // می‌توانید در اینجا اقدام خاصی برای روز جایزه‌دار انجام دهید
+          // مثلاً نمایش یک پیام یا باز کردن صفحه جایزه
+          print('روز جایزه‌دار لمس شد: $day');
+        },
+        child: dayWidget,
+      );
+    }
+
+    return dayWidget;
   }
 
   @override
@@ -558,111 +572,132 @@ class _DailyStreakRow extends StatelessWidget {
     _getPersianMonthName(today.month);
     today.day.toString();
     _getEnglishWeekday(today);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '3 Days of Streak',
-                    style: const TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.overlay,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.warning500.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: AppColors.warning500, width: 1),
-                ),
-                child: Row(
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => StreakCalendarPage()),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SvgPicture.asset(
-                      'assets/SVG/Streak.svg',
-                      width: 13,
-                      height: 13,
-                      cacheColorFilter: true,
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      '36',
-                      style: TextStyle(
+                    Text(
+                      '3 Days of Streak',
+                      style: const TextStyle(
                         fontFamily: 'Nunito',
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.overlay,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.all(1),
-                      decoration: const BoxDecoration(
-                        color: AppColors.warning500,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Image.asset(
-                        'assets/SVG/plus.png',
-                        width: 13,
-                        height: 13,
-                      ),
+                    const SizedBox(height: 4),
+                  ],
+                ),
+                // ناحیه نشان‌گر ۳۶ که باید از ناوبری مستثنی شود
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    // این ناحیه کلیک را مصرف می‌کند تا به والد نرسد
+                    print('نشان‌گر ۳۶ لمس شد');
+                    // در صورت نیاز می‌توانید اقدام جداگانه‌ای اینجا تعریف کنید
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
                     ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning500.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: AppColors.warning500, width: 1),
+                    ),
+                    child: Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/SVG/Streak.svg',
+                          width: 13,
+                          height: 13,
+                          cacheColorFilter: true,
+                        ),
+                        const SizedBox(width: 6),
+                        const Text(
+                          '36',
+                          style: TextStyle(
+                            fontFamily: 'Nunito',
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.overlay,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.all(1),
+                          decoration: const BoxDecoration(
+                            color: AppColors.warning500,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Image.asset(
+                            'assets/SVG/plus.png',
+                            width: 13,
+                            height: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildDayItem('Mon', true, false, '', true, true, -3),
+                    _buildDayItem('Tue', true, false, '', true, true, -2),
+                    _buildDayItem('Wed', true, false, '', true, true, -1),
+                    _buildDayItem(
+                      'Thu',
+                      false,
+                      true,
+                      '+2',
+                      false,
+                      true,
+                      0,
+                    ), // امروز (جایزه‌دار)
+                    _buildDayItem('Fri', false, false, '', false, true, 1),
+                    _buildDayItem('Sat', false, false, '', false, false, 2),
+                    _buildDayItem('Sun', false, false, '', false, false, 3),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildDayItem('Mon', true, false, '', true, true, -3),
-                  _buildDayItem('Tue', true, false, '', true, true, -2),
-                  _buildDayItem('Wed', true, false, '', true, true, -1),
-                  _buildDayItem(
-                    'Thu',
-                    false,
-                    true,
-                    '+2',
-                    false,
-                    true,
-                    0,
-                  ), // امروز
-                  _buildDayItem('Fri', false, false, '', false, true, 1),
-                  _buildDayItem('Sat', false, false, '', false, false, 2),
-                  _buildDayItem('Sun', false, false, '', false, false, 3),
-                ],
-              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

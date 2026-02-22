@@ -103,7 +103,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           'Waaaa, New Streak!',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 17,
+                            fontSize: 16,
                           ),
                         ),
                         const SizedBox(height: 5),
@@ -111,7 +111,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           'Posuere magna dapibus ornare tempor \nsit purus nunc mattis.',
                           style: TextStyle(
                             color: Colors.black54,
-                            fontSize: size.width * 0.032,
+                            fontSize: size.width * 0.028,
                           ),
                         ),
                       ],
@@ -122,12 +122,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
             ),
             if (item['isNew'])
               Positioned(
-                top: -5,
-                right: 15,
+                top: -10,
+                right: 18,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: 6,
+                    vertical: 3,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF5A5F),
