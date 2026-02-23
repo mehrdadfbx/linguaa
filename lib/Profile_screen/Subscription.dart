@@ -80,7 +80,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final scale = width / baseWidth;
     double s(double size) => size * scale;
 
-    // Height for the PageView so it exactly fits the 5 plan items
     double pageViewHeight = plans.length * s(80) + s(41);
 
     return Scaffold(
