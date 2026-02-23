@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingua/constants/app_colors.dart';
+import 'package:lingua/courses_step/testWord.dart' as next;
 
 class ChatMessage {
   final String text;
@@ -69,7 +70,6 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
   ];
 
   String get fullConversation => messages.map((e) => e.text).join(" ");
-
   int get totalLength => fullConversation.length;
 
   @override
@@ -86,7 +86,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
       messageStartPositions.add(pos);
       pos += messages[i].text.length;
       if (i < messages.length - 1) {
-        pos += 1; // space
+        pos += 1;
       }
     }
   }
@@ -102,16 +102,12 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
   }
 
   Future<void> _setVoice(bool isFemale) async {
-    // ۱. تغییر زیر و بمی صدا (Pitch) به عنوان راهکار تضمینی
-    // صدای خانم‌ها کمی زیرتر (1.2) و آقایان بم‌تر (0.7)
     await flutterTts.setPitch(isFemale ? 1.2 : 0.7);
 
-    // ۲. تلاش برای پیدا کردن صدای مناسب در سیستم‌عامل
     var voices = await flutterTts.getVoices;
     if (voices is List) {
       List<Map<String, String>> enVoices = [];
 
-      // اول تمام صداهای انگلیسی را جدا می‌کنیم
       for (var voice in voices) {
         if (voice is Map) {
           final v = Map<String, String>.from(
@@ -123,7 +119,6 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
         }
       }
 
-      // کلمات کلیدی معروف برای موتورهای اندروید و iOS
       List<String> femaleKeywords = [
         'female',
         'samantha',
@@ -156,7 +151,6 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
         }
       }
 
-      // اگر صدای دقیقی با اسم‌ها پیدا کردیم، آن را ست می‌کنیم
       if (selectedVoice != null) {
         await flutterTts.setVoice(selectedVoice);
       }
@@ -164,8 +158,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
   }
 
   Future<void> _setVoiceForMessage(int index) async {
-    bool isFemale = messages[index]
-        .isBot; // left (isBot=true) = female , right (isBot=false) = male
+    bool isFemale = messages[index].isBot;
     await _setVoice(isFemale);
   }
 
@@ -203,7 +196,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
       currentCharIndex = endOfMsg;
 
       if (currentMessageIndex < messages.length - 1) {
-        currentCharIndex += 1; // space
+        currentCharIndex += 1;
       }
 
       setState(() {
@@ -222,6 +215,19 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
           progress = 1.0;
           visibleText = fullConversation;
         });
+
+        Future.delayed(const Duration(milliseconds: 300), () {
+          if (mounted) {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (sheetContext) {
+                return _buildSuccessSheet(sheetContext);
+              },
+            );
+          }
+        });
       }
     });
   }
@@ -239,14 +245,12 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
       return;
     }
 
-    // === فیکس قوی صدای دختر/پسر (stop کامل + delay بیشتر) ===
     await flutterTts.stop();
     await Future.delayed(const Duration(milliseconds: 400));
 
     await _setVoiceForMessage(currentMessageIndex);
 
     await Future.delayed(const Duration(milliseconds: 250));
-    // ========================================================
 
     final msg = messages[currentMessageIndex];
     final msgStart = messageStartPositions[currentMessageIndex];
@@ -337,7 +341,6 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
         bottom: false,
         child: Column(
           children: [
-            // هدر
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 0),
               child: Container(
@@ -481,7 +484,6 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
                 ),
               ),
             ),
-            // === جا برای تصویر (بالای چت‌ها) ===
             Container(
               width: double.infinity,
               height: 200,
@@ -489,9 +491,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 image: const DecorationImage(
-                  image: AssetImage(
-                    'assets/images/speak.png',
-                  ), // مسیر تصویر خودت رو اینجا بگذار
+                  image: AssetImage('assets/images/speak.png'),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -544,8 +544,8 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: msg.isBot
-                    ? const Color(0xFFE2F9EB)
-                    : const Color(0xFFE8DDFD),
+                    ? const Color.fromARGB(255, 105, 255, 163)
+                    : const Color.fromARGB(255, 176, 133, 255),
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Text(shownText, style: const TextStyle(fontSize: 15)),
@@ -643,6 +643,85 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSuccessSheet(BuildContext sheetContext) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: const BoxDecoration(
+            color: Color(0xFFE8F9F1),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Excellent!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "You've finished this lesson!",
+                style: TextStyle(
+                  color: Color(0xFF46AF7B),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              GestureDetector(
+                onTap: () => _continueAndNavigate(sheetContext),
+                child: Image.asset(
+                  'assets/images/Buttonontinue.png',
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _continueAndNavigate(BuildContext sheetContext) async {
+    await flutterTts.stop();
+
+    Navigator.pop(sheetContext);
+
+    await Future.delayed(const Duration(milliseconds: 250));
+
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (BuildContext context) => const next.SpeakingLearnPage(),
       ),
     );
   }
