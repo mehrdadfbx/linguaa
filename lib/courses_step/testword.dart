@@ -25,6 +25,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
   String? flyingWord;
   Offset? startOffset;
   Offset? targetOffset;
+  Offset? flyOffset; // فقط برای انیمیشن پرواز اضافه شد
 
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
@@ -38,13 +39,16 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
 
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(
+        milliseconds: 500,
+      ), // زمان رو کمی بیشتر کردم تا انیمیشن نرم‌تر بشه
     );
 
-    _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(_shakeController)
-      ..addListener(() {
-        setState(() {});
-      });
+    // حذف setState از اینجا برای رفع کامل لگ
+    _shakeAnimation = CurvedAnimation(
+      parent: _shakeController,
+      curve: Curves.easeInOut,
+    );
 
     _initTts();
   }
@@ -84,12 +88,36 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
     final RenderBox targetBox =
         targetKey.currentContext!.findRenderObject() as RenderBox;
 
+    final RenderBox? stackBox =
+        context.findRenderObject()
+            as RenderBox?; // برای تبدیل به مختصات محلی Stack
+
+    if (stackBox == null) return;
+
+    // تبدیل مختصات جهانی به محلی Stack (اینجا لگ اصلی رفع شد)
+    final Offset localStart = stackBox.globalToLocal(
+      sourceBox.localToGlobal(Offset.zero),
+    );
+    final Offset localTarget = stackBox.globalToLocal(
+      targetBox.localToGlobal(Offset.zero),
+    );
+
     setState(() {
-      startOffset = sourceBox.localToGlobal(Offset.zero);
-      targetOffset = targetBox.localToGlobal(Offset.zero);
+      startOffset = localStart;
+      targetOffset = localTarget;
+      flyOffset = localStart;
       flyingWord = word;
       isAnimating = true;
       selectedWord = null;
+    });
+
+    // یک فریم بعد موقعیت را به هدف تغییر بده تا AnimatedPositioned انیمیشن واقعی شروع کند
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          flyOffset = localTarget;
+        });
+      }
     });
 
     Future.delayed(const Duration(milliseconds: 400), () {
@@ -98,6 +126,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
           isAnimating = false;
           selectedWord = word;
           flyingWord = null;
+          flyOffset = null;
         });
         _shakeController.forward(from: 0.0);
       }
@@ -133,8 +162,6 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
 
   @override
   Widget build(BuildContext context) {
-    double shakeOffset = sin(_shakeAnimation.value * pi * 4) * 8;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9F9),
       body: SafeArea(
@@ -211,11 +238,18 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Transform.translate(
-                        offset: Offset(
-                          selectedWord != null ? shakeOffset : 0,
-                          0,
-                        ),
+
+                      // انیمیشن چرخشی با استفاده از AnimatedBuilder
+                      AnimatedBuilder(
+                        animation: _shakeAnimation,
+                        builder: (context, child) {
+                          // فرمول یک لرزش پاندولی جذاب: مقدار 0.15 زاویه لرزش است
+                          final double angle = selectedWord != null
+                              ? sin(_shakeAnimation.value * pi * 5) * 0.15
+                              : 0.0;
+
+                          return Transform.rotate(angle: angle, child: child);
+                        },
                         child: GestureDetector(
                           onTap: selectedWord != null
                               ? () {
@@ -283,7 +317,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
 
                 const Spacer(),
 
-                /// CHECK BUTTON (IMAGE ONLY)
+                /// CHECK BUTTON
                 Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: GestureDetector(
@@ -301,13 +335,15 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
               ],
             ),
 
-            if (isAnimating && startOffset != null && targetOffset != null)
+            if (isAnimating && flyOffset != null && flyingWord != null)
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 400),
                 curve: Curves.easeInOutCubic,
-                top: targetOffset!.dy,
-                left: targetOffset!.dx,
-                child: _buildWordChip(flyingWord!, isSelected: true),
+                top: flyOffset!.dy,
+                left: flyOffset!.dx,
+                child: RepaintBoundary(
+                  child: _buildWordChip(flyingWord!, isSelected: true),
+                ),
               ),
           ],
         ),
