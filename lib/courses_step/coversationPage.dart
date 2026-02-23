@@ -544,8 +544,8 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: msg.isBot
-                    ? const Color.fromARGB(255, 65, 197, 115)
-                    : const Color.fromARGB(255, 94, 53, 170),
+                    ? const Color.fromARGB(255, 105, 255, 163)
+                    : const Color.fromARGB(255, 176, 133, 255),
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Text(shownText, style: const TextStyle(fontSize: 15)),
