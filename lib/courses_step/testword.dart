@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lingua/constants/app_colors.dart';
+import 'package:lingua/courses_step/ListeningPage.dart';
 
 class SpeakingLearnPage extends StatefulWidget {
   const SpeakingLearnPage({Key? key}) : super(key: key);
@@ -143,6 +145,10 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
         isScrollControlled: true,
         builder: (context) => _buildSuccessSheet(() {
           Navigator.pop(context);
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => SentenceBuilderPage()),
+          );
         }),
       );
     } else {
@@ -152,9 +158,10 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
         isScrollControlled: true,
         builder: (context) => _buildErrorSheet(() {
           Navigator.pop(context);
-          setState(() {
-            selectedWord = null;
-          });
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => SentenceBuilderPage()),
+          );
         }),
       );
     }
@@ -374,30 +381,132 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.grey.shade200,
+      padding: const EdgeInsets.symmetric(horizontal: 0),
+      child: Container(
+        padding: const EdgeInsets.only(left: 16, right: 16),
+        width: MediaQuery.of(context).size.width,
+        height: MediaQuery.of(context).size.height * 0.07,
+        color: AppColors.neutral0,
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppColors.neutral200,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close,
+                  color: AppColors.neutral400,
+                  size: 20,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
             ),
-            child: IconButton(
-              icon: const Icon(Icons.close, color: Colors.grey),
-              iconSize: 20,
-              onPressed: () => Navigator.pop(context),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: MediaQuery.of(context).size.height * 0.028,
+                    left: MediaQuery.of(context).size.width * 0.003,
+                    right: MediaQuery.of(context).size.width * 0.05,
+                    child: SizedBox(
+                      height: 16,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          const progress = 0.25;
+                          final fillWidth = constraints.maxWidth * progress;
+                          return Stack(
+                            children: [
+                              Container(
+                                width: constraints.maxWidth,
+                                height: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFBE4D5),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
+                              Container(
+                                width: fillWidth,
+                                height: double.infinity,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      AppColors.warning500,
+                                      AppColors.secondary500,
+                                    ],
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Stack(
+                                    children: [
+                                      Positioned(
+                                        top: 3,
+                                        left: 16,
+                                        right: 9,
+                                        height: 3,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(
+                                              0.3,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 4,
+                                        left: 2,
+                                        child: Transform.rotate(
+                                          angle: -0.5,
+                                          child: Container(
+                                            width: 7,
+                                            height: 4,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFFFCCAA),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 10,
+                                        left: 3.5,
+                                        child: Container(
+                                          width: 3,
+                                          height: 3,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFFFFCCAA),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 15),
-          const Expanded(
-            child: LinearProgressIndicator(
-              value: 0.4,
-              minHeight: 10,
-              backgroundColor: Color(0xFFFBE4D5),
-              valueColor: AlwaysStoppedAnimation(Colors.orange),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -432,40 +541,64 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
     required String buttonImage,
     required VoidCallback onAction,
   }) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 30),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 25),
+              GestureDetector(
+                onTap: onAction,
+                child: Image.asset(
+                  buttonImage,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Row(mainAxisAlignment: MainAxisAlignment.center),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: textColor,
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-            ),
+        Positioned(
+          top: -40,
+          left: 24,
+          child: Image.asset(
+            'assets/images/avatar.png',
+            width: 80,
+            height: 80,
+            errorBuilder: (context, error, stackTrace) =>
+                const CircleAvatar(radius: 40, child: Icon(Icons.face)),
           ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            style: TextStyle(
-              color: textColor,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 25),
-          GestureDetector(onTap: onAction, child: Image.asset(buttonImage)),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
