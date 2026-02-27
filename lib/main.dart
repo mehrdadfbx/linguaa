@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Profile_screen/TextScale_Provider.dart';
 import 'package:lingua/Profile_screen/UserProvider%20.dart';
 import 'package:lingua/Screens/SplashScreen.dart';
 import 'package:provider/provider.dart';
@@ -12,14 +13,21 @@ import 'package:lingua/Screens/LevelMapScreen.dart';
 import 'package:lingua/Screens/home_screen.dart';
 import 'package:lingua/Screens/main_navigator.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // بارگذاری مقدار ذخیره‌شده scale از SharedPreferences
+  final initialScale = await TextScaleProvider.loadInitialScale();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => AvatarProvider()),
         ChangeNotifierProvider(create: (context) => UserProvider()),
-        // اگر providerهای دیگری دارید، اینجا اضافه کنید
+        // مقدار اولیه scale را به TextScaleProvider می‌دهیم
+        ChangeNotifierProvider(
+          create: (context) => TextScaleProvider(initialScale: initialScale),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -60,6 +68,14 @@ class MyApp extends StatelessWidget {
           bodyMedium: TextStyle(fontFamily: 'Nunito'),
         ),
       ),
+      builder: (context, child) {
+        // گوش دادن به تغییرات TextScaleProvider و اعمال scale به MediaQuery
+        final textScale = context.watch<TextScaleProvider>().scale;
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: textScale),
+          child: child!,
+        );
+      },
       initialRoute: '/splash',
       routes: {
         '/splash': (context) => const SplashScreen(),

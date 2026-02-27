@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Profile_screen/TextScale_Provider.dart';
+import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,7 +12,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool isDark = false;
   bool soundOn = true;
-  double textScale = 0.95;
 
   @override
   Widget build(BuildContext context) {
@@ -292,10 +293,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required double iconSize,
     required double fontSize,
   }) {
-    final List<double> sizes = [0.85, 0.95, 1.05, 1.15];
+    final List<double> sizes = [0.85, 1.0, 1.15, 1.3];
     final List<double> textSizes = isTablet
         ? [14.0, 16.0, 18.0, 20.0]
         : [12.0, 14.0, 16.0, 18.0];
+    final currentScale = context.watch<TextScaleProvider>().scale;
 
     return Container(
       height: tileHeight,
@@ -374,53 +376,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required List<double> sizes,
     required List<double> textSizes,
   }) {
-    // ✅ تغییر مهم: عرض را از 0.3 به 0.45 افزایش دادیم تا فضای بیشتری داشته باشد
+    // مقدار فعلی scale را از provider می‌خوانیم
+    final currentScale = context.watch<TextScaleProvider>().scale;
+
     double containerWidth = screenWidth * 0.50;
     if (containerWidth < 140) {
-      containerWidth = 140; // حداقل عرض برای جلوگیری از له شدن
+      containerWidth = 140;
     }
 
     return SizedBox(
       width: containerWidth,
-      // ارتفاع را فیکس نمی‌کنیم تا Column خودش جا بگیرد
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // بخش دایره‌ها و خط
           SizedBox(
-            height: 40, // کمی ارتفاع بیشتر برای دایره‌های بزرگتر
+            height: 40,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // خط پس‌زمینه
                 Positioned(
                   left: 10,
                   right: 10,
                   child: Container(
-                    height: 2, // ضخامت خط کمی بیشتر
+                    height: 2,
                     color: Colors.black.withOpacity(0.1),
                   ),
                 ),
-                // دایره‌ها
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: List.generate(sizes.length, (index) {
-                    final selected = textScale == sizes[index];
+                    final selected = currentScale == sizes[index];
                     return GestureDetector(
-                      onTap: () => setState(() => textScale = sizes[index]),
-                      // ناحیه لمس را بزرگتر می‌کنیم
+                      onTap: () {
+                        // به‌روزرسانی مقدار در provider
+                        context.read<TextScaleProvider>().setScale(
+                          sizes[index],
+                        );
+                      },
                       behavior: HitTestBehavior.translucent,
                       child: Container(
-                        width: 30, // فضای لمس
+                        width: 30,
                         alignment: Alignment.center,
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              // ✅ سایز دایره‌ها را بزرگتر کردیم
                               width: selected ? 25 : 22,
                               height: selected ? 25 : 22,
                               decoration: BoxDecoration(
@@ -443,7 +446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               const Icon(
                                 Icons.check,
                                 color: Colors.white,
-                                size: 14, // سایز تیک
+                                size: 14,
                               ),
                           ],
                         ),
@@ -454,23 +457,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-
-          const SizedBox(height: 0), // فاصله کم بین دایره و حروف A
-          // حروف A
+          const SizedBox(height: 0),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(
               textSizes.length,
               (i) => SizedBox(
-                width: 30, // عرض ثابت برای الاین شدن با دایره‌ها
+                width: 30,
                 child: Text(
                   'A',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    // فونت A ها را کمی درشت‌تر کردیم
                     fontSize: textSizes[i] * 1,
                     fontWeight: FontWeight.w900,
-                    color: textScale == sizes[i]
+                    color: currentScale == sizes[i]
                         ? const Color.fromARGB(255, 0, 0, 0)
                         : Colors.grey[400],
                   ),

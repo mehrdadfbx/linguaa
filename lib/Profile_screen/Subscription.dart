@@ -62,7 +62,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     super.initState();
     _pageController = PageController(
       initialPage: selectedDuration == 12 ? 1 : 0,
-      viewportFraction: 1, // مقدار دلخواه (کمتر از ۱)
+      viewportFraction: 1,
     );
   }
 
