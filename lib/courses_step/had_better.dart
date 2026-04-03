@@ -13,6 +13,13 @@ class VocabLearnPage extends StatefulWidget {
   State<VocabLearnPage> createState() => _VocabLearnPageState();
 }
 
+String cleanText(String text) {
+  return text
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^\w\s]'), '') // حذف علائم
+      .trim();
+}
+
 class _VocabLearnPageState extends State<VocabLearnPage> {
   final stt.SpeechToText _speech = stt.SpeechToText();
   final FlutterTts _tts = FlutterTts();
@@ -23,6 +30,7 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
   String _recognizedWords = '';
 
   final String _correctWord = "Pants";
+  final List<String> _validAnswers = ["pants", "pant"];
   final String _phonetic = "/ ænt ɪn jʊr pænts /";
 
   Timer? _recordingTimer;
@@ -68,35 +76,33 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
   }
 
   Future<void> _recordForFixedDuration() async {
-    if (!_speechInitialized || _isListening) return;
+    if (!_speechInitialized) return;
+    if (_isListening) return;
+
+    await _speech.stop(); // 🔥 مهم
 
     setState(() {
       _recognizedWords = '';
       _isListening = true;
-      _isWrong = false;
-      _checkExecuted = false; // ریست پرچم
     });
 
-    _recordingTimer?.cancel();
+    debugPrint("START LISTENING...");
 
     await _speech.listen(
       onResult: (result) {
+        debugPrint("RESULT: ${result.recognizedWords}");
+
         setState(() {
           _recognizedWords = result.recognizedWords;
         });
       },
-      listenFor: const Duration(seconds: 4),
-      localeId: "en_US",
+      listenFor: const Duration(seconds: 5),
+      pauseFor: const Duration(seconds: 2),
+      localeId: "en-US",
       partialResults: true,
+      cancelOnError: true,
+      listenMode: stt.ListenMode.confirmation, // 🔥 مهم
     );
-
-    // تایمر ۳ ثانیه‌ای به عنوان فالبک (اگر تشخیص صدا زودتر تمام نشود)
-    _recordingTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted && _isListening && !_checkExecuted) {
-        _checkExecuted = true;
-        _stopAndCheck();
-      }
-    });
   }
 
   Future<void> _stopAndCheck() async {
@@ -113,11 +119,17 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
       return;
     }
 
-    String user = _recognizedWords.toLowerCase().trim();
-    String target = _correctWord.toLowerCase().trim();
-    double sim = StringSimilarity.compareTwoStrings(user, target);
+    String user = cleanText(_recognizedWords);
 
-    if (sim >= 0.70) {
+    bool isCorrect = _validAnswers.any((word) {
+      String cleanWord = cleanText(word);
+
+      double sim = StringSimilarity.compareTwoStrings(user, cleanWord);
+
+      return user.contains(cleanWord) || sim >= 0.65;
+    });
+
+    if (isCorrect) {
       _showModalSheet(_buildSuccessSheet, isError: false);
     } else {
       setState(() => _isWrong = true);
@@ -213,7 +225,7 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+          padding: const EdgeInsets.fromLTRB(24, 46, 24, 30),
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: const BorderRadius.only(

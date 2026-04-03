@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:lingua/courses_step/ListeningPage.dart';
+// import 'package:lingua/courses_step/SentenceBuilderPage.dart'; // added missing import
 
 class SpeakingLearnPage extends StatefulWidget {
   const SpeakingLearnPage({Key? key}) : super(key: key);
@@ -22,15 +24,15 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
 
   GlobalKey targetKey = GlobalKey();
   Map<String, GlobalKey> sourceKeys = {};
-
+  bool isCorrect = false;
+  bool isWrong = false;
   bool isAnimating = false;
   String? flyingWord;
-  Offset? startOffset;
-  Offset? targetOffset;
-  Offset? flyOffset; // فقط برای انیمیشن پرواز اضافه شد
+  Offset? flyOffset;
 
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
+  Timer? _initTimer; // for managing the initial delayed TTS
 
   @override
   void initState() {
@@ -41,12 +43,8 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
 
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(
-        milliseconds: 500,
-      ), // زمان رو کمی بیشتر کردم تا انیمیشن نرم‌تر بشه
+      duration: const Duration(milliseconds: 500),
     );
-
-    // حذف setState از اینجا برای رفع کامل لگ
     _shakeAnimation = CurvedAnimation(
       parent: _shakeController,
       curve: Curves.easeInOut,
@@ -58,24 +56,33 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
   Future<void> _initTts() async {
     await flutterTts.setLanguage("en-US");
     await flutterTts.setSpeechRate(0.4);
-    Future.delayed(const Duration(milliseconds: 500), () {
-      _speakSentence();
+    _initTimer = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) {
+        _speakSentence();
+      }
     });
   }
 
   Future<void> _speakSentence() async {
+    if (!mounted) return;
     String textToRead = "$sentenceStart ${selectedWord ?? ''}";
     await flutterTts.speak(textToRead);
   }
 
   @override
   void dispose() {
+    _initTimer?.cancel();
     flutterTts.stop();
     _shakeController.dispose();
     super.dispose();
   }
 
   void _onWordSelected(String word) {
+    setState(() {
+      isCorrect = false;
+      isWrong = false;
+    });
+
     if (isAnimating) return;
 
     if (selectedWord == word) {
@@ -90,13 +97,9 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
     final RenderBox targetBox =
         targetKey.currentContext!.findRenderObject() as RenderBox;
 
-    final RenderBox? stackBox =
-        context.findRenderObject()
-            as RenderBox?; // برای تبدیل به مختصات محلی Stack
-
+    final RenderBox? stackBox = context.findRenderObject() as RenderBox?;
     if (stackBox == null) return;
 
-    // تبدیل مختصات جهانی به محلی Stack (اینجا لگ اصلی رفع شد)
     final Offset localStart = stackBox.globalToLocal(
       sourceBox.localToGlobal(Offset.zero),
     );
@@ -105,15 +108,12 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
     );
 
     setState(() {
-      startOffset = localStart;
-      targetOffset = localTarget;
       flyOffset = localStart;
       flyingWord = word;
       isAnimating = true;
       selectedWord = null;
     });
 
-    // یک فریم بعد موقعیت را به هدف تغییر بده تا AnimatedPositioned انیمیشن واقعی شروع کند
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
@@ -122,48 +122,78 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
       }
     });
 
+    // after the animation completes, set the selected word and clean up
     Future.delayed(const Duration(milliseconds: 400), () {
       if (mounted) {
         setState(() {
-          isAnimating = false;
           selectedWord = word;
           flyingWord = null;
-          flyOffset = null;
+          isAnimating = false;
         });
-        _shakeController.forward(from: 0.0);
       }
     });
+  }
+
+  void _playSuccessFeedback() {
+    flutterTts.speak("Great job!");
+  }
+
+  void _playErrorFeedback() {
+    flutterTts.speak("Try again");
+    _shakeController.forward(from: 0);
   }
 
   void _checkAnswer() {
     if (selectedWord == null) return;
 
     if (selectedWord == correctAnswer) {
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        builder: (context) => _buildSuccessSheet(() {
-          Navigator.pop(context);
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => SentenceBuilderPage()),
-          );
-        }),
-      );
+      setState(() {
+        isCorrect = true;
+        isWrong = false;
+      });
+
+      _playSuccessFeedback();
+
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (!mounted) return;
+
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          isScrollControlled: true,
+          builder: (context) => _buildSuccessSheet(() {
+            Navigator.pop(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SentenceBuilderPage()),
+            );
+          }),
+        );
+      });
     } else {
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        builder: (context) => _buildErrorSheet(() {
-          Navigator.pop(context);
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => SentenceBuilderPage()),
-          );
-        }),
-      );
+      setState(() {
+        isWrong = true;
+        isCorrect = false;
+      });
+
+      _playErrorFeedback();
+
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (!mounted) return;
+
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          isScrollControlled: true,
+          builder: (context) => _buildErrorSheet(() {
+            Navigator.pop(context);
+            setState(() {
+              selectedWord = null;
+              isWrong = false;
+            });
+          }),
+        );
+      });
     }
   }
 
@@ -246,15 +276,12 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
                       ),
                       const SizedBox(width: 10),
 
-                      // انیمیشن چرخشی با استفاده از AnimatedBuilder
                       AnimatedBuilder(
                         animation: _shakeAnimation,
                         builder: (context, child) {
-                          // فرمول یک لرزش پاندولی جذاب: مقدار 0.15 زاویه لرزش است
                           final double angle = selectedWord != null
                               ? sin(_shakeAnimation.value * pi * 5) * 0.15
                               : 0.0;
-
                           return Transform.rotate(angle: angle, child: child);
                         },
                         child: GestureDetector(
@@ -272,6 +299,8 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
                                 ? _buildWordChip(
                                     selectedWord!,
                                     isSelected: true,
+                                    isCorrect: isCorrect,
+                                    isWrong: isWrong,
                                   )
                                 : Container(
                                     width: 100,
@@ -358,15 +387,40 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage>
     );
   }
 
-  Widget _buildWordChip(String text, {required bool isSelected}) {
-    return Container(
+  Widget _buildWordChip(
+    String text, {
+    required bool isSelected,
+    bool isCorrect = false,
+    bool isWrong = false,
+  }) {
+    Color bgColor = Colors.white;
+
+    if (isSelected) {
+      if (isCorrect) {
+        bgColor = Colors.green;
+      } else if (isWrong) {
+        bgColor = Colors.red;
+      } else {
+        bgColor = const Color(0xFFFF8A26);
+      }
+    }
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFFF8A26) : Colors.white,
+        color: bgColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: isSelected
-            ? const [BoxShadow(color: Color(0xFFE6761A), offset: Offset(0, 4))]
-            : [BoxShadow(color: Color(0x22000000), offset: Offset(0, 3))],
+        boxShadow: [
+          BoxShadow(
+            color: isCorrect
+                ? Colors.green.withOpacity(0.4)
+                : isWrong
+                ? Colors.red.withOpacity(0.4)
+                : const Color(0x22000000),
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Text(
         text,

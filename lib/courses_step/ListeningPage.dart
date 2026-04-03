@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingua/Courses_screen/courses_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingua/courses_step/lessonScreentwo.dart';
@@ -180,7 +181,7 @@ class _SentenceBuilderPageState extends State<SentenceBuilderPage>
         builder: (context) => _buildSuccessSheet(() {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const LessontwoScreen()),
+            MaterialPageRoute(builder: (context) => const CourseScreen()),
           );
         }),
       );

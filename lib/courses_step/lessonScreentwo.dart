@@ -264,7 +264,10 @@ class _LessonScreenState extends State<LessontwoScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const Icon(Icons.arrow_back, color: Colors.black87),
+        leading: GestureDetector(
+          onTap: () => Navigator.pop(context),
+          child: Icon(Icons.arrow_back, color: Colors.black87),
+        ),
         title: const Text(
           'The Volcano is erupting',
           style: TextStyle(
