@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lingua/Courses_screen/courses_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:lingua/courses_step/lessonScreentwo.dart';
 
 class SentenceBuilderPage extends StatefulWidget {
   const SentenceBuilderPage({Key? key}) : super(key: key);

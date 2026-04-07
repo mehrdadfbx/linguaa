@@ -206,24 +206,10 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
           children: [
             // Header
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
               height: MediaQuery.of(context).size.height * 0.07,
               color: AppColors.neutral0,
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: AppColors.neutral200,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.close, size: 20),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
                   const Expanded(child: AppProgressBar(progress: 0.25)),
                 ],
               ),
@@ -231,7 +217,7 @@ class _VocabLearnPageState extends State<VocabLearnPage> {
 
             Expanded(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Container(
                     width: size.width * 0.75,

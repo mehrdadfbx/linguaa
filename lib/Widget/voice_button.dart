@@ -26,7 +26,7 @@ class VoiceButton extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: SizedBox(width: 100, child: Image.asset(image)),
+      child: SizedBox(width: 80, child: Image.asset(image)),
     );
   }
 }
