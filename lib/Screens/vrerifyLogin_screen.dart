@@ -6,7 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lingua/constants/app_colors.dart';
-import 'package:lingua/services/api_service.dart';
+import 'package:lingua/features/api_service.dart';
 
 class VerifyLoginScreen extends StatefulWidget {
   final String phone;
