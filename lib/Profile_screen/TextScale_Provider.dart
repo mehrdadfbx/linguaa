@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class TextScaleProvider extends ChangeNotifier {
   static const String _prefsKey = 'textScaleFactor';
-  final double _defaultScale = 1.0;
 
   double _scale;
 

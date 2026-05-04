@@ -297,7 +297,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final List<double> textSizes = isTablet
         ? [14.0, 16.0, 18.0, 20.0]
         : [12.0, 14.0, 16.0, 18.0];
-    final currentScale = context.watch<TextScaleProvider>().scale;
 
     return Container(
       height: tileHeight,
