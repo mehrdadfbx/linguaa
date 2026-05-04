@@ -116,7 +116,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ),
               SizedBox(height: s(15)),
 
-              // Duration Toggle (pill shape, animated)
               Container(
                 margin: EdgeInsets.symmetric(horizontal: s(20)),
                 padding: EdgeInsets.all(s(6)),
