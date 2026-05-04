@@ -1,10 +1,12 @@
+// ignore_for_file: library_private_types_in_public_api
+
 import 'package:flutter/material.dart';
 import 'package:lingua/Courses_screen/courses_screen.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 class SentenceBuilderPage extends StatefulWidget {
-  const SentenceBuilderPage({Key? key}) : super(key: key);
+  const SentenceBuilderPage({super.key});
 
   @override
   _SentenceBuilderPageState createState() => _SentenceBuilderPageState();

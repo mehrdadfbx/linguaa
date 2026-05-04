@@ -712,6 +712,7 @@ class _SpeakingLearnPageState extends State<SpeakingLearnPage> {
   void _continueAndNavigate(BuildContext sheetContext) async {
     await flutterTts.stop();
 
+    // ignore: use_build_context_synchronously
     Navigator.pop(sheetContext);
 
     await Future.delayed(const Duration(milliseconds: 250));

@@ -127,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // تصمیم‌گیری براساس token
     if (savedToken != null && savedToken.isNotEmpty) {
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, '/letsgo');
     } else {
       Navigator.pushReplacementNamed(context, '/');
     }
