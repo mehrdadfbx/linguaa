@@ -7,6 +7,7 @@ import 'package:lingua/Profile_screen/profile_screen.dart';
 import 'package:lingua/Courses_screen/IntermediateB1.dart';
 import 'package:lingua/Courses_screen/ElementaryA2.dart';
 import 'package:lingua/Courses_screen/Upper%20Intermediate%20B2.dart';
+import 'package:lingua/Screens/ia_page.dart';
 import 'package:lingua/Widget/custom_nav_bar.dart';
 
 class MainNavigator extends StatefulWidget {
@@ -41,7 +42,7 @@ class _MainNavigatorState extends State<MainNavigator> {
   // صفحات اصلی ناوبری
   final List<Widget> _pages = [
     const HomeScreen(),
-    const CourseScreen(),
+    const FreeTalkPage(),
     const CourseScreen(),
     const LevelMapScreen(),
     const ProfilesPage(),
