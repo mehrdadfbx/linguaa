@@ -2,12 +2,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lingua/Profile_screen/EditProfileScreen.dart';
 import 'package:lingua/Profile_screen/Streak%20Calendar.dart';
 import 'package:lingua/Profile_screen/Subscription.dart';
 import 'package:lingua/Profile_screen/UserProvider%20.dart';
+// import 'package:lingua/Profile_screen/UserProvider.dart';
 import 'package:lingua/Profile_screen/avatar_provider.dart';
 import 'package:lingua/Profile_screen/setting_screen.dart';
+import 'package:lingua/Screens/login_screen.dart';
+import 'package:lingua/cubit/auth_cubit.dart';
 import 'package:lingua/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -31,7 +35,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
     'assets/SVG/Ava4.png',
     'assets/SVG/Ava5.png',
   ];
-  // داده‌های فرضی برای ۳ کارت بالایی
   final List<String> titles = [
     "This is a title 1",
     "This is a title 2",
@@ -40,6 +43,43 @@ class _ProfilesPageState extends State<ProfilesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = context.watch<AuthCubit>().state;
+
+    // اگر لاگین نکرده باشد (Unauthenticated یا Initial)
+    if (authState is Unauthenticated || authState is AuthInitial) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      });
+      return const Scaffold(
+        backgroundColor: Color(0xFFF7F9FB),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // اگر در حالت بارگذاری است
+    if (authState is AuthLoading) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF7F9FB),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // اگر لاگین شده باشد (Authenticated) – نمایش پروفایل
+    if (authState is Authenticated) {
+      return _buildProfileContent();
+    }
+
+    // هر حالت دیگر (خطا)
+    return const Scaffold(
+      backgroundColor: Color(0xFFF7F9FB),
+      body: Center(child: Text('خطا در احراز هویت')),
+    );
+  }
+
+  // -------------------- محتوای اصلی پروفایل (همان کد قبلی شما) --------------------
+  Widget _buildProfileContent() {
     final Size screenSize = MediaQuery.of(context).size;
     final double screenWidth = screenSize.width;
     final double screenHeight = screenSize.height;
@@ -51,20 +91,13 @@ class _ProfilesPageState extends State<ProfilesPage> {
             children: [
               const SizedBox(height: 15),
               _buildTopSlider(),
-
               const SizedBox(height: 15),
-
               _buildProfileCard(context),
-
               const SizedBox(height: 15),
-
               _buildStreakCard(context),
-
               const SizedBox(height: 15),
-
               _buildActionList(context, screenWidth, screenHeight),
               const SizedBox(height: 0),
-
               _buildLogoutButton(screenWidth, screenHeight),
               const SizedBox(height: 30),
             ],
@@ -95,7 +128,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
                 ),
                 child: Stack(
                   children: [
-                    // تصویر پس‌زمینه کارت (کاراکتر و کوه‌ها)
                     Positioned(
                       right: 10,
                       bottom: 0,
@@ -131,7 +163,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
           ),
         ),
         const SizedBox(height: 10),
-        // نشانگر صفحات (Dots)
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(titles.length, (index) => _buildDot(index)),
@@ -156,12 +187,10 @@ class _ProfilesPageState extends State<ProfilesPage> {
 
   // کارت پروفایل سبز رنگ
   Widget _buildProfileCard(BuildContext context) {
-    // گرفتن سایز صفحه
     final Size size = MediaQuery.of(context).size;
     final double screenWidth = size.width;
     final double screenHeight = size.height;
 
-    // محاسبه مقادیر واکنش‌گرا
     final double cardMargin = screenWidth > 400 ? 22 : 20;
     final double cardPadding = screenWidth > 400 ? 20 : 15;
     final double avatarRadius = screenWidth > 400 ? 36 : 30;
@@ -187,11 +216,9 @@ class _ProfilesPageState extends State<ProfilesPage> {
       ),
       child: Column(
         children: [
-          // ردیف اول: آواتار و اطلاعات
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // آواتار
               Consumer<AvatarProvider>(
                 builder: (context, avatarProvider, child) {
                   return Padding(
@@ -201,8 +228,7 @@ class _ProfilesPageState extends State<ProfilesPage> {
                       backgroundColor: Colors.transparent,
                       child: ClipOval(
                         child: Image.asset(
-                          avatars[avatarProvider
-                              .mainAvatarIndex], // مسیر صحیح آواتار
+                          avatars[avatarProvider.mainAvatarIndex],
                           width: avatarRadius * 2,
                           height: avatarRadius * 2,
                           fit: BoxFit.cover,
@@ -223,13 +249,10 @@ class _ProfilesPageState extends State<ProfilesPage> {
                 },
               ),
               SizedBox(width: screenWidth * 0.02),
-
-              // اطلاعات کاربر
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ردیف نام کاربر و آیکون
                     Row(
                       children: [
                         Expanded(
@@ -277,15 +300,9 @@ class _ProfilesPageState extends State<ProfilesPage> {
                         ),
                       ],
                     ),
-
                     SizedBox(height: screenHeight * 0.000),
-
-                    // ID با قابلیت کپی
                     _buildIdCopyWidget(context, screenWidth, fontSizeId),
-
                     SizedBox(height: screenHeight * 0.0001),
-
-                    // تاریخ عضویت
                     Text(
                       "Joined Oct 2017",
                       style: TextStyle(
@@ -298,33 +315,23 @@ class _ProfilesPageState extends State<ProfilesPage> {
               ),
             ],
           ),
-
           SizedBox(height: screenHeight * 0.012),
-
-          // خط جداکننده
           Divider(
             color: Colors.white.withOpacity(0.3),
             thickness: 1,
             height: 1,
           ),
-
           SizedBox(height: screenHeight * 0.01),
-
-          // ردیف اشتراک و progress bar
-          // بعد از Divider و SizedBox(height: screenHeight * 0.01)
           GestureDetector(
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => SubscriptionScreen(), // صفحه مقصد
-                ),
+                MaterialPageRoute(builder: (context) => SubscriptionScreen()),
               );
             },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // محتوای سمت چپ (آیکون + متن اشتراک)
                 Expanded(
                   child: Row(
                     children: [
@@ -362,12 +369,11 @@ class _ProfilesPageState extends State<ProfilesPage> {
             ),
           ),
           SizedBox(height: screenHeight * 0.02),
-
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: SizedBox(
               height: screenHeight * 0.008,
-              width: double.infinity, // یا مقدار دلخواه مثل 200
+              width: double.infinity,
               child: LinearProgressIndicator(
                 value: 0.5,
                 backgroundColor: Colors.white.withOpacity(0.3),
@@ -381,8 +387,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
       ),
     );
   }
-
-  // ویجت جداگانه برای بخش ID کپی
 
   Widget _buildIdCopyWidget(
     BuildContext context,
@@ -399,8 +403,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
           onTapCancel: () => setState(() => isTapped = false),
           onTap: () async {
             await Clipboard.setData(const ClipboardData(text: "45455454"));
-
-            // نمایش اسنک‌بار حرفه‌ای
             final snackBar = SnackBar(
               elevation: 0,
               behavior: SnackBarBehavior.floating,
@@ -413,7 +415,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
               ),
               duration: const Duration(seconds: 2),
             );
-
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(snackBar);
@@ -460,22 +461,17 @@ class _ProfilesPageState extends State<ProfilesPage> {
         );
       },
     );
-  } // کارت استریک نارنجی
+  }
 
   Widget _buildStreakCard(BuildContext context) {
-    // گرفتن ابعاد صفحه
     final Size size = MediaQuery.of(context).size;
     final double screenWidth = size.width;
-
-    // محاسبه مقادیر واکنش‌گرا
     final double cardMargin = screenWidth > 400 ? 22 : 20;
     final double cardPadding = screenWidth > 400 ? 18 : 14;
     final double borderRadius = screenWidth > 400 ? 20 : 20;
     final double titleFontSize = screenWidth > 400 ? 16 : 14;
-    final double spacingBetweenDays =
-        screenWidth * 0.023; // فاصله پویا بین روزها
+    final double spacingBetweenDays = screenWidth * 0.023;
 
-    // لیست روزهای هفته
     final List<String> weekDays = [
       "Mon",
       "Tue",
@@ -486,30 +482,19 @@ class _ProfilesPageState extends State<ProfilesPage> {
       "Sun",
     ];
 
-    // راه‌حل ساده: استفاده از تعداد روزهای گذشته از یک تاریخ ثابت
-    // این باعث می‌شود هر ۷ روز یک چرخه کامل شود
     final DateTime now = DateTime.now();
-
-    // انتخاب یک تاریخ ثابت شروع (مثلاً ۱ ژانویه ۲۰۲۰)
     final DateTime fixedStartDate = DateTime(2020, 1, 1);
-
-    // محاسبه تعداد روزهای گذشته از تاریخ شروع
     final int daysSinceStart = now.difference(fixedStartDate).inDays;
+    final int currentDayIndex = daysSinceStart % 7;
 
-    // محاسبه index روز فعلی در چرخه ۷ روزه
-    final int currentDayIndex = daysSinceStart % 7; // باقیمانده تقسیم بر ۷
-
-    // محاسبه سایز مربع‌های استریک
     final double availableWidth =
         screenWidth - (2 * cardMargin) - (2 * cardPadding);
-    final double totalSpacing = spacingBetweenDays * 6; // 6 فاصله بین 7 مربع
+    final double totalSpacing = spacingBetweenDays * 6;
     final double dayWidth = (availableWidth - totalSpacing) / 7;
-    final double dayHeight =
-        dayWidth * 1.5; // ارتفاع 1.5 برابر عرض برای تناسب بهتر
+    final double dayHeight = dayWidth * 1.5;
 
     return GestureDetector(
       onTap: () {
-        // هدایت به صفحه StreakCalendar
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => StreakCalendarPage()),
@@ -551,7 +536,7 @@ class _ProfilesPageState extends State<ProfilesPage> {
                 ),
               ],
             ),
-            SizedBox(height: screenWidth * 0.025), // فاصله پویا
+            SizedBox(height: screenWidth * 0.025),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: weekDays
@@ -560,9 +545,9 @@ class _ProfilesPageState extends State<ProfilesPage> {
                   .map(
                     (entry) => _buildDayStreak(
                       day: entry.value,
-                      isCompleted: entry.key < currentDayIndex, // روزهای گذشته
-                      isToday: entry.key == currentDayIndex, // امروز
-                      isFuture: entry.key > currentDayIndex, // روزهای آینده
+                      isCompleted: entry.key < currentDayIndex,
+                      isToday: entry.key == currentDayIndex,
+                      isFuture: entry.key > currentDayIndex,
                       containerWidth: dayWidth,
                       containerHeight: dayHeight,
                       screenWidth: screenWidth,
@@ -585,23 +570,19 @@ class _ProfilesPageState extends State<ProfilesPage> {
     required double containerHeight,
     required double screenWidth,
   }) {
-    // تعیین رنگ‌ها بر اساس وضعیت
     final Color textColor;
     final Color containerColor;
     final double finalContainerHeight;
-    final double finalContainerWidth; // اضافه کردن متغیر برای عرض نهایی
+    final double finalContainerWidth;
     final List<BoxShadow> boxShadows;
     final Color? imageColor;
     final double fontSize;
 
     if (isToday) {
-      // امروز - بزرگ‌تر و رنگی
       textColor = Colors.black;
       containerColor = Colors.white;
-      finalContainerHeight = containerHeight * 1.38; // 20% بزرگتر در ارتفاع
-      finalContainerWidth =
-          containerWidth *
-          1.5; // 30% بزرگتر در عرض (می‌توانید مقدار را تغییر دهید)
+      finalContainerHeight = containerHeight * 1.38;
+      finalContainerWidth = containerWidth * 1.5;
       boxShadows = [
         BoxShadow(
           color: const Color(0xFFFF8B2D),
@@ -613,7 +594,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
       imageColor = null;
       fontSize = screenWidth > 400 ? 14 : 12;
     } else if (isCompleted) {
-      // روزهای گذشته که استریک دریافت شده - رنگی
       textColor = Colors.black;
       containerColor = Colors.white;
       finalContainerHeight = containerHeight;
@@ -629,7 +609,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
       imageColor = null;
       fontSize = screenWidth > 400 ? 13 : 11;
     } else {
-      // روزهای آینده که هنوز استریک دریافت نشده - خاکستری
       textColor = Colors.grey[400]!;
       containerColor = Colors.white;
       finalContainerHeight = containerHeight;
@@ -648,13 +627,11 @@ class _ProfilesPageState extends State<ProfilesPage> {
 
     return Container(
       height: finalContainerHeight,
-      width: finalContainerWidth, // استفاده از عرض نهایی
-      padding: EdgeInsets.all(finalContainerWidth * 0.05), // padding پویا
+      width: finalContainerWidth,
+      padding: EdgeInsets.all(finalContainerWidth * 0.05),
       decoration: BoxDecoration(
         color: containerColor,
-        borderRadius: BorderRadius.circular(
-          finalContainerWidth * 0.2,
-        ), // radius پویا
+        borderRadius: BorderRadius.circular(finalContainerWidth * 0.2),
         boxShadow: boxShadows,
       ),
       child: Column(
@@ -685,8 +662,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
     );
   }
 
-  // لیست آیتم‌ها (Settings, Support و ایمیل/تلگرام)
-  // 4. لیست آیتم‌ها با استایل جدید و منوی کشویی ساپورت
   Widget _buildActionList(
     BuildContext context,
     double screenWidth,
@@ -695,12 +670,10 @@ class _ProfilesPageState extends State<ProfilesPage> {
     return Column(
       children: [
         _buildSupportAccordion(context, screenWidth, screenHeight),
-
-        // آیتم تنظیمات (تک دکمه)
         _buildStyledItem(
           screenWidth: screenWidth,
           screenHeight: screenHeight,
-          imagePath: 'assets/SVG/setting.png', // مسیر عکس settings
+          imagePath: 'assets/SVG/setting.png',
           iconColor: const Color(0xFF22A45D),
           title: "Settings",
           onTap: () {
@@ -713,18 +686,15 @@ class _ProfilesPageState extends State<ProfilesPage> {
         _buildStyledItem(
           screenWidth: screenWidth,
           screenHeight: screenHeight,
-          imagePath: 'assets/SVG/Addfriends.png', // مسیر عکس add friends
+          imagePath: 'assets/SVG/Addfriends.png',
           iconColor: const Color(0xFF22A45D),
           title: "Add friends",
-          onTap: () {
-            // اکشن تنظیمات
-          },
+          onTap: () {},
         ),
       ],
     );
   }
 
-  // ویجت برای آیتم‌های تکی (مثل Settings) با استایل Logout
   Widget _buildStyledItem({
     required double screenWidth,
     required double screenHeight,
@@ -764,20 +734,14 @@ class _ProfilesPageState extends State<ProfilesPage> {
             ),
             child: Row(
               children: [
-                // جایگزینی Icon با Image.asset
                 SizedBox(
                   width: 28,
                   height: 28,
                   child: Image.asset(
                     imagePath,
-                    color: iconColor, // اعمال رنگ به عکس
+                    color: iconColor,
                     errorBuilder: (context, error, stackTrace) {
-                      // اگر عکس پیدا نشد، آیکون جایگزین نمایش داده شود
-                      return Icon(
-                        Icons.settings, // یا هر آیکون پیش‌فرض دیگر
-                        color: iconColor,
-                        size: 24,
-                      );
+                      return Icon(Icons.settings, color: iconColor, size: 24);
                     },
                   ),
                 ),
@@ -806,9 +770,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
     );
   }
 
-  // ویجت مخصوص پشتیبانی (Support) که باز می‌شود
-  // تابع بهبود یافته که هم از آیکون و هم از عکس پشتیبانی می‌کند
-  // تغییر تابع برای دریافت context
   Future<void> _handleItemTap(BuildContext context, String text) async {
     print('Tapped on: $text');
 
@@ -816,31 +777,23 @@ class _ProfilesPageState extends State<ProfilesPage> {
       late Uri uri;
 
       if (text.contains("gmail.com") ||
-          text.contains("@") && text.contains(".")) {
-        // ایمیل
+          (text.contains("@") && text.contains("."))) {
         final email = text.trim();
         uri = Uri(scheme: 'mailto', path: email);
       } else if (text.startsWith("@")) {
-        // تلگرام
         final username = text.substring(1).trim();
         uri = Uri.parse('https://t.me/$username');
-        // اگر می‌خوای مستقیم تلگرام باز بشه (بهتر در اکثر موارد)
-        // uri = Uri.parse('tg://resolve?domain=$username');
       } else {
         print('نوع لینک پشتیبانی نمی‌شود: $text');
         return;
       }
 
       if (await canLaunchUrl(uri)) {
-        await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication, // خیلی مهم برای اپ‌های خارجی
-        );
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         String message = uri.scheme == 'mailto'
             ? 'برنامه ایمیل نصب نیست یا قابل دسترسی نیست'
             : 'تلگرام نصب نیست یا لینک باز نمی‌شود';
-
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
@@ -895,7 +848,6 @@ class _ProfilesPageState extends State<ProfilesPage> {
     );
   }
 
-  // استفاده در تابع اصلی
   Widget _buildSupportAccordion(
     BuildContext context,
     double screenWidth,
@@ -945,20 +897,17 @@ class _ProfilesPageState extends State<ProfilesPage> {
           collapsedIconColor: const Color(0xFF333333),
           splashColor: Colors.transparent,
           children: [
-            // خط خاکستری بالای آیتم‌ها
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 30),
               height: 1,
               color: Colors.grey[300],
             ),
             const SizedBox(height: 8),
-
             _buildSubItem(
               context: context,
               imagePath: 'assets/SVG/Google.png',
               text: "uisgimini@gmail.com",
             ),
-
             _buildSubItem(
               context: context,
               imagePath: 'assets/SVG/Telegram.png',
@@ -981,7 +930,7 @@ class _ProfilesPageState extends State<ProfilesPage> {
       ),
       decoration: BoxDecoration(
         color: const Color.fromARGB(255, 252, 231, 231),
-        borderRadius: BorderRadius.circular(20), // مقدار ثابت مناسب
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.red.withOpacity(0.9),
@@ -994,39 +943,39 @@ class _ProfilesPageState extends State<ProfilesPage> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20), // مقدار ثابت مناسب
-          onTap: () {
-            print('Logout tapped');
+          borderRadius: BorderRadius.circular(20),
+          onTap: () async {
+            // خروج از حساب کاربری با استفاده از AuthCubit
+            await context.read<AuthCubit>().logout();
           },
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: screenWidth * 0.05, // این درست است
-              vertical: screenHeight * 0.02, // این درست است
+              horizontal: screenWidth * 0.05,
+              vertical: screenHeight * 0.02,
             ),
             child: Row(
               children: [
                 Image.asset(
-                  'assets/SVG/logout.png', // مسیر عکس PNG
-                  width: 28, // عرض
-                  height: 28, // ارتفاع
-                  color: Colors.redAccent, // رنگ قرمز
+                  'assets/SVG/logout.png',
+                  width: 28,
+                  height: 28,
+                  color: Colors.redAccent,
                 ),
-
-                SizedBox(width: screenWidth * 0.04), // این درست است
+                SizedBox(width: screenWidth * 0.04),
                 Expanded(
                   child: Text(
                     "Logout",
                     style: TextStyle(
-                      fontSize: 14, // مقدار ثابت مناسب
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: Colors.redAccent,
                       fontFamily: 'Nunito',
                     ),
                   ),
                 ),
-                Icon(
+                const Icon(
                   Icons.arrow_forward_ios_rounded,
-                  size: 18, // مقدار ثابت مناسب
+                  size: 18,
                   color: Colors.redAccent,
                 ),
               ],

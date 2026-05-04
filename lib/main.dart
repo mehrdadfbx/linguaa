@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lingua/Profile_screen/TextScale_Provider.dart';
 import 'package:lingua/Profile_screen/UserProvider%20.dart';
 import 'package:lingua/Screens/SplashScreen.dart';
+import 'package:lingua/Screens/letsgoScreen.dart';
+import 'package:lingua/cubit/auth_cubit.dart';
 import 'package:provider/provider.dart';
 import 'package:lingua/Courses_screen/ElementaryA2.dart';
 import 'package:lingua/Courses_screen/IntermediateB1.dart';
@@ -15,19 +18,17 @@ import 'package:lingua/Screens/main_navigator.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // بارگذاری مقدار ذخیره‌شده scale از SharedPreferences
   final initialScale = await TextScaleProvider.loadInitialScale();
-
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => AvatarProvider()),
         ChangeNotifierProvider(create: (context) => UserProvider()),
-        // مقدار اولیه scale را به TextScaleProvider می‌دهیم
         ChangeNotifierProvider(
           create: (context) => TextScaleProvider(initialScale: initialScale),
         ),
+        // اضافه کردن BlocProvider برای AuthCubit
+        BlocProvider(create: (context) => AuthCubit()),
       ],
       child: const MyApp(),
     ),
@@ -88,6 +89,7 @@ class MyApp extends StatelessWidget {
         '/upper-intermediate-b2': (context) => const UpperIntermediateB2(),
         '/level-map': (context) => const LevelMapScreen(),
         '/profile': (context) => ProfilesPage(),
+        '/letsgo': (context) => WelcomeScreen(),
       },
     );
   }

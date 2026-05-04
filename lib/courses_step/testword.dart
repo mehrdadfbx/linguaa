@@ -7,7 +7,7 @@ import 'package:lingua/courses_step/ListeningPage.dart';
 // import 'package:lingua/courses_step/SentenceBuilderPage.dart'; // added missing import
 
 class SpeakingLearnPage extends StatefulWidget {
-  const SpeakingLearnPage({Key? key}) : super(key: key);
+  const SpeakingLearnPage({super.key});
 
   @override
   State<SpeakingLearnPage> createState() => _SpeakingLearnPageState();
