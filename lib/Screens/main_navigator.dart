@@ -42,7 +42,7 @@ class _MainNavigatorState extends State<MainNavigator> {
   // صفحات اصلی ناوبری
   final List<Widget> _pages = [
     const HomeScreen(),
-    const FreeTalkPage(),
+    const DiamondArchPage(),
     const CourseScreen(),
     const LevelMapScreen(),
     const ProfilesPage(),
