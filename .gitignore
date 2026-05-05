@@ -36,6 +36,12 @@ migrate_working_dir/
 # Symbolication related
 app.*.symbols
 
+# Android keystore and properties (حساس)
+android/key.properties
+android/app/*.jks
+android/app/upload-keystore.jks
+
+
 # Obfuscation related
 app.*.map.json
 
